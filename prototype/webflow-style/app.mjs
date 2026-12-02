@@ -1,4 +1,8 @@
-import { calendarUrl, courseCredit, createTerms, firstPlanYear, initialPlan, isTermLocked, lastPlanYear, preloadCore, sampleCatalog, solverLockCutoff, termLabel, termOrder, termYear } from './calendar.mjs';
+import { searchable } from './picker.mjs';
+import { scheduleRequested } from './auto-plan.mjs';
+import { attachComparison } from './compare.mjs';
+import psychologyCourses from './psychology-courses.json' with { type: 'json' };
+import { courseCredit, createTerms, currentTermId, firstPlanYear, initialPlan, isTermLocked, lastPlanYear, preloadCore, sampleCatalog, solverLockCutoff, termLabel, termOrder, termYear } from './calendar.mjs';
 import {
   countableSchedule, courseStatus, explainMissing, groupProgress, indexPlan, isAcademicCourse, isPinned,
   maxTermTarget, missingGroups, normalizeCode, outcomeLabels, parseLivePrerequisites,
@@ -12,15 +16,16 @@ import { attachOnboarding } from './onboarding.mjs';
 import { readImportedPlan } from './transcript.mjs';
 import { allowsOffering, byRatings, offeringHistory, offerings, offeringStatus, offeringWarning, ratingLabel } from './ratings.mjs';
 import { createAutoRunner, opinionPicker, readOpinions, renderOpinions } from './auto-controls.mjs';
-import programRequirements from './degree-requirements.json' with { type: 'json' };
-import archive from './calendar-courses.json' with { type: 'json' };
+import { addMinor, curriculumFor, referenceLists, planCatalog, availableMinors, planInfo } from './curricula.mjs';
+import archive2026 from './calendar-courses-2026.json' with { type: 'json' };
+import archive2024 from './calendar-courses.json' with { type: 'json' };
 
 const published = document.documentElement.hasAttribute('data-published-profile');
 const queryParams = new URLSearchParams(location.search);
 const personal = published
   ? queryParams.get('plan') === 'personal'
   : location.pathname === '/personal';
-const studyLevels = Object.keys(programRequirements.coreByLevel);
+const studyLevels = Object.keys(curriculumFor().coreByLevel);
 const requestedLevel = queryParams.get('through') ?? (queryParams.get('variant') === 'without-3b' ? '3A' : '');
 const throughLevel = personal && studyLevels.includes(requestedLevel) ? requestedLevel : '';
 const importedProfile = personal
@@ -43,8 +48,17 @@ let viewTimer;
 const setup = saved?.setup;
 const profile = setup ? null : profileThroughLevel(importedProfile, throughLevel);
 const favoritesKey = `uwflow-webflow-planner-favorites-v1${scope}`;
+const programRequirements = curriculumFor(setup?.curriculum);
+const archive = planInfo(setup?.curriculum)?.year >= 2026 ? archive2026 : archive2024;
+const courseRecords = psychologyCourses.details[archive === archive2026 ? '2026' : '2024'];
+const minors = availableMinors(setup?.curriculum);
+const minor = minors.find((m) => m.id === (saved?.minor ?? setup?.profile?.minor))?.id ?? '';
 const equivalents = { ...programRequirements.equivalents, ...profile?.equivalents };
-const requirements = { ...programRequirements, equivalents };
+const requirements = addMinor({ ...programRequirements, equivalents,
+  program: setup?.curriculum === 'none' ? setup.profile.program : programRequirements.program,
+  calendar: setup?.curriculum === 'none' ? 'Course history' : programRequirements.calendar,
+  manualReview: setup?.curriculum === 'none' ? [] : programRequirements.manualReview, rules: programRequirements.rules.filter((rule) =>
+  setup?.curriculum !== 'none' && (!setup?.curriculum || rule.id !== 'demo-course')) }, archive, minor);
 const pageSize = 30;
 const byId = (id) => document.getElementById(id);
 const dialog = byId('course-dialog');
@@ -66,10 +80,28 @@ const opinionsDialog = byId('opinions-dialog');
 const termsById = new Map();
 const statusText = { planned: 'In plan', missing: 'Unscheduled', late: 'Needs an earlier term', failed: 'Failed' };
 const catalog = new Map([
-  ...sampleCatalog,
+  ...[...sampleCatalog].map(([code, course]) => [code, { ...course, name: archive[code]?.[0] ?? course.name }]),
   ...Object.entries(archive).filter(([code]) => !sampleCatalog.has(code))
     .map(([code, [name]]) => [code, { code, name }]),
 ]);
+for (const [code, [name]] of Object.entries(psychologyCourses.courses)) {
+  if (!catalog.has(code)) catalog.set(code, { code, name });
+}
+for (const [code, record] of Object.entries(courseRecords)) {
+  const course = catalog.get(code);
+  if (!course || course.groups) continue;
+  // Structured AND clauses and one-of groups can be checked automatically.
+  // Nested calendar alternatives and admission restrictions remain visible in the source text.
+  const text = record.prerequisites.split(/Complete (?:1|at least) of the following/)[0];
+  const groups = [];
+  for (const match of text.matchAll(/Must have completed (?:at least (\d+) of )?the following: ((?:[A-Z]+ \d{2,3}[A-Z]*\b[ ]*)+)/g)) {
+    const options = match[2].trim().match(/[A-Z]+ \d+[A-Z]*/g);
+    if (options.includes(code)) continue;
+    if (match[1]) groups.push({ count: Number(match[1]), options });
+    else groups.push(...options.map((c) => ({ count: 1, options: [c] })));
+  }
+  if (groups.length || !record.prerequisites) catalog.set(code, { ...course, groups });
+}
 for (const course of profile?.courses ?? []) {
   catalog.set(course.code, { ...catalog.get(course.code), ...course });
 }
@@ -88,7 +120,7 @@ for (const course of Array.isArray(saved?.courses) ? saved.courses : []) {
     catalog.set(course.code, { ...catalog.get(course.code), code: course.code, name: course.name });
   }
 }
-const favorites = new Set(personal ? [] : ['CS 448']);
+const favorites = new Set(personal || setup ? [] : ['CS 448']);
 const startingFavorites = savedFavorites ?? profile?.favorites;
 if (Array.isArray(startingFavorites)) {
   favorites.clear();
@@ -119,6 +151,8 @@ let disabledRules = new Set(requirements.rules.filter(({ id, replaces }) =>
   savedDisabled.has(id) || savedDisabled.has(replaces),
 ).map(({ id }) => id));
 let preferences = readOpinions(saved?.preferences);
+let requestPrerequisites = new Set(saved?.requestPrerequisites ?? []);
+let appliedRequests = new Set(saved?.appliedRequests ?? Object.keys(saved?.preferences ?? {}).filter((c) => saved.preferences[c] === 'required'));
 let autoMode = saved?.autoMode === true;
 let autoSeed = Number.isSafeInteger(saved?.autoSeed) ? saved.autoSeed : 0;
 const historyEntries = Array.isArray(saved?.history) ? saved.history : [];
@@ -160,7 +194,7 @@ let outcomeCode;
 
 const getCourse = (code) => catalog.get(code) ?? { code, name: code };
 function applyCourseDetails(code, row) {
-  if (!sampleCatalog.has(code)) catalog.set(code, { ...getCourse(code), name: row.name, ...parseLivePrerequisites(row.prereqs) });
+  if (!sampleCatalog.has(code) && !courseRecords[code]) catalog.set(code, { ...getCourse(code), name: row.name, ...parseLivePrerequisites(row.prereqs) });
 }
 for (const [code, row] of liveDetails) applyCourseDetails(code, row);
 const actualCode = (code) => scheduled.has(code) ? code : equivalentPlacements.get(code) ?? code;
@@ -226,7 +260,7 @@ function placementOptions(label, required, currentTerm) {
 
 function solveInputs() {
   return { plan, targets, outcomes, yearRange, termDetails: { titles: termTitles, notes: termNotes },
-    disabledRules: [...disabledRules], autoSeed, preferences, termLocks, equivalents, prerequisiteRevision,
+    disabledRules: [...disabledRules], minor, autoSeed, preferences, appliedRequests: [...appliedRequests], requestPrerequisites: [...requestPrerequisites], termLocks, equivalents, prerequisiteRevision,
     offeringRevision: offeringHistory.retrieved };
 }
 
@@ -234,7 +268,7 @@ function calendarSnapshot() {
   const courses = [...indexPlan(planWithLockedSuggestions(plan, termLocks)).keys()]
     .filter((code) => getCourse(code).name !== sampleCatalog.get(code)?.name)
     .map((code) => ({ code, name: getCourse(code).name }));
-  return { ...solveInputs(), setup, courses, courseDetails: Object.fromEntries(liveDetails), autoMode, hideZero, history: historyEntries,
+  return { ...solveInputs(), setup, minor, courses, courseDetails: Object.fromEntries(liveDetails), autoMode, hideZero, history: historyEntries,
     historyPoint, profileRevision: profile?.revision };
 }
 
@@ -415,6 +449,8 @@ function requestCourseButton(code) {
 }
 
 function setOpinion(code, value) {
+  const wasRequested = preferences[code] === 'required';
+  if (value !== 'required') appliedRequests.delete(code);
   if (value === 'neutral') delete preferences[code];
   else preferences[code] = value;
   for (const button of document.querySelectorAll(`[data-opinion-code="${CSS.escape(code)}"]`)) {
@@ -425,7 +461,8 @@ function setOpinion(code, value) {
     button.textContent = value === 'required' ? '✓' : '+';
   }
   savePlan();
-  if (autoMode) scheduleAuto();
+  byId('request-feedback').hidden = true;
+  if (autoMode && value !== 'required' && !wasRequested) scheduleAuto();
   else renderRequests();
   if (opinionsDialog.open && !dialog.open) showOpinionList();
 }
@@ -434,10 +471,14 @@ function renderRequests() {
   if (drag?.source?.id === 'requests-section') return;
   const codes = Object.keys(preferences).filter((code) => preferences[code] === 'required');
   byId('request-count').textContent = codes.length;
-  const items = codes.map((code) => {
+  byId('request-go').disabled = placingRequests || !codes.length;
+  const manual = indexPlan(plan);
+  const added = [...requestPrerequisites].filter((code) => !codes.includes(code) && manual.has(code));
+  const items = [...codes, ...added].map((code) => {
+    const prerequisite = added.includes(code);
     const term = termsById.get(scheduled.get(actualCode(code)));
-    const failure = autoSolving ? null : autoResult?.unscheduled[code];
-    const item = element('div', `request-item${failure ? ' unplaced' : ''}`);
+    const failure = autoSolving || !appliedRequests.has(code) ? null : autoResult?.unscheduled[code];
+    const item = element('div', `request-item${prerequisite ? ' added-prerequisite' : failure ? ' unplaced' : ''}`);
     makeDraggable(item, code);
     const grip = element('span', 'drag-handle');
     grip.setAttribute('aria-hidden', 'true');
@@ -445,11 +486,61 @@ function renderRequests() {
     open.addEventListener('click', () => showCourse(code, open, true));
     const remove = makeButton('icon-button request-remove', `Remove ${code} from Schedule for Me`, '×');
     remove.addEventListener('click', () => setOpinion(code, 'neutral'));
-    item.append(grip, open, remove, element('span', 'request-status', failure ?? term?.label ?? 'Waiting for a placement'));
+    item.append(grip, open);
+    if (!prerequisite) item.append(remove);
+    item.append(element('span', 'request-status', prerequisite ? 'Added prerequisite · ' + term?.label : failure ?? term?.label ?? 'Ready to schedule'));
     return item;
   });
   byId('request-list').replaceChildren(...(items.length ? items : [element('p', 'quiet-message', 'Drop a must-take course here to let the solver choose its term.')]));
 }
+
+let placingRequests = false;
+byId('request-go').onclick = async () => {
+  if (placingRequests) return;
+  placingRequests = true;
+  byId('request-go').disabled = true;
+  const feedback = byId('request-feedback');
+  feedback.hidden = false;
+  feedback.textContent = 'Checking courses and prerequisites…';
+  try {
+    const checked = new Set();
+    let result;
+    let requested;
+    // Live records can reveal another prerequisite. Re-solve against current edits after each lookup.
+    while (true) {
+      refreshLockDate();
+      requested = Object.keys(preferences).filter((c) => preferences[c] === 'required');
+      if (!requested.length) { feedback.textContent = 'Choose a course to schedule.'; return; }
+      result = scheduleRequested({ ...solverData(), requirements, archive, preferences });
+      const candidates = [...new Set([...requested, ...result.placements.map(([c]) => c)])];
+      const pending = candidates.filter((c) => !checked.has(c) && !getCourse(c).groups && !courseRecords[c]);
+      if (!pending.length) break;
+      for (const code of pending) checked.add(code);
+      loadDetails(pending);
+      await Promise.all(pending.map((code) => inFlight.get(code)));
+      if (leavingCalendar) return;
+    }
+    if (result.missing.length) {
+      feedback.textContent = 'Could not fit ' + result.missing.join(', ') + ' with its prerequisites. Check open term targets, offerings, and earlier placements.';
+      return;
+    }
+    for (const [code, id] of result.placements) {
+      plan = placeCourse(plan, code, id);
+      if (preferences[code] !== 'required') requestPrerequisites.add(code);
+    }
+    appliedRequests = new Set(Object.keys(preferences).filter((c) => preferences[c] === 'required'));
+    feedback.textContent = result.placements.length ? `Added ${result.placements.length} course placements.` : 'The requested courses and their known prerequisites are already scheduled.';
+    const manual = [...new Set([...requested, ...result.placements.map(([c]) => c)])]
+      .filter((c) => !getCourse(c).groups || courseRecords[c]?.prerequisites.match(/Enrolled in|minimum|level|Complete \d+ of the following/i));
+    if (manual.length) feedback.textContent += ' Check individual calendar conditions for ' + manual.join(', ') + '.';
+    saveEdit();
+  } catch {
+    feedback.textContent = 'Scheduling could not finish. Try again.';
+  } finally {
+    placingRequests = false;
+    renderRequests();
+  }
+};
 
 function moveToRequests(code, fromTerm) {
   code = actualCode(code);
@@ -565,6 +656,17 @@ function saveEdit() {
   else renderPlan();
 }
 
+function solverData() {
+  const terms = timeline();
+  return {
+    plan: planWithLockedSuggestions(plan, termLocks), timeline: terms, lockedTerms: lockedTermIds(),
+    activeTerms: terms.filter((term) => inYearRange(term.year)).map(({ id }) => id),
+    targets, notes: Object.fromEntries(Object.entries(termNotes).map(([id, notes]) => [id, notes.length])),
+    outcomes, preferences: Object.fromEntries(Object.entries(preferences).filter(([c, v]) => v !== 'required' || appliedRequests.has(c))), disabled: [...disabledRules], equivalents, seed: autoSeed,
+    groups: Object.fromEntries([...catalog].filter(([, course]) => Array.isArray(course.groups)).map(([code, course]) => [code, course.groups])),
+  };
+}
+
 function scheduleAuto() {
   if (!autoMode) return;
   refreshLockDate();
@@ -574,14 +676,7 @@ function scheduleAuto() {
   autoError = false;
   renderAutoStatus();
   byId('auto-progress').value = 0;
-  const terms = timeline();
-  autoRunner.run({
-    plan: planWithLockedSuggestions(plan, termLocks), timeline: terms, lockedTerms: lockedTermIds(),
-    activeTerms: terms.filter((term) => inYearRange(term.year)).map(({ id }) => id),
-    targets, notes: Object.fromEntries(Object.entries(termNotes).map(([id, notes]) => [id, notes.length])),
-    outcomes, preferences, disabled: [...disabledRules], equivalents, seed: autoSeed,
-    groups: Object.fromEntries([...catalog].filter(([, course]) => Array.isArray(course.groups)).map(([code, course]) => [code, course.groups])),
-  }, (progress) => { byId('auto-progress').value = progress; }, (result) => {
+  autoRunner.run(solverData(), (progress) => { byId('auto-progress').value = progress; }, (result) => {
     if (refreshLockDate()) {
       scheduleAuto();
       return;
@@ -721,6 +816,15 @@ function renderCourseOfferings(code, term) {
   byId('detail-forecast').textContent = data
     ? `Projected after ${termLabel(offeringHistory.publishedThrough)}: ${data.expected.join(', ')} · Based on ${data.year} offerings.`
     : 'Offering history is unavailable for this course.';
+  if (code.startsWith('PSYCH ')) {
+    const terms = psychologyCourses.schedule[code] ?? [];
+    byId('detail-published').hidden = false;
+    byId('detail-published').textContent = terms.length ? 'Listed sections: ' + terms.map(termLabel).join(', ') + '.' : 'No listed section in this snapshot.';
+    const source = element('a', '', 'Waterloo Schedule of Classes'); source.href = 'https://classes.uwaterloo.ca/under.html'; source.target = '_blank'; source.rel = 'noopener';
+    byId('detail-forecast').replaceChildren('Spring 2026 through Spring 2027. Spring 2027 is preliminary. ', source);
+    history.hidden = true;
+    return;
+  }
   if (!data) return;
   const through = termLabel(offeringHistory.publishedThrough);
   byId('detail-published').textContent = data.upcoming.length
@@ -778,7 +882,13 @@ function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
   if (!course.groups && course.references?.length) {
     note.append(element('span', '', 'The graph shows courses mentioned in the UW Flow text. Check the text for how they apply.'));
   }
-  if (raw?.prereqs) {
+  if (courseRecords[code]) {
+    const record = courseRecords[code];
+    note.append(element('span', '', record.prerequisites || 'The calendar lists no prerequisites.'));
+    const link = element('a', '', 'Calendar course record');
+    link.href = requirements.sources.program.split('#')[0] + '#/courses/' + record.pid;
+    link.target = '_blank'; link.rel = 'noopener'; note.append(link);
+  } else if (raw?.prereqs) {
     note.append(element('span', '', `UW Flow prerequisites: ${raw.prereqs}`));
   } else if (raw) {
     note.append(element('span', '', 'UW Flow lists no prerequisites.'));
@@ -817,7 +927,7 @@ function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
 
 function loadDetails(codes) {
   if (personal || published || setup?.imported) return;
-  const pending = codes.filter((code) => !refreshedDetails.has(code) && !inFlight.has(code));
+  const pending = codes.filter((code) => !courseRecords[code] && !refreshedDetails.has(code) && !inFlight.has(code));
   if (!pending.length) return;
   const params = new URLSearchParams(pending.map((code) => ['code', flowCode(code)]));
   let graphChanged = false;
@@ -867,6 +977,7 @@ function addOrMove(code, target) {
   saveEdit();
   announce(`${code} ${moved ? 'moved' : 'added'} to ${termsById.get(target).label}.`);
   if (!sampleCatalog.has(code)) loadDetails([code]);
+  return true;
 }
 
 function removeFromPlan(code) {
@@ -878,6 +989,7 @@ function removeFromPlan(code) {
     return;
   }
   plan = next;
+  requestPrerequisites.delete(code); appliedRequests.delete(code);
   delete outcomes[code];
   if (autoMode && isAcademicCourse(code)) preferences[code] = 'banned';
   else if (preferences[code] === 'required') delete preferences[code];
@@ -958,9 +1070,9 @@ function termCourse(code, term, groups) {
     if (pinned(code)) label.title = 'Locked to this term';
     card.append(label);
   }
-  if (!outcome && manual && requirements.coreByLevel[term.level]?.includes(equivalents[code] ?? code)) {
+  if (!outcome && manual && setup?.curriculum !== 'none' && requirements.coreByLevel[term.level]?.includes(equivalents[code] ?? code)) {
     const expected = element('span', 'expected-course', 'Expected');
-    expected.title = 'Required by the SE calendar. This placement has no recorded outcome.';
+    expected.title = 'Required by the degree calendar. This placement has no recorded outcome.';
     card.append(expected);
   }
   if (autoMode) {
@@ -1051,7 +1163,7 @@ function saveTermEdit(remove = false) {
     const notes = termNotes[term.id] ??= [];
     if (remove) {
       notes.splice(noteIndex, 1);
-      focus = '.add-term-note';
+      focus = '.add-term-course';
     } else {
       if (!title) {
         entryTitle.setCustomValidity('Enter a title for this note.');
@@ -1072,13 +1184,50 @@ function saveTermEdit(remove = false) {
   announce(`${kind === 'title' ? 'Term title saved' : remove ? 'Note removed' : 'Note saved'} for ${term.label}.`);
 }
 
-function noteSlot(term, slot, zero) {
-  const item = makeButton(`add-term-note ${zero ? 'term-empty' : 'empty-slot'}`,
-    `Add note in ${term.label}${zero ? '' : `, slot ${slot + 1}`}`);
+const slotPicker = byId('slot-picker');
+const slotSearch = byId('slot-search');
+let slotTerm;
+
+function renderSlotResults() {
+  const matches = matchingCourses(slotSearch.value);
+  const buttons = matches.slice(0, pageSize).map(({ code, name }) => {
+    const button = makeButton('slot-result', `Add ${code} to ${slotTerm.label}`);
+    button.append(element('strong', '', code), element('span', '', name));
+    button.onclick = () => {
+      const id = slotTerm.id;
+      if (autoMode && targets[id] === 0 && isAcademicCourse(code)) {
+        const pinnedCourses = planWithLockedSuggestions(plan, termLocks)[id].filter(isAcademicCourse).length;
+        targets[id] = pinnedCourses + (termNotes[id]?.length ?? 0) + 1;
+      }
+      if (!addOrMove(code, id)) {
+        byId('slot-feedback').textContent = 'This term is full. Increase its course target to add another course.';
+        return;
+      }
+      slotPicker.close();
+      board.querySelector(`[data-term="${id}"] [data-course="${CSS.escape(code)}"] button`)?.focus();
+    };
+    return button;
+  });
+  byId('slot-results').replaceChildren(...buttons);
+  byId('slot-feedback').textContent = matches.length ? '' : 'No matching unscheduled courses.';
+}
+
+slotSearch.oninput = renderSlotResults;
+
+function courseSlot(term, slot, zero) {
+  const item = makeButton(`add-term-course ${zero ? 'term-empty' : 'empty-slot'}`,
+    `Add course in ${term.label}${zero ? '' : `, slot ${slot + 1}`}`);
   const plus = element('span', zero ? 'empty-plus' : '', '+');
   plus.setAttribute('aria-hidden', 'true');
-  item.append(plus, element('span', '', zero ? 'Add note' : 'Empty slot'));
-  item.addEventListener('click', () => openTermEditor(term, 'note'));
+  item.append(plus, element('span', '', zero && autoMode ? 'Add course and increase target' : 'Add course'));
+  item.onclick = () => {
+    slotTerm = term;
+    byId('slot-title').textContent = `Add a course to ${term.label}`;
+    slotSearch.value = '';
+    renderSlotResults();
+    slotPicker.showModal();
+    slotSearch.focus();
+  };
   return item;
 }
 
@@ -1094,14 +1243,14 @@ function updateSlots(container, term) {
   if (emptySlots > 0) {
     container.role = 'group';
     container.setAttribute('aria-label', `${emptySlots} empty ${emptySlots === 1 ? 'slot' : 'slots'}`);
-    for (let slot = 0; slot < emptySlots; slot += 1) items.push(noteSlot(term, slot, false));
+    for (let slot = 0; slot < emptySlots; slot += 1) items.push(courseSlot(term, slot, false));
   } else if (emptySlots < 0) {
     const over = Math.abs(emptySlots);
     const warning = element('div', 'term-over-target', `${over} over target`);
     warning.tabIndex = -1;
     items.push(warning);
   }
-  if (zero) items.push(noteSlot(term, 0, true));
+  if (zero) items.push(courseSlot(term, 0, true));
   container.replaceChildren(...items);
 }
 
@@ -1127,7 +1276,10 @@ function renderTerm(term) {
   lock.onclick = () => toggleTermLock(term.id);
   termHeader.append(element('h3', '', term.label), lock);
   cell.append(termHeader, heading);
-  if (setup?.currentTerm === term.id) heading.prepend(element('span', 'current-term', 'Current'));
+  if ((setup?.currentTerm ?? currentTermId()) === term.id) {
+    cell.setAttribute('aria-current', 'date');
+    termHeader.querySelector('h3').after(element('span', 'current-term', 'Current'));
+  }
   const title = termTitle(term);
   const edit = makeButton(`term-title${title ? '' : ' untitled'}`, `Edit title for ${term.label}${title ? `, ${title}` : ''}`);
   edit.setAttribute('aria-haspopup', 'dialog');
@@ -1180,10 +1332,13 @@ function renderTerm(term) {
 function renderBoard() {
   warningList = [];
   const grid = document.createDocumentFragment();
-  const visible = timeline().filter((term) => inYearRange(term.year)
-    && (!hideZero || targets[term.id] > 0 || displayPlan[term.id].some(isAcademicCourse)));
+  const terms = timeline();
+  const firstTerm = setup?.records?.[0]?.id ?? setup?.profile?.startTerm ?? terms.find((term) => term.level)?.id;
+  const visible = terms.filter((term) => inYearRange(term.year)
+    && (termOrder(term.id) >= (termOrder(firstTerm) ?? -Infinity) || displayPlan[term.id].length || termNotes[term.id]?.length)
+    && (!hideZero || term.level || term.id === (setup?.currentTerm ?? currentTermId())));
   for (const term of visible) grid.append(renderTerm(term));
-  if (!visible.length) grid.append(element('p', 'quiet-message', 'All terms in these years have a zero target. Show zero-target terms to edit them.'));
+  if (!visible.length) grid.append(element('p', 'quiet-message', 'No terms are visible in these years. Adjust the year range or show non-study terms.'));
   const years = [...new Set(visible.map((term) => term.year))];
   byId('jump-year').replaceChildren(...years.map((year) => new Option(year, year)));
   board.replaceChildren(grid);
@@ -1295,7 +1450,7 @@ function catalogCard(course) {
   const term = termsById.get(scheduled.get(actualCode(code)));
   const action = pinned(code) ? 'View' : term ? 'Move' : 'Schedule';
   const add = requestCourseButton(code) ?? makeButton('icon-button catalog-add', `${action} ${code}`, term ? '✓' : '+');
-  if (!autoMode) {
+  if (!add.dataset.requestCode) {
     add.title = pinned(code) ? `Locked to ${term.label}` : term ? `Planned for ${term.label}` : `Schedule ${code}`;
     add.addEventListener('click', () => showCourse(code, add, true));
   }
@@ -1309,17 +1464,22 @@ function renderFavorites() {
   favoritesList.replaceChildren(...(cards.length ? cards : [element('p', 'quiet-message', 'Star a course to save it here.')]));
 }
 
-function renderCatalog() {
-  const query = search.value.trim().toLowerCase();
+function matchingCourses(input) {
+  const query = input.trim().toLowerCase();
   const simplify = (value) => value.toLowerCase().replace(/\s/g, '');
   const searchTerms = query.split(/\s+/);
-  const matches = [...catalog.values()].filter(({ code, name, aliases = [] }) => {
+  return [...catalog.values()].filter(({ code, name, aliases = [] }) => {
     if (scheduled.has(actualCode(code))) return false;
     const codes = [code, ...aliases].map(simplify);
     const haystack = `${code} ${name} ${aliases.join(' ')}`.toLowerCase();
     return codes.some((value) => value.startsWith(simplify(query))) ||
       searchTerms.every((word) => haystack.includes(word));
   });
+}
+
+function renderCatalog() {
+  const query = search.value.trim();
+  const matches = matchingCourses(query);
   byId('results-title').textContent = query ? 'Search results' : 'All courses';
   byId('catalog-source').textContent = query ? `${matches.length} found` : liveCatalog ? 'UW Flow catalog' : 'Bundled catalog';
   if (!matches.length) {
@@ -1423,8 +1583,8 @@ search.addEventListener('input', () => {
   courseList.scrollTop = 0;
   renderCatalog();
 });
-byId('calendar-link').href = calendarUrl;
-byId('degree-calendar').textContent = `${requirements.program} · ${requirements.calendar}`;
+byId('calendar-link').href = requirements.sources.program;
+byId('degree-calendar').textContent = [requirements.program, requirements.calendar, minors.find((m) => m.id === minor)?.name].filter(Boolean).join(' · ');
 byId('warning-summary').addEventListener('click', () => {
   const first = board.querySelector('.term-over-target, .warning-trigger');
   first?.scrollIntoView({ block: 'center', inline: 'center' });
@@ -1433,6 +1593,7 @@ byId('warning-summary').addEventListener('click', () => {
 function replacePlan(next, message, nextOutcomes = {}) {
   termLocks = {};
   plan = next;
+  requestPrerequisites.clear(); appliedRequests.clear();
   autoResult = undefined;
   targets = plannerTargets(profile?.targets, true);
   outcomes = readOutcomes(nextOutcomes, indexPlan(plan));
@@ -1525,6 +1686,7 @@ byId('remove-course').addEventListener('click', () => {
 });
 
 const degreeActions = {
+  records: setup?.records,
   favoriteStar, getCourse, findPlacement, locateCourse, makeDraggable, showCourse, showDegreeRule, setRuleEnabled,
   ruleView: (id) => ruleViews[id] ??= {},
   requestCourseButton, isAutoMode: () => autoMode, getPlan: () => displayPlan,
@@ -1552,9 +1714,14 @@ if (personal && !setup) {
   byId('reset-plan').hidden = !profile;
   profileControls.hidden = !profile;
 }
-const onboarding = attachOnboarding((name, data) => switchCalendar(() => calendars.create(name, data)), rememberView);
+const onboarding = attachOnboarding((name, data) => switchCalendar(() => calendars.create(name, data, data.setup.imported ? { focusCurrentTerm: true } : undefined)), rememberView);
 byId('new-calendar').onclick = () => onboarding.open();
-byId('onboarding').addEventListener('close', () => { if (!saved) savePlan(); });
+if (!saved && !personal) {
+  document.querySelector('main.workspace').hidden = true;
+  byId('calendar-link').hidden = true;
+  byId('planner-start').hidden = false;
+  byId('start-setup').onclick = () => onboarding.open();
+}
 byId('calendar-picker').replaceChildren(...Object.entries(calendars.names).map(([id, name]) => new Option(name, id)));
 byId('calendar-picker').value = calendars.active;
 byId('calendar-picker').onchange = (event) => switchCalendar(() => calendars.select(event.target.value));
@@ -1591,6 +1758,8 @@ function restoreHistory(index) {
   targets = inputs.targets;
   outcomes = inputs.outcomes;
   preferences = inputs.preferences;
+  appliedRequests = new Set(inputs.appliedRequests ?? Object.keys(preferences).filter((c) => preferences[c] === 'required'));
+  requestPrerequisites = new Set(inputs.requestPrerequisites ?? []);
   disabledRules = new Set(inputs.disabledRules);
   termTitles = inputs.termDetails.titles;
   termNotes = inputs.termDetails.notes;
@@ -1611,10 +1780,64 @@ function restoreHistory(index) {
   byId('solve-history').querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
 }
 if (calendars.active !== 'original') byId('planner-title').textContent = calendars.names[calendars.active];
+if (!setup) byId('planner-subtitle').textContent = programRequirements.program + ' · Fall 2023 entry';
 if (setup) {
-  byId('planner-subtitle').textContent = `Software Engineering, Honours · ${setup.entryYear} entry · Current term ${termLabel(setup.currentTerm)}`;
+  const student = setup.profile;
+  const program = student ? [student.program, student.major].filter((value, i) => !i || !student.program.includes(value)).join(' · ') : programRequirements.program;
+  const entry = student ? termLabel(student.startTerm) : setup.entryYear;
+  byId('planner-subtitle').textContent = `${program} · ${entry} entry · Current term ${termLabel(setup.currentTerm)}`;
+  if (setup.curriculum === 'none') {
+    byId('calendar-link').hidden = true;
+    degreeButton.hidden = !minor;
+    autoSwitch.disabled = true;
+  }
   byId('reset-plan').hidden = true;
 }
+attachComparison(setup?.curriculum ?? 'se-2024');
+
+const minorPicker = byId('plan-minor');
+minorPicker.parentElement.hidden = !minors.length;
+minorPicker.replaceChildren(new Option('', ''), ...minors.map((m) => new Option(m.name, m.id)));
+minorPicker.value = minor;
+searchable(minorPicker, 'Search minors', true);
+minorPicker.onchange = () => switchCalendar(() => calendars.save({ ...calendarSnapshot(), minor: minorPicker.value,
+  historyPoint: -1 }));
+
+const listProgram = byId('list-program');
+listProgram.replaceChildren(...planCatalog.map((p) => new Option(p.program + ' · ' + p.year, p.id)));
+listProgram.value = planCatalog.some((p) => p.id === setup?.curriculum) ? setup.curriculum : 'se-2024';
+const listCategory = byId('list-category');
+let listLimit = 50;
+let courseLists = [];
+function selectLists() {
+  courseLists = referenceLists(listProgram.value);
+  listCategory.replaceChildren(...courseLists.map((l, i) => new Option(l.label, i)));
+}
+selectLists();
+function renderCourseList() {
+  const shared = courseLists[listCategory.selectedIndex];
+  if (!shared) {
+    byId('list-count').textContent = 'No course lists in this plan.';
+    byId('list-courses').replaceChildren(); byId('list-more').hidden = true;
+    byId('list-source').hidden = true; return;
+  }
+  byId('list-source').hidden = !shared.source;
+  const listArchive = planInfo(listProgram.value).year >= 2026 ? archive2026 : archive2024;
+  const query = byId('list-search').value.trim().toLowerCase().replace(/\s/g, '');
+  const matches = shared.codes.filter((code) =>
+    (code + (listArchive[code]?.[0] ?? '')).toLowerCase().replace(/\s/g, '').includes(query));
+  byId('list-source').href = shared.source;
+  byId('list-count').textContent = `${matches.length} eligible courses`;
+  byId('list-courses').replaceChildren(...matches.slice(0, listLimit).map((code) =>
+    element('li', '', `${code} · ${listArchive[code]?.[0] ?? ''}`)));
+  byId('list-more').hidden = matches.length <= listLimit;
+}
+byId('engineering-lists').ontoggle = () => { if (byId('engineering-lists').open) renderCourseList(); };
+for (const id of ['list-program', 'list-category', 'list-search']) {
+  byId(id).oninput = () => { if (id === 'list-program') selectLists(); listLimit = 50; renderCourseList(); };
+}
+byId('list-more').onclick = () => { listLimit += 50; renderCourseList(); };
+
 byId('hide-zero').checked = hideZero;
 byId('hide-zero').onchange = (event) => { hideZero = event.target.checked; renderBoard(); savePlan(); };
 const jumpYear = byId('jump-year');
@@ -1762,12 +1985,17 @@ function restoreView() {
     entryTitle.value = view.edit.title;
     entryBody.value = view.edit.body;
   }
-  if (view.onboarding || (!saved && !personal && !published)) onboarding.open(view.onboarding);
+  if (view.onboarding || (!saved && !personal)) onboarding.open(view.onboarding);
   forEachScrollRegion((node, key) => {
     if (view.scroll?.[key]) node.scrollTo(...view.scroll[key]);
   });
+  if (view.focusCurrentTerm) {
+    const current = board.querySelector('[aria-current="date"]');
+    if (current) board.parentElement.scrollLeft += current.getBoundingClientRect().left - board.parentElement.getBoundingClientRect().left - 12;
+  }
   if (view.scroll?.page) window.scrollTo(...view.scroll.page);
   restoringView = false;
+  if (view.focusCurrentTerm) rememberView();
 }
 
 // Keep frequent view changes out of the larger calendar and solver history snapshot.
@@ -1785,7 +2013,7 @@ function showCachedSolve(entry) {
   if (JSON.stringify(entry.result.lockedTerms ?? []) !== JSON.stringify(ids)) {
     for (const [code, id] of entry.result.suggestions) if (locked(id) && allowsOffering(code, id)) holdSuggestion(code, id);
     saveEdit();
-  } else if (entry.inputs.offeringRevision !== offeringHistory.retrieved || (entry.inputs.prerequisiteRevision ?? 0) !== prerequisiteRevision
+  } else if ((entry.inputs.minor ?? '') !== minor || entry.inputs.offeringRevision !== offeringHistory.retrieved || (entry.inputs.prerequisiteRevision ?? 0) !== prerequisiteRevision
       || JSON.stringify(entry.inputs.equivalents ?? {}) !== JSON.stringify(equivalents)) {
     scheduleAuto();
   } else {

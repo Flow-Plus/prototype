@@ -17,8 +17,8 @@ const oneOf = (...options) => ({ count: 1, options });
 test('initial term targets include calendar electives and preserve saved edits', () => {
   const targets = readTermTargets({ '2024-winter': 5, '2024-fall': -1 });
   assert.equal(targets['2024-winter'], 5);
-  assert.equal(targets['2024-fall'], 6);
-  assert.equal(targets['2025-spring'], 7);
+  assert.equal(targets['2024-fall'], 5);
+  assert.equal(targets['2025-spring'], 6);
   assert.equal(targets['2027-spring'] - initialPlan()['2027-spring'].length, 2);
   assert.equal(targets['2028-winter'] - initialPlan()['2028-winter'].length, 4);
   assert.equal(targets['2028-spring'], 0);

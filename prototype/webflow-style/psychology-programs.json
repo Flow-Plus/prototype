@@ -1,0 +1,820 @@
+{
+  "degrees": {
+    "psych-ba-honours-2024": {
+      "program": "Psychology (Bachelor of Arts - Honours)",
+      "pid": "SJdgJCRsh",
+      "faculty": "Arts",
+      "year": 2024,
+      "years": 4,
+      "totalUnits": 20,
+      "psychUnits": 8,
+      "majorAverage": 70,
+      "fixed": [
+        "PSYCH 207",
+        "PSYCH 211",
+        "PSYCH 238",
+        "PSYCH 261",
+        "PSYCH 291",
+        "PSYCH 292"
+      ],
+      "choices": [
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 101",
+            "PSYCH 101R"
+          ]
+        },
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 253",
+            "PSYCH 253R"
+          ]
+        },
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 257",
+            "PSYCH 257R"
+          ]
+        },
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 420",
+            "PSYCH 451",
+            "PSYCH 453",
+            "PSYCH 454",
+            "PSYCH 455",
+            "PSYCH 457",
+            "PSYCH 458",
+            "PSYCH 459",
+            "PSYCH 461",
+            "PSYCH 462",
+            "PSYCH 463",
+            "PSYCH 485",
+            "PSYCH 470"
+          ]
+        }
+      ],
+      "upperCourses": 5,
+      "additionalCourses": 1,
+      "sample": [
+        [
+          "PSYCH 101",
+          "ARTS 130",
+          "MUSIC 100",
+          "FR 151",
+          "ECON 101"
+        ],
+        [
+          "PSYCH 207",
+          "PSYCH 211",
+          "ARTS 140",
+          "FR 152",
+          "SOC 101"
+        ],
+        [
+          "PSYCH 291",
+          "PSYCH 238",
+          "PSYCH 253",
+          "PHIL 145",
+          "HIST 101"
+        ],
+        [
+          "PSYCH 292",
+          "PSYCH 257",
+          "PSYCH 261",
+          "EARTH 121",
+          "CLAS 201"
+        ],
+        [
+          "PSYCH 317",
+          "PSYCH 320",
+          "PSYCH 230",
+          "HIST 205",
+          "PHIL 215"
+        ],
+        [
+          "PSYCH 315",
+          "PSYCH 336",
+          "PSYCH 354",
+          "CLAS 202",
+          "HIST 209"
+        ],
+        [
+          "PSYCH 470",
+          "ECON 102",
+          "ENGL 109",
+          "PHIL 110B",
+          "CLAS 104"
+        ],
+        [
+          "SOC 222",
+          "MUSIC 140",
+          "CLAS 221",
+          "PHIL 221",
+          "HIST 200"
+        ]
+      ]
+    },
+    "psych-ba-three-2024": {
+      "program": "Psychology (Bachelor of Arts - Three-Year General)",
+      "pid": "rkVPxkCCjn",
+      "faculty": "Arts",
+      "year": 2024,
+      "years": 3,
+      "totalUnits": 15,
+      "psychUnits": 6,
+      "majorAverage": 65,
+      "fixed": [
+        "PSYCH 291",
+        "PSYCH 292"
+      ],
+      "choices": [
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 101",
+            "PSYCH 101R"
+          ]
+        },
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 207",
+            "PSYCH 261"
+          ]
+        },
+        {
+          "count": 3,
+          "codes": [
+            "PSYCH 207",
+            "PSYCH 211",
+            "PSYCH 238",
+            "PSYCH 253",
+            "PSYCH 253R",
+            "PSYCH 257",
+            "PSYCH 257R",
+            "PSYCH 261"
+          ]
+        }
+      ],
+      "upperCourses": 2,
+      "additionalCourses": 3,
+      "sample": [
+        [
+          "PSYCH 101",
+          "ARTS 130",
+          "MUSIC 100",
+          "FR 151",
+          "ECON 101"
+        ],
+        [
+          "PSYCH 207",
+          "PSYCH 211",
+          "ARTS 140",
+          "FR 152",
+          "SOC 101"
+        ],
+        [
+          "PSYCH 291",
+          "PSYCH 238",
+          "PSYCH 253",
+          "PHIL 145",
+          "HIST 101"
+        ],
+        [
+          "PSYCH 292",
+          "PSYCH 257",
+          "PSYCH 261",
+          "EARTH 121",
+          "CLAS 201"
+        ],
+        [
+          "PSYCH 317",
+          "PSYCH 320",
+          "PSYCH 230",
+          "HIST 205",
+          "PHIL 215"
+        ],
+        [
+          "PSYCH 315",
+          "PSYCH 336",
+          "PSYCH 354",
+          "CLAS 202",
+          "HIST 209"
+        ]
+      ]
+    },
+    "psych-ba-four-2024": {
+      "program": "Psychology (Bachelor of Arts - Four-Year General)",
+      "pid": "rkwlJCCj2",
+      "faculty": "Arts",
+      "year": 2024,
+      "years": 4,
+      "totalUnits": 20,
+      "psychUnits": 8,
+      "majorAverage": 65,
+      "fixed": [
+        "PSYCH 207",
+        "PSYCH 211",
+        "PSYCH 238",
+        "PSYCH 261",
+        "PSYCH 291",
+        "PSYCH 292"
+      ],
+      "choices": [
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 101",
+            "PSYCH 101R"
+          ]
+        },
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 253",
+            "PSYCH 253R"
+          ]
+        },
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 257",
+            "PSYCH 257R"
+          ]
+        },
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 420",
+            "PSYCH 451",
+            "PSYCH 453",
+            "PSYCH 454",
+            "PSYCH 455",
+            "PSYCH 457",
+            "PSYCH 458",
+            "PSYCH 459",
+            "PSYCH 461",
+            "PSYCH 462",
+            "PSYCH 463",
+            "PSYCH 485",
+            "PSYCH 470"
+          ]
+        }
+      ],
+      "upperCourses": 5,
+      "additionalCourses": 1,
+      "sample": [
+        [
+          "PSYCH 101",
+          "ARTS 130",
+          "MUSIC 100",
+          "FR 151",
+          "ECON 101"
+        ],
+        [
+          "PSYCH 207",
+          "PSYCH 211",
+          "ARTS 140",
+          "FR 152",
+          "SOC 101"
+        ],
+        [
+          "PSYCH 291",
+          "PSYCH 238",
+          "PSYCH 253",
+          "PHIL 145",
+          "HIST 101"
+        ],
+        [
+          "PSYCH 292",
+          "PSYCH 257",
+          "PSYCH 261",
+          "EARTH 121",
+          "CLAS 201"
+        ],
+        [
+          "PSYCH 317",
+          "PSYCH 320",
+          "PSYCH 230",
+          "HIST 205",
+          "PHIL 215"
+        ],
+        [
+          "PSYCH 315",
+          "PSYCH 336",
+          "PSYCH 354",
+          "CLAS 202",
+          "HIST 209"
+        ],
+        [
+          "PSYCH 470",
+          "ECON 102",
+          "ENGL 109",
+          "PHIL 110B",
+          "CLAS 104"
+        ],
+        [
+          "SOC 222",
+          "MUSIC 140",
+          "CLAS 221",
+          "PHIL 221",
+          "HIST 200"
+        ]
+      ]
+    },
+    "psych-bsc-honours-2024": {
+      "program": "Psychology (Bachelor of Science - Honours)",
+      "pid": "Syeg1RAsn",
+      "faculty": "Science",
+      "year": 2024,
+      "years": 4,
+      "totalUnits": 21,
+      "psychUnits": 9,
+      "majorAverage": 75,
+      "fixed": [
+        "BIOL 130",
+        "BIOL 130L",
+        "CHEM 120",
+        "CHEM 120L",
+        "CHEM 123",
+        "CHEM 123L",
+        "MATH 127",
+        "MATH 128",
+        "PSYCH 207",
+        "PSYCH 211",
+        "PSYCH 261",
+        "PSYCH 291",
+        "PSYCH 292",
+        "PSYCH 389",
+        "PSYCH 390",
+        "PSYCH 391",
+        "PSYCH 492"
+      ],
+      "choices": [
+        {
+          "count": 1,
+          "codes": [
+            "COMMST 193",
+            "ENGL 193"
+          ]
+        },
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 101",
+            "PSYCH 101R"
+          ]
+        },
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 238",
+            "PSYCH 253",
+            "PSYCH 253R"
+          ]
+        },
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 257",
+            "PSYCH 257R"
+          ]
+        },
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 420",
+            "PSYCH 451",
+            "PSYCH 453",
+            "PSYCH 454",
+            "PSYCH 455",
+            "PSYCH 457",
+            "PSYCH 458",
+            "PSYCH 459",
+            "PSYCH 461",
+            "PSYCH 462",
+            "PSYCH 463",
+            "PSYCH 485"
+          ]
+        }
+      ],
+      "upperCourses": 4,
+      "additionalCourses": 1,
+      "sample": [
+        [
+          "PSYCH 101",
+          "CHEM 120",
+          "CHEM 120L",
+          "BIOL 130",
+          "BIOL 130L",
+          "MATH 127",
+          "ENGL 193"
+        ],
+        [
+          "PSYCH 207",
+          "PSYCH 211",
+          "CHEM 123",
+          "CHEM 123L",
+          "MATH 128",
+          "BIOL 150"
+        ],
+        [
+          "PSYCH 291",
+          "PSYCH 257",
+          "PSYCH 238",
+          "BIOL 239",
+          "EARTH 121"
+        ],
+        [
+          "PSYCH 292",
+          "PSYCH 261",
+          "PSYCH 230",
+          "EARTH 122",
+          "BIOL 240",
+          "BIOL 240L"
+        ],
+        [
+          "PSYCH 389",
+          "PSYCH 391",
+          "PSYCH 317",
+          "PSYCH 320",
+          "BIOL 241"
+        ],
+        [
+          "PSYCH 390",
+          "PSYCH 315",
+          "PSYCH 336",
+          "BIOL 273"
+        ],
+        [
+          "PSYCH 492",
+          "PSYCH 453",
+          "BIOL 373",
+          "BIOL 359",
+          "ECON 101"
+        ],
+        [
+          "BIOL 354",
+          "BIOL 303",
+          "MUSIC 100",
+          "FR 151",
+          "HIST 101",
+          "SOC 101"
+        ]
+      ]
+    },
+    "psych-ba-honours-2026": {
+      "program": "Psychology (Bachelor of Arts - Honours)",
+      "pid": "SJdgJCRsh",
+      "faculty": "Arts",
+      "year": 2026,
+      "years": 4,
+      "totalUnits": 20,
+      "psychUnits": 8,
+      "majorAverage": 70,
+      "fixed": [
+        "PSYCH 207",
+        "PSYCH 211",
+        "PSYCH 238",
+        "PSYCH 261",
+        "PSYCH 291",
+        "PSYCH 292"
+      ],
+      "choices": [
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 101",
+            "PSYCH 101R"
+          ]
+        },
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 253",
+            "PSYCH 253R"
+          ]
+        },
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 257",
+            "PSYCH 257R"
+          ]
+        },
+        {
+          "count": 1,
+          "codes": [
+            "PSYCH 420",
+            "PSYCH 451",
+            "PSYCH 453",
+            "PSYCH 454",
+            "PSYCH 457",
+            "PSYCH 458",
+            "PSYCH 459",
+            "PSYCH 461",
+            "PSYCH 462",
+            "PSYCH 463",
+            "PSYCH 470",
+            "PSYCH 485"
+          ]
+        }
+      ],
+      "upperCourses": 5,
+      "additionalCourses": 1,
+      "sample": [
+        [
+          "PSYCH 101",
+          "ARTS 160",
+          "MUSIC 100",
+          "FR 151",
+          "ECON 101"
+        ],
+        [
+          "PSYCH 207",
+          "PSYCH 211",
+          "FINE 130",
+          "FR 152",
+          "SOC 101"
+        ],
+        [
+          "PSYCH 291",
+          "PSYCH 238",
+          "PSYCH 253",
+          "PHIL 145",
+          "HIST 101"
+        ],
+        [
+          "PSYCH 292",
+          "PSYCH 257",
+          "PSYCH 261",
+          "EARTH 121",
+          "CLAS 201"
+        ],
+        [
+          "PSYCH 317",
+          "PSYCH 320",
+          "PSYCH 230",
+          "HIST 205",
+          "PHIL 215"
+        ],
+        [
+          "PSYCH 315",
+          "PSYCH 336",
+          "PSYCH 354",
+          "CLAS 202",
+          "HIST 209"
+        ],
+        [
+          "PSYCH 470",
+          "ECON 102",
+          "ENGL 109",
+          "PHIL 110B",
+          "CLAS 104"
+        ],
+        [
+          "SOC 222",
+          "MUSIC 140",
+          "CLAS 221",
+          "PHIL 221",
+          "HIST 200"
+        ]
+      ]
+    }
+  },
+  "arts": {
+    "2024": [
+      {
+        "name": "Fine, Performing, and Communication Arts",
+        "units": 0.5,
+        "subjects": [
+          "COMMST",
+          "DAC",
+          "FINE",
+          "MUSIC",
+          "THPERF",
+          "VCULT"
+        ]
+      },
+      {
+        "name": "Humanities",
+        "units": 1.0,
+        "subjects": [
+          "CLAS",
+          "ENGL",
+          "HIST",
+          "MEDVL",
+          "PHIL",
+          "RS"
+        ]
+      },
+      {
+        "name": "Languages and Cultures",
+        "units": 1.0,
+        "subjects": [
+          "ARABIC",
+          "ASL",
+          "CHINA",
+          "CI",
+          "CROAT",
+          "DUTCH",
+          "EASIA",
+          "FR",
+          "GER",
+          "GRK",
+          "ITAL",
+          "ITALST",
+          "JAPAN",
+          "JS",
+          "KOREA",
+          "LAT",
+          "MOHAWK",
+          "PORT",
+          "REES",
+          "RUSS",
+          "SI",
+          "SPAN"
+        ]
+      },
+      {
+        "name": "Social Sciences",
+        "units": 2.0,
+        "subjects": [
+          "ANTH",
+          "ECON",
+          "PSCI",
+          "PSYCH",
+          "SDS",
+          "SOC"
+        ]
+      },
+      {
+        "name": "Transdisciplinary Studies",
+        "units": 0.5,
+        "subjects": [
+          "AFM",
+          "APPLS",
+          "ARBUS",
+          "ARTS",
+          "BLKST",
+          "BUS",
+          "CDNST",
+          "CMW",
+          "GBDA",
+          "GSJ",
+          "HHUM",
+          "HRM",
+          "HRTS",
+          "HUMSC",
+          "INDG",
+          "INDENT",
+          "INTST",
+          "LS",
+          "MENN",
+          "MGMT",
+          "PACS",
+          "SFM",
+          "SMF",
+          "SOCWK"
+        ]
+      }
+    ],
+    "2026": [
+      {
+        "name": "Fine, Performing, and Communication Arts",
+        "units": 0.5,
+        "subjects": [
+          "COMMST",
+          "DAC",
+          "FINE",
+          "MUSIC",
+          "THPERF",
+          "VCULT"
+        ]
+      },
+      {
+        "name": "Humanities",
+        "units": 1.0,
+        "subjects": [
+          "CLAS",
+          "ENGL",
+          "HIST",
+          "MEDVL",
+          "PHIL"
+        ]
+      },
+      {
+        "name": "Languages and Cultures",
+        "units": 1.0,
+        "subjects": [
+          "ARABIC",
+          "ASL",
+          "CHINA",
+          "CI",
+          "CROAT",
+          "DUTCH",
+          "EASIA",
+          "FR",
+          "GER",
+          "GRK",
+          "ITAL",
+          "ITALST",
+          "JAPAN",
+          "JS",
+          "KOREA",
+          "LAT",
+          "MOHAWK",
+          "PORT",
+          "RCS",
+          "REES",
+          "RUSS",
+          "SI",
+          "SPAN"
+        ]
+      },
+      {
+        "name": "Social Sciences",
+        "units": 2.0,
+        "subjects": [
+          "ANTH",
+          "ECON",
+          "PSCI",
+          "PSYCH",
+          "SDS",
+          "SOC"
+        ]
+      },
+      {
+        "name": "Transdisciplinary Studies",
+        "units": 0.5,
+        "subjects": [
+          "AFM",
+          "APPLS",
+          "ARBUS",
+          "ARTS",
+          "BLKST",
+          "BUS",
+          "CDNST",
+          "CMW",
+          "GA",
+          "GBDA",
+          "GSJ",
+          "HHUM",
+          "HRM",
+          "HRTS",
+          "HUMSC",
+          "INDG",
+          "INDENT",
+          "INNOV",
+          "INTST",
+          "LS",
+          "MENN",
+          "MGMT",
+          "PACS",
+          "SFM",
+          "SRF",
+          "SOCWK"
+        ]
+      }
+    ]
+  },
+  "honoursStreams": {
+    "Regular": {
+      "study": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7,
+        9,
+        10
+      ],
+      "work": []
+    },
+    "Co-op": {
+      "study": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        8,
+        10,
+        13
+      ],
+      "work": [
+        5,
+        7,
+        9,
+        11,
+        12
+      ]
+    }
+  }
+}

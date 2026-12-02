@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { solveAuto } from './auto-plan.mjs';
+import { scheduleRequested, solveAuto } from './auto-plan.mjs';
 import { sampleCatalog, termOrder, terms } from './calendar.mjs';
 import { evaluateDegree } from './degree.mjs';
 import { allowsOffering, offeringStatus, offerings, ratings } from './ratings.mjs';
@@ -24,7 +24,7 @@ test('a blank auto plan meets every enabled rule and fits the academic term targ
   const data = inputs();
   const progress = [];
   const result = solveAuto(data, (value) => progress.push(value));
-  assert.equal(result.suggestions.length, 51);
+  assert.equal(result.suggestions.length, 44);
   assert.deepEqual(result.issues, []);
   assert.equal(progress.at(-1), 1);
   const schedule = new Map(result.suggestions);
@@ -43,7 +43,7 @@ test('must-take courses get prerequisites and banned alternatives stay out of th
   assert.equal(schedule.has('CS 371'), false);
   assert.ok(termOrder(schedule.get('CS 370')) < termOrder(schedule.get('CS 488')));
   assert.deepEqual(result.unscheduled, {});
-  assert.equal(result.suggestions.length, 51);
+  assert.equal(result.suggestions.length, 44);
 });
 
 test('all enhanced courses carry chronological records, with listed terms taking precedence over projections', () => {
@@ -103,9 +103,9 @@ test('a locked CS 241E satisfies the CS 241 prerequisite for CS 348', () => {
   assert.equal(failed.fits, false);
 });
 
-test('Auto uses a calendar exception when a study term cannot hold all six required courses', () => {
+test('Auto uses a calendar exception when a study term cannot hold all five required courses', () => {
   const data = inputs();
-  const result = solveAuto({ ...data, targets: { ...data.targets, '2026-fall': 5, '2027-spring': 8 } });
+  const result = solveAuto({ ...data, targets: { ...data.targets, '2026-fall': 4, '2027-spring': 7 } });
   const schedule = new Map(result.suggestions);
   const rule = evaluateDegree(requirements, archive, schedule).rules.find(({ id }) => id === 'core-3b');
   assert.equal(rule.met, true);
@@ -120,7 +120,7 @@ test('opinions break ties without adding courses and seeds can change the propos
   const second = solveAuto({ ...options, seed: 1 });
   for (const result of [first, second]) {
     const codes = new Set(result.suggestions.map(([code]) => code));
-    assert.equal(result.suggestions.length, 51);
+    assert.equal(result.suggestions.length, 44);
     assert.ok(codes.has('EARTH 121'));
     assert.ok(!codes.has('BIOL 110'));
   }
@@ -252,4 +252,26 @@ test('capacity trials leave a locked term fixed, including when a zero-target te
   assert.equal(overloaded.fits, false);
   assert.deepEqual(overloaded.alternatives, []);
   assert.match(overloaded.issues.join(' '), /Winter 2024 is locked/);
+});
+
+test('Go places only requests and shared prerequisite chains, and is idempotent', () => {
+  const data = inputs({ preferences: { 'PSYCH 330': 'required', 'PSYCH 230': 'required' } });
+  const result = scheduleRequested(data);
+  assert.deepEqual(result.missing, []);
+  const placements = new Map(result.placements);
+  assert.equal(placements.size, 3);
+  const intro = placements.get('PSYCH 101') ?? placements.get('PSYCH 101R');
+  const law = placements.get('PSYCH 230') ?? placements.get('LS 272');
+  assert.ok(termOrder(intro) < termOrder(law));
+  assert.ok(termOrder(law) < termOrder(placements.get('PSYCH 330')));
+  for (const [c, t] of placements) data.plan[t].push(c);
+  assert.deepEqual(scheduleRequested(data), { missing: [], placements: [] });
+  assert.deepEqual(scheduleRequested({ ...data, plan: {}, lockedTerms: data.activeTerms }).placements, []);
+});
+
+test('Go completes prerequisites for a course already on the board and rejects an impossible batch', () => {
+  const data = inputs({ preferences: { 'PSYCH 330': 'required' }, plan: { '2028-winter': ['PSYCH 330'] } });
+  assert.equal(scheduleRequested(data).placements.length, 2);
+  const blocked = scheduleRequested({ ...data, activeTerms: [] });
+  assert.deepEqual(blocked, { missing: ['PSYCH 330'], placements: [] });
 });

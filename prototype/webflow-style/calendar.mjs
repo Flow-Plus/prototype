@@ -1,3 +1,4 @@
+import { curriculumFor } from './curricula.mjs';
 import archive from './calendar-courses.json' with { type: 'json' };
 import requirements from './degree-requirements.json' with { type: 'json' };
 
@@ -12,6 +13,11 @@ const studyLevels = {
   '2026-fall': '3B',
   '2027-spring': '4A',
   '2028-winter': '4B',
+};
+
+export const programStreams = {
+  'se-2026': { '8X': [0, 1, 3, 5, 7, 9, 12, 13], '8Y': [0, 1, 3, 5, 7, 9, 10, 13] },
+  'ce-2026': { '8': [0, 1, 3, 5, 7, 9, 11, 13], '4F': [0, 2, 4, 6, 8, 9, 11, 13] },
 };
 
 const sampleElectives = { '2024-winter': ['ECE 105'], '2027-spring': ['CS 488'] };
@@ -50,24 +56,39 @@ export function termLabel(id) {
   return `${seasons[seasonOrder.indexOf(season)]} ${year}`;
 }
 
-export function createTerms({ start, end }, { entryYear = defaultYearRange.start, levels } = {}) {
+export function createTerms({ start, end }, { entryYear = defaultYearRange.start, levels, excludedTerms = [], curriculum, records, stream, profile } = {}) {
+  const requirements = curriculumFor(curriculum);
+  const streams = programStreams[curriculum];
+  const levelNames = Object.keys(requirements.coreByLevel);
+  const entry = requirements.regular && profile?.startTerm || `${entryYear}-fall`;
+  const entrySeason = seasonOrder.indexOf(entry.slice(5));
+  const regularOffsets = [];
+  for (let offset = 0; regularOffsets.length < levelNames.length; offset++) {
+    if (!offset || (entrySeason + offset) % seasons.length !== seasonOrder.indexOf('spring')) regularOffsets.push(offset);
+  }
+  const selectedStream = requirements.streams?.[stream];
+  const offsets = selectedStream?.study && (selectedStream.work?.length || !requirements.regular)
+    ? selectedStream.study : requirements.regular ? regularOffsets : streams && (streams[stream] ?? Object.values(streams)[0]);
   return Array.from({ length: end - start + 1 }, (_, offset) => start + offset).flatMap((year) => seasons.map((season) => {
     const id = `${year}-${season.toLowerCase()}`;
     const sampleId = `${year - entryYear + defaultYearRange.start}-${season.toLowerCase()}`;
-    const level = levels ? levels[id] : studyLevels[sampleId];
+    const offset = termOrder(id) - termOrder(entry);
+    const nominal = offsets ? levelNames[offsets.indexOf(offset)] : studyLevels[sampleId];
+    const level = levels ? levels[id] : nominal;
+    const recorded = records?.find((term) => term.id === id);
     const coreCourses = requirements.coreByLevel[level] ?? [];
     const coreChoices = requirements.rules.filter((rule) => rule.core && rule.level === level)
       .flatMap((rule) => requirements.lists[rule.list].slice(0, rule.count).flat());
     const [minimum, maximum] = requirements.termElectives[level] ?? [0, 0];
-    const target = coreCourses.length + coreChoices.length + (level === '2A' ? minimum : maximum);
-    const sample = !levels && entryYear === defaultYearRange.start ? sampleElectives[id] : [];
+    const target = curriculum === 'none' ? 0 : coreCourses.length + coreChoices.length + (level === '2A' ? minimum : maximum);
+    const sample = !curriculum && !levels && entryYear === defaultYearRange.start ? sampleElectives[id] : [];
     const courses = [...coreCourses, ...coreChoices, ...(sample ?? [])];
     return {
-      id, year, season, level, courses, target,
-      work: !level && (year > entryYear || season === 'Fall') && year < entryYear + 5,
+      id, year, season, level, courses, target, coreCourses,
+      work: recorded ? Boolean(recorded.work) : requirements.regular ? Boolean(selectedStream?.work?.includes(offset)) : curriculum !== 'none' && !level && (year > entryYear || season === 'Fall') && year < entryYear + 5,
       label: `${season} ${year}`,
     };
-  }));
+  })).filter(({ id }) => !excludedTerms.includes(id));
 }
 
 export const terms = createTerms(defaultYearRange);
@@ -84,10 +105,10 @@ export function courseCredit(catalog, code, equivalents) {
 export function preloadCore(plan, timeline, from = -Infinity, equivalents = requirements.equivalents) {
   const credit = (code) => courseCredit(archive, code, equivalents);
   const placed = new Set(Object.values(plan).flat().map(credit));
-  return Object.fromEntries(timeline.map(({ id, level }) => {
+  return Object.fromEntries(timeline.map(({ id, level, coreCourses }) => {
     const courses = [...(plan[id] ?? [])];
     if (termOrder(id) >= from) {
-      for (const code of requirements.coreByLevel[level] ?? []) {
+      for (const code of coreCourses ?? requirements.coreByLevel[level] ?? []) {
         if (placed.has(credit(code))) continue;
         courses.push(code);
         placed.add(credit(code));
@@ -100,6 +121,12 @@ export function preloadCore(plan, timeline, from = -Infinity, equivalents = requ
 // Each group is required. Array entries are groups that need one course.
 // The curated paths cover a subset of published course requisites.
 const courseRows = [
+  ['PSYCH 330', 'Criminal Profiling', [['PSYCH 230', 'LS 272']]],
+  ['LS 372', 'Criminal Profiling', [['PSYCH 230', 'LS 272']]],
+  ['PSYCH 230', 'Psychology and Law', [['PSYCH 101', 'PSYCH 101R']]],
+  ['LS 272', 'Psychology and Law', [['PSYCH 101', 'PSYCH 101R']]],
+  ['PSYCH 101', archive['PSYCH 101'][0], []],
+  ['PSYCH 101R', archive['PSYCH 101R'][0], []],
   ['CS 488', 'Introduction to Computer Graphics', [['CS 341'], ['CS 350', 'SE 350'], ['CS 370', 'CS 371']]],
   ['CS 370', 'Numerical Computation', [['MATH 119', 'MATH 138'], ['MATH 115', 'MATH 136'], ['CS 241', 'CS 246']]],
   ['CS 371', 'Introduction to Computational Mathematics', [['CS 136', 'CS 138'], ['MATH 235'], ['MATH 237']]],

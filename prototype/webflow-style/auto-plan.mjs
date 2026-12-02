@@ -19,7 +19,7 @@ function variety(code, seed) {
 
 function searchPlan({
   plan, timeline, activeTerms, targets, notes = {}, outcomes = {}, preferences = {},
-  requirements, archive, groups = {}, disabled = [], equivalents = requirements.equivalents ?? {}, seed = 0, lockedTerms = [],
+  requirements, archive, requestsOnly = false, groups = {}, disabled = [], equivalents = requirements.equivalents ?? {}, seed = 0, lockedTerms = [],
 }, progress = () => {}) {
   const active = new Set(activeTerms);
   const disabledRules = new Set(disabled);
@@ -42,7 +42,7 @@ function searchPlan({
   const aliases = new Map(Object.entries(equivalents).map(([code, canonical]) => [canonical, code]));
   const banned = (code) => preferences[code] === 'banned' || preferences[equivalents[code]] === 'banned';
   const canonical = (code) => equivalents[code] ?? code;
-  const ruleOptions = new Map(rules.filter(({ type }) => type !== 'required').map((rule) => [
+  const ruleOptions = new Map(rules.filter(({ type }) => !requestsOnly && type !== 'required').map((rule) => [
     rule.id, degreeCourseSets(requirements, archive, rule, { equivalents }).flatMap((set) => set.options),
   ]));
   const evaluated = (state) => evaluateDegree(requirements, archive,
@@ -52,6 +52,9 @@ function searchPlan({
     const regular = outcomes[code] === 'failed' ? undefined : state.get(code);
     const alias = aliases.get(code);
     const substitute = outcomes[alias] === 'failed' ? undefined : state.get(alias);
+    if (requestsOnly && !regular && !substitute) {
+      for (const [placed, term] of state) if (outcomes[placed] !== 'failed' && credit(placed) === credit(code)) return term;
+    }
     return substitute && (!regular || termOrder(substitute) < termOrder(regular)) ? substitute : regular;
   };
   const fulfilled = (state, code, term) => termOrder(position(state, code)) < termOrder(term);
@@ -83,9 +86,19 @@ function searchPlan({
     function withPrerequisites(base, code, term, trail) {
       let result = base;
       for (const group of courseGroups(code)) {
-        let remaining = group.count - group.options.filter((option) => fulfilled(result, option, term)).length;
+        const options = group.options;
+        const earlier = options.filter((option) => fulfilled(result, option, term));
+        const satisfied = requestsOnly ? [...new Map(earlier.map((c) => [credit(c), c])).values()] : earlier;
+        let remaining = group.count - satisfied.length;
+        if (requestsOnly) {
+          for (const option of satisfied.slice(0, group.count)) {
+            const withChain = place(result, option, undefined, termOrder(term), trail);
+            if (!withChain) return null;
+            result = withChain;
+          }
+        }
         if (remaining <= 0) continue;
-        const choices = group.options.filter((option) => !fulfilled(result, option, term)).sort(byPreference);
+        const choices = options.filter((option) => !fulfilled(result, option, term)).sort(byPreference);
         while (remaining > 0) {
           let bestChoice;
           let choiceRank;
@@ -93,7 +106,7 @@ function searchPlan({
             if (fulfilled(result, option, term)) continue;
             const candidate = place(result, option, undefined, termOrder(term), trail);
             if (!candidate) continue;
-            const rank = [result.size - candidate.size, planScore(candidate)];
+            const rank = [result.size - candidate.size, ...(requestsOnly ? [Number(requested.includes(option))] : []), planScore(candidate)];
             if (isBetter(rank, choiceRank)) {
               bestChoice = candidate;
               choiceRank = rank;
@@ -110,7 +123,13 @@ function searchPlan({
     function place(base, code, allowed, before = Infinity, trail = new Set()) {
       if (--budget < 0 || trail.has(canonical(code))) return null;
       const existing = position(base, code);
-      if (existing) return termOrder(existing) < before ? base : null;
+      if (existing) {
+        if (termOrder(existing) >= before) return null;
+        if (!requestsOnly) return base;
+        const placed = [...base.keys()].find((c) => credit(c) === credit(code) && base.get(c) === existing && outcomes[c] !== 'failed');
+        if (outcomes[placed] === 'passed') return base;
+        return withPrerequisites(base, placed, existing, new Set([...trail, canonical(placed)]));
+      }
       if (base.has(code) || banned(code) || !isAcademicCourse(code)) return null;
       if ([...base].some(([chosen]) => outcomes[chosen] !== 'failed' && credit(chosen) === credit(code))) return null;
       const course = canonical(code);
@@ -138,6 +157,19 @@ function searchPlan({
         if (!courseGroups(code).length || result.size === base.size + 1) break;
       }
       return bestPlacement ?? null;
+    }
+
+    if (requestsOnly) {
+      const missing = [];
+      for (const code of [...requested].sort(tie)) {
+        const next = place(state, code);
+        if (next) state = next;
+        else missing.push(code);
+      }
+      const rank = [-missing.length, -state.size, planScore(state)];
+      if (isBetter(rank, bestRank)) { best = { state, missing }; bestRank = rank; }
+      if (!missing.length) break;
+      continue;
     }
 
     // Place core courses in their calendar levels. Existing pins are authoritative.
@@ -219,6 +251,7 @@ function searchPlan({
     const applyRule = (rule) => {
       const prescribed = termByLevel.get(rule.level);
       const location = openTerms.filter((term) => count(state, term) < capacities.get(term)
+        && (rule.type !== 'elective' || !rule.level || term === prescribed)
         && (!rule.before || termOrder(term) < termOrder(termByLevel.get(rule.before)))
         && (!rule.fromLevel || termOrder(term) >= termOrder(termByLevel.get(rule.fromLevel)))
         && (rule.type !== 'electiveTiming' || rule.levels.some((level) => termByLevel.get(level) === term)));
@@ -244,7 +277,7 @@ function searchPlan({
       }
     }
 
-    const orderedIds = ['communication', 'mechanics', 'sustainability', 'science', 'impact', 'humanities',
+    const orderedIds = requirements.solveOrder ?? ['communication', 'mechanics', 'sustainability', 'science', 'impact', 'humanities',
       'technical-cs', 'technical-ece', 'technical-additional', 'demo-course', 'electives-1b', 'electives-2a',
       'electives-4a', 'electives-4b', 'elective-total', 'academic-units'];
     const remainingRules = [...new Set([...orderedIds, ...byId.keys()])]
@@ -276,6 +309,10 @@ function searchPlan({
     progress((attempt + 1) / attempts);
   }
 
+  if (requestsOnly) return {
+    missing: best.missing,
+    placements: best.missing.length ? [] : [...best.state].filter(([code]) => !pins.has(code)),
+  };
   const issues = [];
   for (const { id, label } of timeline) {
     const target = targets[id] ?? 0;
@@ -313,6 +350,11 @@ function searchPlan({
   const unmet = best.report.rules.filter((rule) => !rule.disabled && !rule.met).map((rule) => rule.title);
   const fits = !issues.length && !unmet.length && !Object.keys(unscheduled).length;
   return { fits, suggestions: fits ? suggestions : [], unscheduled, issues, unmet, met: best.report.met, total: best.report.total };
+}
+
+export function scheduleRequested(inputs) {
+  const locked = new Set(inputs.lockedTerms);
+  return searchPlan({ ...inputs, requestsOnly: true, activeTerms: inputs.activeTerms.filter((id) => !locked.has(id)) });
 }
 
 // Try small changes first. Use a separate search for each counterfactual, so

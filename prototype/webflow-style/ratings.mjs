@@ -1,3 +1,4 @@
+import scheduleData from './psychology-courses.json' with { type: 'json' };
 import snapshot from './elective-ratings.json' with { type: 'json' };
 import { seasons, termLabel, termOrder } from './calendar.mjs';
 
@@ -22,7 +23,9 @@ export const offerings = new Map(Object.entries(ratings).map(([code, data]) => {
   return [code, { history, upcoming, listed: new Set(terms), year, expected }];
 }));
 
+const scheduleTerms = new Set(Object.values(scheduleData.schedule).flat());
 export function offeringStatus(code, term) {
+  if (code.startsWith('PSYCH ') && scheduleTerms.has(term)) return scheduleData.schedule[code]?.includes(term) ? 'listed' : 'unlisted';
   const course = offerings.get(code);
   if (!course || !term) return 'unknown';
   if (course.listed.has(term)) return 'listed';

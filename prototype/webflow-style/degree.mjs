@@ -1,3 +1,4 @@
+import { evaluateUnitRules } from './unit-audit.mjs';
 import { courseCredit, termOrder, terms } from './calendar.mjs';
 import { isAcademicCourse } from './model.mjs';
 
@@ -90,6 +91,54 @@ function assignElectiveSlots(rules, candidatesByRule) {
   return byRule;
 }
 
+function minorProgress(requirements, placements, creditFor) {
+  const available = new Map();
+  for (const [code] of requirements.lists['psych-total']) {
+    const credit = creditFor(code);
+    const placement = placements.get(credit)?.[0];
+    if (placement && !available.has(credit)) available.set(credit, { code, actual: placement.code, units: requirements.minorUnits[code] });
+  }
+  const all = [...available.values()];
+  const used = new Set();
+  const take = (options) => {
+    const course = options.map((code) => available.get(creditFor(code))).find((c) => c && !used.has(c));
+    if (course) used.add(course);
+    return course;
+  };
+  const intro = take(['PSYCH 101', 'PSYCH 101R']);
+  const core = [];
+  // Choose an anchor first, then prefer lower-level courses to leave upper electives available.
+  const disciplines = requirements.disciplines.map((group) => group.filter((code) => available.has(creditFor(code))))
+    .filter((group) => group.length).sort((a, b) => Number.parseInt(a[0].slice(6)) - Number.parseInt(b[0].slice(6)));
+  const anchor = take(['PSYCH 207', 'PSYCH 261']);
+  if (anchor) core.push(anchor);
+  for (const group of disciplines) {
+    if (core.length === 3) break;
+    if (anchor && group.some((code) => creditFor(code) === creditFor(anchor.code))) continue;
+    const course = take(group);
+    if (course) core.push(course);
+  }
+  const sum = (chosen) => chosen.reduce((total, c) => total + c.units, 0);
+  function electives(eligible) {
+    const chosen = [];
+    for (const c of all) {
+      if (used.has(c) || !eligible(c)) continue;
+      used.add(c);
+      chosen.push(c);
+      if (sum(chosen) >= 1 && (!requirements.checklist || chosen.length >= 2)) break;
+    }
+    return chosen;
+  }
+  const upper = electives((c) => Number.parseInt(c.code.slice(6)) >= 300);
+  const additional = electives(() => true);
+  const electiveProgress = (chosen) => Math.min(1, sum(chosen), requirements.checklist ? chosen.length / 2 : Infinity);
+  return Object.fromEntries(Object.entries({
+    intro: [intro ? [intro] : [], Number(Boolean(intro))], anchor: [anchor ? [anchor] : [], Number(Boolean(anchor))],
+    core: [core, core.length], upper: [upper, electiveProgress(upper)], additional: [additional, electiveProgress(additional)],
+    total: [all, Math.min(4, sum(all), requirements.checklist ? all.length / 2 : Infinity)],
+  }).map(([id, [courses, current]]) => ['psych-' + id, { matched: courses.map((c) => c.actual), additional: [], current }]));
+}
+
 export function evaluateDegree(requirements, archive, scheduled, { timeline = terms, equivalents = requirements.equivalents, disabledRules = new Set() } = {}) {
   const termsByLevel = new Map(timeline.filter(({ level }) => level).map(({ level, id }) => [level, id]));
   const flexible = new Set(requirements.outOfSequence);
@@ -130,7 +179,7 @@ export function evaluateDegree(requirements, archive, scheduled, { timeline = te
   const electiveCandidates = new Map(electiveRules.map((rule) => [
     rule.id, optionsFor(rule.list, (term) => {
       const order = termOrder(term);
-      return (!rule.before || order < termOrder(termsByLevel.get(rule.before))) &&
+      return (!rule.level || term === termsByLevel.get(rule.level)) && (!rule.before || order < termOrder(termsByLevel.get(rule.before))) &&
         (!rule.fromLevel || order >= termOrder(termsByLevel.get(rule.fromLevel)));
     }),
   ]));
@@ -154,17 +203,22 @@ export function evaluateDegree(requirements, archive, scheduled, { timeline = te
     Number(categoryCredits.has(creditFor(b.code))) - Number(categoryCredits.has(creditFor(a.code))),
   );
 
+  const minor = requirements.disciplines && minorProgress(requirements, placements, creditFor);
+  const units = evaluateUnitRules(requirements, archive, placements, creditFor, assignment, disabledRules);
   const evaluations = requirements.rules.map((rule) => {
     if (disabledRules.has(rule.id)) return { ...rule, disabled: true, matched: [], additional: [] };
+    if (units[rule.id]) return { ...rule, ...units[rule.id] };
+    if (rule.type === 'minor') return { ...rule, ...minor[rule.id], target: rule.count };
     if (rule.type === 'required') {
       const codes = requiredCodes(requirements, rule);
       const matched = [];
       const missing = [];
       const elsewhere = [];
+      const usedTerms = new Set();
       for (const code of codes) {
         const choices = placements.get(creditFor(code));
-        const placement = choices?.find(({ term }) => inSequence(rule, code, term));
-        if (placement) matched.push(placement.code);
+        const placement = choices?.find(({ term }) => inSequence(rule, code, term) && (!rule.separateTerms || !usedTerms.has(term)));
+        if (placement) { matched.push(placement.code); usedTerms.add(placement.term); }
         else {
           missing.push(code);
           if (choices?.length) elsewhere.push({ required: code, scheduled: choices[0].code });

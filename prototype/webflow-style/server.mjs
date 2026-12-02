@@ -9,11 +9,11 @@ const files = new Map([
   ['/', ['index.html', 'text/html']],
   ['/index.html', ['index.html', 'text/html']],
   ['/styles.css', ['styles.css', 'text/css']],
-  ...['app', 'calendar', 'model', 'graph', 'degree', 'degree-view', 'auto-plan', 'auto-controls', 'auto-worker', 'ratings', 'onboarding', 'transcript', 'calendars',
+  ...['app', 'picker', 'psychology', 'unit-audit', 'compare', 'calendar', 'curricula', 'model', 'graph', 'degree', 'degree-view', 'auto-plan', 'auto-controls', 'auto-worker', 'ratings', 'onboarding', 'transcript', 'calendars',
     'vendor/pdfjs/pdf.min', 'vendor/pdfjs/pdf.worker.min'].map((name) => [
     `/${name}.mjs`, [`${name}.mjs`, 'text/javascript'],
   ]),
-  ...['degree-requirements', 'calendar-courses', 'elective-ratings'].map((name) => [
+  ...['degree-plans', 'psychology-programs', 'psychology-courses', 'degree-requirements', 'calendar-courses', 'calendar-courses-2026', 'engineering-2026', 'elective-ratings'].map((name) => [
     `/${name}.json`, [`${name}.json`, 'application/json'],
   ]),
 ]);

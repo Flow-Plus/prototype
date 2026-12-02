@@ -20,20 +20,22 @@
     </div>
   </header>
 
+  <section id="planner-start" class="page-heading" hidden><h1>Course planner</h1><button class="button primary" type="button" id="start-setup">Set up a calendar</button></section>
   <main class="workspace">
     <header class="page-heading">
       <div>
         <h1 id="planner-title">Course planner</h1>
-        <p id="planner-subtitle">Software Engineering <span aria-hidden="true">·</span> Fall 2023 entry</p>
+        <p id="planner-subtitle"></p>
       </div>
       <div class="plan-controls">
         <div class="calendar-picker">
           <label>Calendar <select id="calendar-picker"></select></label>
+          <label>Minor <select id="plan-minor"></select></label>
           <button class="button subtle" id="copy-calendar" type="button">Copy</button>
           <button class="button primary" id="new-calendar" type="button">New calendar</button>
         </div>
         <form class="year-range" id="year-range" aria-label="Schedule years">
-          <label>Start year <input id="start-year" type="number" step="1" required></label>
+          <label>First planning year <input id="start-year" type="number" step="1" required></label>
           <label>End year <input id="end-year" type="number" step="1" required></label>
           <button class="button subtle" type="submit">Apply years</button>
         </form>
@@ -43,6 +45,7 @@
             <a class="button primary" id="open-personal-plan" href="./personal">Load Alex’s plan</a>
           </div>
           <a class="button subtle" id="open-sample-plan" href="./" hidden>Sample planner</a>
+          <button class="button subtle" data-compare type="button">Compare degree plans</button>
           <button class="button subtle" id="reset-plan" type="button"><span class="reset-icon" aria-hidden="true">↺</span> Reset sample plan</button>
         </div>
       </div>
@@ -110,8 +113,31 @@
               </button>
             </div>
           </header>
+          <section class="solver-panel" aria-labelledby="solver-title">
+            <header><h2 id="solver-title">Plan solver</h2>
+              <label class="auto-mode-control"><input id="auto-mode" class="degree-rule-toggle" type="checkbox" role="switch"> Auto plan</label>
+            </header>
+            <div id="auto-toolbar" hidden>
+              <div class="seed-controls">
+                <button class="button subtle" id="prev-seed" type="button" aria-label="Previous seed">−</button>
+                <label>Seed <input type="number" id="solver-seed" min="0" max="2147483647" step="1" required></label>
+                <button class="button subtle" id="next-seed" type="button" aria-label="Next seed">+</button>
+              </div>
+              <div class="auto-progress"><strong id="auto-status" role="status"></strong>
+                <progress id="auto-progress" max="1" aria-label="Planning progress" hidden></progress>
+                <div id="auto-issues" class="auto-issues"></div>
+              </div>
+              <details class="offering-checks" id="solver-offerings" hidden>
+                <summary id="solver-offerings-title">Course offerings</summary>
+                <ul id="solver-offerings-list"></ul>
+              </details>
+              <button class="button subtle" type="button" id="open-opinions">Course preferences</button>
+            </div>
+            <details class="solver-history"><summary>Solve history</summary><div id="solve-history"></div></details>
+          </section>
           <section class="requests-section" id="requests-section" aria-labelledby="requests-title">
-            <div class="section-heading"><h3 id="requests-title">Schedule for Me</h3><span class="count" id="request-count"></span></div>
+            <div class="section-heading"><h3 id="requests-title">Schedule for Me</h3><span class="count" id="request-count"></span><button type="button" class="button primary" id="request-go">Go</button></div>
+            <p id="request-feedback" role="status" hidden></p>
             <div id="request-list" class="request-list"></div>
           </section>
         </div>
@@ -119,35 +145,21 @@
           <button class="button subtle" type="button" id="previous-year" aria-label="Scroll to previous year">←</button>
           <label>Jump to year <select id="jump-year"></select></label>
           <button class="button subtle" type="button" id="next-year" aria-label="Scroll to next year">→</button>
-          <label><input type="checkbox" id="hide-zero"> Hide zero-target terms</label>
+          <label><input type="checkbox" id="hide-zero"> Hide non-study terms</label>
         </nav>
         <div class="board-scroll" tabindex="0" role="region" aria-label="Schedule by year and term">
           <div class="term-board" id="term-board"></div>
         </div>
       </section>
-      <aside class="solver-panel" aria-labelledby="solver-title">
-        <header><h2 id="solver-title">Plan solver</h2>
-          <label class="auto-mode-control"><input id="auto-mode" class="degree-rule-toggle" type="checkbox" role="switch"> Auto plan</label>
-        </header>
-        <div id="auto-toolbar" hidden>
-          <div class="seed-controls">
-            <button class="button subtle" id="prev-seed" type="button" aria-label="Previous seed">−</button>
-            <label>Seed <input type="number" id="solver-seed" min="0" max="2147483647" step="1" required></label>
-            <button class="button subtle" id="next-seed" type="button" aria-label="Next seed">+</button>
-          </div>
-          <div class="auto-progress"><strong id="auto-status" role="status"></strong>
-            <progress id="auto-progress" max="1" aria-label="Planning progress" hidden></progress>
-            <div id="auto-issues" class="auto-issues"></div>
-          </div>
-          <details class="offering-checks" id="solver-offerings" hidden>
-            <summary id="solver-offerings-title">Course offerings</summary>
-            <ul id="solver-offerings-list"></ul>
-          </details>
-          <button class="button subtle" type="button" id="open-opinions">Course preferences</button>
-        </div>
-        <h3>Solve history</h3><div id="solve-history"></div>
-      </aside>
     </div>
+    <details class="enhanced-courses" id="engineering-lists">
+      <summary>Degree course lists</summary>
+      <label>Program and calendar <select id="list-program"></select></label>
+      <label>List <select id="list-category"></select></label>
+      <label>Find course <input type="search" id="list-search"></label>
+      <a id="list-source" target="_blank" rel="noopener">Academic calendar source</a>
+      <p id="list-count" role="status"></p><ul id="list-courses"></ul><button id="list-more" class="button subtle" type="button" hidden>Show more courses</button>
+    </details>
     <details id="enhanced-courses" class="enhanced-courses">
       <summary>Enhanced courses <span class="count" id="enhanced-count"></span></summary>
       <p>These courses have UW Flow ratings and term-by-term offering history.</p>
@@ -160,23 +172,34 @@
       <button class="icon-button close-dialog" id="setup-close" aria-label="Close setup" type="button">×</button>
     </header>
     <div class="detail-body">
-      <ol class="setup-steps"><li data-step="1">Choose a starting point</li><li data-step="2">Review your sequence</li></ol>
+      <ol class="setup-steps"><li data-step="1">Choose how to start</li><li data-step="2">Confirm your details</li></ol>
       <section id="setup-source">
         <h3>Import a Waterloo transcript</h3>
         <p>Choose your unofficial undergraduate PDF. Your browser reads it on this device.</p>
         <label class="upload-box">Transcript PDF <input type="file" id="transcript-file" accept="application/pdf,.pdf"></label>
-        <button type="button" class="button subtle" id="setup-blank">Start with the SE requirements</button>
+        <button type="button" class="button subtle" id="setup-blank">Set up without a transcript</button>
       </section>
       <form id="setup-form" hidden>
-        <p>Confirm your degree, study terms, and course targets. Required courses will be placed in your new calendar.</p>
-        <strong id="setup-degree"></strong><p id="setup-record"></p>
+        <h3>Academic profile</h3>
+        <p id="setup-record"></p>
         <div class="setup-fields">
-          <label>Calendar name <input id="setup-name" maxlength="60" required></label>
-          <label>Start year <input type="number" id="setup-start" required></label>
+          <label>Degree plan and calendar <select id="setup-curriculum" required></select></label>
+          <button class="button subtle" data-compare type="button">Compare degree plans</button>
+          <label>Faculty <input id="setup-faculty" required></label>
+          <label>Program <input id="setup-program" required></label>
+          <label>Minor <select id="setup-minor"></select></label>
+          <label>Major <input id="setup-major" required></label>
+          <label>First enrolment season <select id="setup-season" required><option value=""></option><option>Winter</option><option>Spring</option><option>Fall</option></select></label>
+          <label>First enrolment year <input type="number" id="setup-entry" min="1900" max="2100" required></label>
+          <label id="stream-field" hidden>Study stream <select id="setup-stream"></select></label>
+          <label>Calendar name <input id="setup-name" maxlength="60"></label>
+          <label>First planning year <input type="number" id="setup-start" required></label>
           <label>End year <input type="number" id="setup-end" required></label>
-          <label>Current term <select id="setup-current"></select></label>
+          <label>Current term <select id="setup-current" required></select></label>
         </div>
-        <table class="setup-sequence"><thead><tr><th>Term and courses</th><th>Study level</th><th>Target</th></tr></thead><tbody id="setup-terms"></tbody></table>
+        <label hidden><input type="checkbox" id="setup-sample"> Start with an editable example schedule</label>
+        <p id="setup-calendar-note"></p>
+        <details><summary>Review terms and course targets</summary><table class="setup-sequence"><thead><tr><th>Term and courses</th><th>Study level</th><th>Target</th></tr></thead><tbody id="setup-terms"></tbody></table></details>
         <div class="setup-actions"><button type="button" class="button subtle" id="setup-back">Back</button>
           <button type="submit" class="button primary">Create calendar</button></div>
       </form>
@@ -184,6 +207,16 @@
     </div>
   </dialog>
 
+  <dialog class="details slot-dialog" id="slot-picker" aria-labelledby="slot-title">
+    <header class="detail-header"><h2 id="slot-title"></h2>
+      <form method="dialog"><button class="icon-button close-dialog" aria-label="Close course search">×</button></form>
+    </header>
+    <div class="detail-body">
+      <label class="search-field"><input id="slot-search" type="search" autofocus placeholder="Search by course code or name" aria-label="Search courses to add"></label>
+      <div id="slot-results"></div>
+      <p id="slot-feedback" role="status"></p>
+    </div>
+  </dialog>
   <dialog class="details" id="course-dialog" aria-labelledby="detail-title">
     <header class="detail-header">
       <div>
@@ -303,5 +336,9 @@
   </dialog>
 
   <div class="sr-only" id="announcement" role="status"></div>
+<dialog class="details" id="compare-dialog" aria-labelledby="compare-title">
+    <header class="detail-header"><h2 id="compare-title">Compare degree plans</h2><button class="icon-button" id="compare-close" aria-label="Close comparison">×</button></header>
+    <div class="compare-content"><label>First plan <select id="compare-first"></select></label><label>Second plan <select id="compare-second"></select></label><div id="compare-results"></div></div>
+  </dialog>
 </body>
 </html>

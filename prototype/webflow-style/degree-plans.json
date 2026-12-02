@@ -1,0 +1,43 @@
+{
+  "degrees": {
+    "se-2024": {
+      "major": "Software Engineering",
+      "program": "Software Engineering",
+      "faculty": "Engineering",
+      "year": 2024,
+      "years": 5,
+      "model": "legacy",
+      "courseLists": "engineering"
+    },
+    "se-2026": {
+      "major": "Software Engineering",
+      "program": "Software Engineering",
+      "faculty": "Engineering",
+      "year": 2026,
+      "years": 5,
+      "model": "engineering",
+      "courseLists": "engineering"
+    },
+    "ce-2026": {
+      "major": "Computer Engineering",
+      "program": "Computer Engineering",
+      "faculty": "Engineering",
+      "year": 2026,
+      "years": 5,
+      "model": "engineering",
+      "courseLists": "engineering"
+    }
+  },
+  "minors": [
+    {
+      "id": "psych-checklist",
+      "name": "Psychology \u00b7 Department checklist",
+      "major": "Psychology"
+    },
+    {
+      "id": "psych-2026",
+      "name": "Psychology \u00b7 2026\u201327 declaration",
+      "major": "Psychology"
+    }
+  ]
+}

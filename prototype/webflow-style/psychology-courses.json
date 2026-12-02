@@ -1,0 +1,1869 @@
+{
+  "schedule": {
+    "PSYCH 101": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 207": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 256": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 257": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 261": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 264": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 268W": [
+      "2026-spring"
+    ],
+    "PSYCH 292": [
+      "2026-spring",
+      "2027-winter"
+    ],
+    "PSYCH 312": [
+      "2026-spring",
+      "2026-fall",
+      "2027-spring"
+    ],
+    "PSYCH 339": [
+      "2026-spring",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 350": [
+      "2026-spring",
+      "2027-spring"
+    ],
+    "PSYCH 354R": [
+      "2026-spring",
+      "2027-spring"
+    ],
+    "PSYCH 363": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 390": [
+      "2026-spring",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 398R": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 399R": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 444R": [
+      "2026-spring",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 455": [
+      "2026-spring"
+    ],
+    "PSYCH 461": [
+      "2026-spring",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 464": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 470": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 480": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 481": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 482": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 483": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 484": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 485": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 486": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 490R": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 499A": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 499B": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 499C": [
+      "2026-spring",
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 101R": [
+      "2026-fall"
+    ],
+    "PSYCH 102W": [
+      "2026-fall"
+    ],
+    "PSYCH 211": [
+      "2026-fall",
+      "2027-winter"
+    ],
+    "PSYCH 212": [
+      "2026-fall"
+    ],
+    "PSYCH 212R": [
+      "2026-fall"
+    ],
+    "PSYCH 218": [
+      "2026-fall",
+      "2027-winter"
+    ],
+    "PSYCH 230": [
+      "2026-fall",
+      "2027-spring"
+    ],
+    "PSYCH 231": [
+      "2026-fall"
+    ],
+    "PSYCH 238": [
+      "2026-fall",
+      "2027-winter"
+    ],
+    "PSYCH 253": [
+      "2026-fall",
+      "2027-winter",
+      "2027-spring"
+    ],
+    "PSYCH 291": [
+      "2026-fall",
+      "2027-winter"
+    ],
+    "PSYCH 312R": [
+      "2026-fall",
+      "2027-winter"
+    ],
+    "PSYCH 317": [
+      "2026-fall",
+      "2027-winter"
+    ],
+    "PSYCH 320": [
+      "2026-fall"
+    ],
+    "PSYCH 334R": [
+      "2026-fall"
+    ],
+    "PSYCH 337": [
+      "2026-fall"
+    ],
+    "PSYCH 340": [
+      "2026-fall",
+      "2027-winter"
+    ],
+    "PSYCH 342": [
+      "2026-fall"
+    ],
+    "PSYCH 352R": [
+      "2026-fall"
+    ],
+    "PSYCH 356": [
+      "2026-fall",
+      "2027-winter"
+    ],
+    "PSYCH 389": [
+      "2026-fall",
+      "2027-winter"
+    ],
+    "PSYCH 391": [
+      "2026-fall",
+      "2027-winter"
+    ],
+    "PSYCH 420": [
+      "2026-fall"
+    ],
+    "PSYCH 448R": [
+      "2026-fall"
+    ],
+    "PSYCH 457": [
+      "2026-fall",
+      "2027-winter"
+    ],
+    "PSYCH 492": [
+      "2026-fall",
+      "2027-winter"
+    ],
+    "PSYCH 213R": [
+      "2027-winter"
+    ],
+    "PSYCH 226R": [
+      "2027-winter"
+    ],
+    "PSYCH 232": [
+      "2027-winter"
+    ],
+    "PSYCH 253R": [
+      "2027-winter"
+    ],
+    "PSYCH 315": [
+      "2027-winter"
+    ],
+    "PSYCH 318": [
+      "2027-winter"
+    ],
+    "PSYCH 335": [
+      "2027-winter"
+    ],
+    "PSYCH 336": [
+      "2027-winter"
+    ],
+    "PSYCH 354": [
+      "2027-winter"
+    ],
+    "PSYCH 356R": [
+      "2027-winter"
+    ],
+    "PSYCH 357": [
+      "2027-winter"
+    ],
+    "PSYCH 417": [
+      "2027-winter"
+    ],
+    "PSYCH 447": [
+      "2027-winter"
+    ],
+    "PSYCH 458": [
+      "2027-winter"
+    ],
+    "PSYCH 493": [
+      "2027-winter"
+    ]
+  },
+  "courses": {
+    "PSYCH 101": [
+      "Intro Psychology",
+      0.5
+    ],
+    "PSYCH 207": [
+      "Cognitive Processes",
+      0.5
+    ],
+    "PSYCH 256": [
+      "Intro Cognitive Science",
+      0.5
+    ],
+    "PSYCH 257": [
+      "Psychopathology",
+      0.5
+    ],
+    "PSYCH 261": [
+      "Physiological Psychology",
+      0.5
+    ],
+    "PSYCH 264": [
+      "Research Apprenticeship",
+      0.5
+    ],
+    "PSYCH 268W": [
+      "Drugs and Behaviour (WLU)",
+      0.5
+    ],
+    "PSYCH 292": [
+      "Basic Data Analysis",
+      0.5
+    ],
+    "PSYCH 312": [
+      "Learning Disabilities",
+      0.5
+    ],
+    "PSYCH 339": [
+      "Personnel Psychology",
+      0.5
+    ],
+    "PSYCH 350": [
+      "Political Psychology",
+      0.5
+    ],
+    "PSYCH 354R": [
+      "Interpersonal Relations",
+      0.5
+    ],
+    "PSYCH 363": [
+      "Special Subjects",
+      0.5
+    ],
+    "PSYCH 390": [
+      "Topics: Nat Sci Adv Res Meth",
+      0.5
+    ],
+    "PSYCH 398R": [
+      "Independent Study",
+      0.5
+    ],
+    "PSYCH 399R": [
+      "Independent Study",
+      0.5
+    ],
+    "PSYCH 444R": [
+      "Psychological Interventions",
+      0.5
+    ],
+    "PSYCH 455": [
+      "Hons Sem: Social Psych",
+      0.5
+    ],
+    "PSYCH 461": [
+      "Hons Sem: Cognitive Neurosci",
+      0.5
+    ],
+    "PSYCH 464": [
+      "Adv Research Apprenticeship",
+      0.5
+    ],
+    "PSYCH 470": [
+      "Topics: Applied Psychology",
+      0.5
+    ],
+    "PSYCH 480": [
+      "Directed Studies",
+      0.5
+    ],
+    "PSYCH 481": [
+      "Directed Stud: Nat Sci",
+      0.5
+    ],
+    "PSYCH 482": [
+      "Directed Stud: Soc Sci",
+      0.5
+    ],
+    "PSYCH 483": [
+      "Directed Stud: Nat Sci Res",
+      0.5
+    ],
+    "PSYCH 484": [
+      "Directed Stud: Soc Sci Res",
+      0.5
+    ],
+    "PSYCH 485": [
+      "Directed Studies: Seminar",
+      0.5
+    ],
+    "PSYCH 486": [
+      "Directed Studies: Adv Stats",
+      0.5
+    ],
+    "PSYCH 490R": [
+      "Special Studies",
+      0.5
+    ],
+    "PSYCH 499A": [
+      "Honours Thesis - Part 1",
+      0.5
+    ],
+    "PSYCH 499B": [
+      "Honours Thesis - Part 2",
+      0.5
+    ],
+    "PSYCH 499C": [
+      "Honours Thesis - Part 3",
+      0.5
+    ],
+    "PSYCH 101R": [
+      "Intro Psychology",
+      0.5
+    ],
+    "PSYCH 102W": [
+      "Intro to PSYCH II (WLU)",
+      0.5
+    ],
+    "PSYCH 211": [
+      "Developmental Psychology",
+      0.5
+    ],
+    "PSYCH 212": [
+      "Educational Psychology",
+      0.5
+    ],
+    "PSYCH 212R": [
+      "Educational Psychology",
+      0.5
+    ],
+    "PSYCH 218": [
+      "Psychology of Death & Dying",
+      0.5
+    ],
+    "PSYCH 230": [
+      "Psychology & Law",
+      0.5
+    ],
+    "PSYCH 231": [
+      "Psych of Spiritual Experiences",
+      0.5
+    ],
+    "PSYCH 238": [
+      "Organizational Psychology",
+      0.5
+    ],
+    "PSYCH 253": [
+      "Social Psychology",
+      0.5
+    ],
+    "PSYCH 291": [
+      "Basic Research Methods",
+      0.5
+    ],
+    "PSYCH 312R": [
+      "Learning Disabilities",
+      0.5
+    ],
+    "PSYCH 317": [
+      "Child Psychopathology",
+      0.5
+    ],
+    "PSYCH 320": [
+      "Language Development",
+      0.5
+    ],
+    "PSYCH 334R": [
+      "Theories: Indv Counselling",
+      0.5
+    ],
+    "PSYCH 337": [
+      "Families: Trauma & Resilience",
+      0.5
+    ],
+    "PSYCH 340": [
+      "Training & Development",
+      0.5
+    ],
+    "PSYCH 342": [
+      "Psychology of Groups & Teams",
+      0.5
+    ],
+    "PSYCH 352R": [
+      "Culture & Psychology",
+      0.5
+    ],
+    "PSYCH 356": [
+      "Personality",
+      0.5
+    ],
+    "PSYCH 389": [
+      "Topics: Soc Sci Adv Res Meth",
+      0.5
+    ],
+    "PSYCH 391": [
+      "Advanced Data Analysis",
+      0.5
+    ],
+    "PSYCH 420": [
+      "Intro Comp Neurosci Methods",
+      0.5
+    ],
+    "PSYCH 448R": [
+      "Close Relationships",
+      0.5
+    ],
+    "PSYCH 457": [
+      "Hons Sem: Person & Clin Psych",
+      0.5
+    ],
+    "PSYCH 492": [
+      "Psychological Measurement",
+      0.5
+    ],
+    "PSYCH 213R": [
+      "Exceptional Children",
+      0.5
+    ],
+    "PSYCH 226R": [
+      "Positive Psychology",
+      0.5
+    ],
+    "PSYCH 232": [
+      "Psychology of Evil",
+      0.5
+    ],
+    "PSYCH 253R": [
+      "Social Psychology",
+      0.5
+    ],
+    "PSYCH 315": [
+      "Adolesc & Emerging Adulthood",
+      0.5
+    ],
+    "PSYCH 318": [
+      "Psychosexual Organization",
+      0.5
+    ],
+    "PSYCH 335": [
+      "Developmental Neuropsychology",
+      0.5
+    ],
+    "PSYCH 336": [
+      "Intro Clinical Psychology",
+      0.5
+    ],
+    "PSYCH 354": [
+      "Interpersonal Relations",
+      0.5
+    ],
+    "PSYCH 356R": [
+      "Personality",
+      0.5
+    ],
+    "PSYCH 357": [
+      "Psychology of Good",
+      0.5
+    ],
+    "PSYCH 417": [
+      "MBSR: Topics in Mental Health",
+      0.5
+    ],
+    "PSYCH 447": [
+      "Seminar: Cognitive Science",
+      0.5
+    ],
+    "PSYCH 458": [
+      "Hons Sem: Cognition",
+      0.5
+    ],
+    "PSYCH 493": [
+      "Data Analysis & Graphing in R",
+      0.5
+    ]
+  },
+  "details": {
+    "2024": {
+      "ARTS 130": {
+        "pid": "Bkxlb5V7Fh",
+        "prerequisites": "Enrolled in a program offered by Faculty of Arts"
+      },
+      "ARTS 140": {
+        "pid": "r1We-qN7K2",
+        "prerequisites": "Enrolled in a program offered by Faculty of Arts"
+      },
+      "BIOL 130": {
+        "pid": "HyVTUKV7F3",
+        "prerequisites": ""
+      },
+      "BIOL 130L": {
+        "pid": "r16IYEQYh",
+        "prerequisites": ""
+      },
+      "BIOL 150": {
+        "pid": "S1BpdV7th",
+        "prerequisites": ""
+      },
+      "BIOL 239": {
+        "pid": "Skra_Nmt4",
+        "prerequisites": ""
+      },
+      "BIOL 240": {
+        "pid": "rybpIYEQF2",
+        "prerequisites": ""
+      },
+      "BIOL 240L": {
+        "pid": "HkfaUtNQYn",
+        "prerequisites": ""
+      },
+      "BIOL 241": {
+        "pid": "S1SpuVXth",
+        "prerequisites": "Complete 1 of the following Must have completed the following: BIOL 240 BIOL 240L Must have completed the following: BIOL140, BIOL140L"
+      },
+      "BIOL 273": {
+        "pid": "H1Zrad47F3",
+        "prerequisites": "Must have completed the following: BIOL 130"
+      },
+      "BIOL 303": {
+        "pid": "HkHpuVQK2",
+        "prerequisites": "Complete all of the following Must have completed the following: BIOL 130 Complete 1 of the following Must have completed the following: BIOL 239 Must have completed the following: BIOL139"
+      },
+      "BIOL 354": {
+        "pid": "H1gS6_NXKn",
+        "prerequisites": "Complete all of the following Earned at least 0.50 units from BIOL 100 - 299 Must have completed at least 1 of the following: CHE 102 CHEM 120 CHEM 121"
+      },
+      "BIOL 359": {
+        "pid": "rJbradN7Fn",
+        "prerequisites": "Complete 1 of the following Complete 1 of the following Must have completed the following: BIOL 239 Must have completed the following: BIOL139 Complete all of the following Students must be in level 3A or higher Enrolled in H-Environment, Resources & Sustainability , JH-Environment, Resources & Sustainability , or Environment, Resources & Sustainability Minor"
+      },
+      "BIOL 373": {
+        "pid": "SyNhbYEXFn",
+        "prerequisites": "Must have completed the following: BIOL 273"
+      },
+      "CHEM 120": {
+        "pid": "SyEipuEmY2",
+        "prerequisites": ""
+      },
+      "CHEM 120L": {
+        "pid": "rk9a_4Xtn",
+        "prerequisites": ""
+      },
+      "CHEM 123": {
+        "pid": "BJq6d4XFh",
+        "prerequisites": "Must have completed at least 1 of the following: CHE 102 CHEM 120"
+      },
+      "CHEM 123L": {
+        "pid": "S1caONmtn",
+        "prerequisites": "Must have completed the following: CHEM 120L"
+      },
+      "CLAS 104": {
+        "pid": "SygqdF47Fh",
+        "prerequisites": ""
+      },
+      "CLAS 201": {
+        "pid": "SkETTd47th",
+        "prerequisites": ""
+      },
+      "CLAS 202": {
+        "pid": "H1QapdNmt2",
+        "prerequisites": ""
+      },
+      "CLAS 221": {
+        "pid": "HJfY2E7K2",
+        "prerequisites": ""
+      },
+      "COMMST 193": {
+        "pid": "By1U6Vmtn",
+        "prerequisites": "Enrolled in a Bachelor of Science program in the Faculty of Science"
+      },
+      "EARTH 121": {
+        "pid": "rJfGR_NQKh",
+        "prerequisites": ""
+      },
+      "EARTH 122": {
+        "pid": "S1gMROE7Kn",
+        "prerequisites": ""
+      },
+      "ECON 101": {
+        "pid": "rkHG0u4mK3",
+        "prerequisites": ""
+      },
+      "ECON 102": {
+        "pid": "rkxfRd4XF2",
+        "prerequisites": ""
+      },
+      "ENGL 109": {
+        "pid": "HyxL0_47Kh",
+        "prerequisites": ""
+      },
+      "ENGL 193": {
+        "pid": "ryJI6Vmt3",
+        "prerequisites": "Enrolled in a Bachelor of Science program in the Faculty of Science"
+      },
+      "FINE 130": {
+        "pid": "ryePcF47Y2",
+        "prerequisites": ""
+      },
+      "FR 151": {
+        "pid": "HJjCdE7Yh",
+        "prerequisites": "Complete 1 of the following Must have completed the following: FR 101 Must have completed the following: Ontario Grade 9 or 10 French"
+      },
+      "FR 152": {
+        "pid": "SkfiCO4mKn",
+        "prerequisites": "Complete 1 of the following Must have completed the following: FR 151 Must have completed the following: Ontario Grade 11 French"
+      },
+      "HIST 101": {
+        "pid": "H1jfc4mFh",
+        "prerequisites": ""
+      },
+      "HIST 200": {
+        "pid": "rJbyF47F3",
+        "prerequisites": ""
+      },
+      "HIST 205": {
+        "pid": "Sy6q247t3",
+        "prerequisites": ""
+      },
+      "HIST 209": {
+        "pid": "rkgb1F47K3",
+        "prerequisites": ""
+      },
+      "MATH 103": {
+        "pid": "By-FyFEXKn",
+        "prerequisites": "Enrolled in a program offered by the Faculties of Arts, Environment, or Health"
+      },
+      "MATH 127": {
+        "pid": "rymt1YEQFn",
+        "prerequisites": "Complete 1 of the following Must have completed the following: MATH 104 Must have completed the following: 4U Calculus and Vectors"
+      },
+      "MATH 128": {
+        "pid": "r17tyt4mth",
+        "prerequisites": "Must have completed at least 1 of the following: MATH 116 MATH 117 MATH 127 MATH 137 MATH 147"
+      },
+      "MUSIC 100": {
+        "pid": "rke21tVXK3",
+        "prerequisites": ""
+      },
+      "MUSIC 140": {
+        "pid": "SJesyKV7K3",
+        "prerequisites": ""
+      },
+      "PHIL 110B": {
+        "pid": "BJMhHKVmKn",
+        "prerequisites": ""
+      },
+      "PHIL 145": {
+        "pid": "r1TkFNQtn",
+        "prerequisites": ""
+      },
+      "PHIL 215": {
+        "pid": "HJloonNQY3",
+        "prerequisites": ""
+      },
+      "PHIL 221": {
+        "pid": "BJegKV7Kh",
+        "prerequisites": ""
+      },
+      "PSYCH 101": {
+        "pid": "r1eZ32EQK2",
+        "prerequisites": ""
+      },
+      "PSYCH 101R": {
+        "pid": "ByZn3NQt3",
+        "prerequisites": ""
+      },
+      "PSYCH 207": {
+        "pid": "BygvgtNQYn",
+        "prerequisites": "Students must be in level 1B or higher"
+      },
+      "PSYCH 211": {
+        "pid": "S1lwxFNXt3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 212": {
+        "pid": "BJbb2hVQth",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 212R": {
+        "pid": "BkW-h2E7tn",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 213R": {
+        "pid": "rybweFVQY3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 218": {
+        "pid": "rk-Js2EmFh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 2A or higher"
+      },
+      "PSYCH 226R": {
+        "pid": "SkgE9KV7F2",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 230": {
+        "pid": "HkgF6h47Kh",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 231": {
+        "pid": "B1gwgFEQK2",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 232": {
+        "pid": "HJPeYNXFn",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 2A or higher"
+      },
+      "PSYCH 235": {
+        "pid": "r1DxY47Y3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 236": {
+        "pid": "HymvxYVXY2",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 238": {
+        "pid": "SJbvxFVmF2",
+        "prerequisites": "Students must be in level 1B or higher"
+      },
+      "PSYCH 253": {
+        "pid": "r1Wn2NXKh",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 253R": {
+        "pid": "r1ZZh3E7Kh",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 256": {
+        "pid": "S1Ai3VQt3",
+        "prerequisites": ""
+      },
+      "PSYCH 257": {
+        "pid": "ryGnh4QF3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 257R": {
+        "pid": "r1f3hEXFn",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 261": {
+        "pid": "rJMDxFVmF3",
+        "prerequisites": "Students must be in level 1B or higher"
+      },
+      "PSYCH 264": {
+        "pid": "H1ZaLFNQY3",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 291 Enrolled in H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 291": {
+        "pid": "HyZvxYV7Y2",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 2A or higher Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 292": {
+        "pid": "H1Wvgt47tn",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 291 Complete 1 of the following Must have completed the following: MATH 103 Must have completed the following: 4U Math Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 306": {
+        "pid": "HJwlKEmYh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 207 PSYCH 261 Students must be in level 2B or higher"
+      },
+      "PSYCH 307": {
+        "pid": "rkGvxYNXY2",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: KIN 356 PSYCH 207 PSYCH 261 Students must be in level 2B or higher"
+      },
+      "PSYCH 308": {
+        "pid": "r1vlK4QFn",
+        "prerequisites": "Must have completed the following: PSYCH 207"
+      },
+      "PSYCH 310": {
+        "pid": "SJu-OGUBp",
+        "prerequisites": "Must have completed the following: PSYCH 291 PSYCH 292"
+      },
+      "PSYCH 312": {
+        "pid": "S1ez2hEQY3",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 207 PSYCH 211 PSYCH 212 PSYCH 212R PSYCH 213R Students must be in level 2B or higher"
+      },
+      "PSYCH 312R": {
+        "pid": "r1f224mY3",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 207 PSYCH 211 PSYCH 212 PSYCH 212R PSYCH 213R Students must be in level 2B or higher"
+      },
+      "PSYCH 314": {
+        "pid": "BJxweYVQYh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 207 PSYCH 211 Students must be in level 2B or higher"
+      },
+      "PSYCH 315": {
+        "pid": "rkGDeK47t3",
+        "prerequisites": "Must have completed the following: PSYCH 211"
+      },
+      "PSYCH 316": {
+        "pid": "Hk7pJc47Fh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 316 Students must be in level 3A or higher"
+      },
+      "PSYCH 317": {
+        "pid": "BJbDxKNQK3",
+        "prerequisites": "Must have completed the following: PSYCH 211"
+      },
+      "PSYCH 318": {
+        "pid": "ryePeYEmY3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 211 PSYCH 236"
+      },
+      "PSYCH 319": {
+        "pid": "B19UY47Yh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 211 Must have completed at least 1 of the following: PSYCH 212 PSYCH 212R"
+      },
+      "PSYCH 320": {
+        "pid": "Hkl_LFEQY3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 211 PSYCH 207"
+      },
+      "PSYCH 330": {
+        "pid": "BJL624QYh",
+        "prerequisites": "Must have completed at least 1 of the following: LS 272 PSYCH 230"
+      },
+      "PSYCH 334R": {
+        "pid": "rymwxtN7Kh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 2A or higher"
+      },
+      "PSYCH 335": {
+        "pid": "rJp5KEXF2",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 207 PSYCH 211 Must have completed at least 1 of the following: KIN 301 PSYCH 261"
+      },
+      "PSYCH 336": {
+        "pid": "ryZPxtNQY2",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 257 PSYCH 257R"
+      },
+      "PSYCH 337": {
+        "pid": "S1SM5EQYn",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 211 PSYCH 257"
+      },
+      "PSYCH 339": {
+        "pid": "SkMwlY47tn",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R PSYCH 238 Complete 1 of the following Must have completed the following: PSYCH 291 Students must be in level 3A or higher"
+      },
+      "PSYCH 340": {
+        "pid": "B1GkDKEXKh",
+        "prerequisites": "Students must be in level 2B or higher"
+      },
+      "PSYCH 342": {
+        "pid": "SkxLotEXK3",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 2B or higher"
+      },
+      "PSYCH 350": {
+        "pid": "r1YtY4mY2",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 3A or higher"
+      },
+      "PSYCH 352": {
+        "pid": "rkbdrFEQt2",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Students must be in level 2B or higher"
+      },
+      "PSYCH 352R": {
+        "pid": "BJeVS2Ps6",
+        "prerequisites": ""
+      },
+      "PSYCH 353": {
+        "pid": "BJlvet4QFh",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R"
+      },
+      "PSYCH 354": {
+        "pid": "BJZ23VmF3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R"
+      },
+      "PSYCH 354R": {
+        "pid": "rJZ3nNXtn",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R"
+      },
+      "PSYCH 355": {
+        "pid": "BJOLoFEXKh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Students must be in level 2B or higher"
+      },
+      "PSYCH 356": {
+        "pid": "Sy6C3E7Fh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 3A or higher"
+      },
+      "PSYCH 356R": {
+        "pid": "B1nRnNXKh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 3A or higher"
+      },
+      "PSYCH 357": {
+        "pid": "S1fMb9VmK3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 361": {
+        "pid": "Bk7vgtEXKh",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 207 PSYCH 253 PSYCH 253R PSYCH 261"
+      },
+      "PSYCH 363": {
+        "pid": "r1uSKNQth",
+        "prerequisites": ""
+      },
+      "PSYCH 372": {
+        "pid": "r1ZIjK47K2",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 2B or higher"
+      },
+      "PSYCH 375R": {
+        "pid": "SJYDYEmY2",
+        "prerequisites": ""
+      },
+      "PSYCH 380": {
+        "pid": "r1ZcOYEQFn",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 2B or higher"
+      },
+      "PSYCH 389": {
+        "pid": "HkZrx9EXKn",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 211 Complete 1 of the following Must have completed at least 1 of the following: PSYCH 238 PSYCH 253 PSYCH 253R Must have completed the following: PSYCH338 Must have completed at least 1 of the following: PSYCH 257 PSYCH 257R Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in Research Intensive Specialization , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 390": {
+        "pid": "SyGBeqN7Fh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 207 PSYCH 211 PSYCH 261 Students must be in level 3A or higher Complete 1 of the following Enrolled in Research Intensive Specialization , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 391": {
+        "pid": "r1-vgtEQK2",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 291 PSYCH 292 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in: Make-up Psychology"
+      },
+      "PSYCH 392": {
+        "pid": "S1mnOKVQY2",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 261 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 393": {
+        "pid": "SkGPgFVQF3",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 211 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 394": {
+        "pid": "H1PxKVXY2",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 207 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 395": {
+        "pid": "H1mDltVXFh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 396": {
+        "pid": "SytltNQYn",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 261 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 397": {
+        "pid": "rJWFlFEQY2",
+        "prerequisites": "Complete all of the following Complete 1 of the following Must have completed at least 1 of the following: PSYCH 257 PSYCH 257R Must have completed the following: PSYCH323R Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 398": {
+        "pid": "rJlYxFN7K3",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 207 PSYCH 261 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 398R": {
+        "pid": "SyKxt4Xtn",
+        "prerequisites": "Enrolled in 3G-Social Development Studies , 4G-Social Development Studies , or H-Social Development Studies"
+      },
+      "PSYCH 399": {
+        "pid": "Bkz6LKVQFn",
+        "prerequisites": "Complete all of the following Complete 1 of the following Must have completed at least 1 of the following: AFM 280 MSE 211 PSYCH 238 PSYCH 253 PSYCH 253R PSYCH 339 Must have completed at least 1 of the following: MSCI211, PSYCH338 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 399R": {
+        "pid": "HJxFxKVmt3",
+        "prerequisites": "Enrolled in 3G-Social Development Studies , 4G-Social Development Studies , or H-Social Development Studies"
+      },
+      "PSYCH 417": {
+        "pid": "Bk97cEmF2",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 257 Earned a minimum Psychology major average of 70.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 420": {
+        "pid": "HyZVYY4XYh",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Enrolled in H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 439": {
+        "pid": "HyMLuFVXY2",
+        "prerequisites": "Complete all of the following Complete 1 of the following Must have completed at least 1 of the following: AFM 280 MSE 211 PSYCH 238 SCBUS 225 Must have completed at least 1 of the following: MSCI211, PSYCH338 Students must be in level 3A or higher"
+      },
+      "PSYCH 444R": {
+        "pid": "BJM-l5NXF3",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Must have completed at least 1 of the following: PSYCH 291 SDS 251R Must have completed at least 1 of the following: PSYCH 292 SDS 250R Students must be in level 3A or higher"
+      },
+      "PSYCH 447": {
+        "pid": "HyHgaV7Yn",
+        "prerequisites": "Must have completed at least 1 of the following: PHIL 256 PSYCH 256"
+      },
+      "PSYCH 448R": {
+        "pid": "rJ7ZoYV7tn",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Must have completed at least 1 of the following: PSYCH 291 SDS 251R Must have completed at least 1 of the following: PSYCH 292 SDS 250R Students must be in level 3A or higher"
+      },
+      "PSYCH 450R": {
+        "pid": "H13_tN7K3",
+        "prerequisites": "Complete all of the following Earned at least 1.0 units from PSYCH Students must be in level 3A or higher"
+      },
+      "PSYCH 451": {
+        "pid": "r1WgqN7F3",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 317 Earned a minimum cumulative Psychology average of 74.0% Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 453": {
+        "pid": "By-KgK4QK2",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 211 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 454": {
+        "pid": "H1gtxK4QYn",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 212 PSYCH 212R Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 455": {
+        "pid": "HJGKgYVQt3",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 457": {
+        "pid": "SJKgYN7K3",
+        "prerequisites": "Complete all of the following Complete 1 of the following Must have completed at least 1 of the following: PSYCH 257 PSYCH 257R Must have completed the following: PSYCH323R Earned a minimum Psychology major average of 74.0% Students must be in level 3A Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 458": {
+        "pid": "Bk4tetVXY2",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 207 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 459": {
+        "pid": "S1UbgqNmFh",
+        "prerequisites": "Complete 1 of the following Must have completed at least 1 of the following: PSYCH 354 PSYCH 354R Complete all of the following Must have completed the following: SMF 306 Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Earned a minimum cumulative Psychology major average of 74.0%. Complete all of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 461": {
+        "pid": "ry-FxYVXt2",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 261 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 462": {
+        "pid": "ByxYlt47th",
+        "prerequisites": "Complete all of the following Complete 1 of the following Must have completed at least 1 of the following: AFM 280 MSE 211 PSYCH 238 Must have completed at least 1 of the following: MSCI211, PSYCH338 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 463": {
+        "pid": "S1xFBYVQK3",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete all of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 464": {
+        "pid": "r1eteKV7Y3",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 391 Must have completed at least 1 of the following: PSYCH 389 PSYCH 390 PSYCH 392 PSYCH 393 PSYCH 394 PSYCH 395 PSYCH 396 PSYCH 397 PSYCH 398 PSYCH 399 PSYCH 483 PSYCH 484 Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 465": {
+        "pid": "SyKgFNmth",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 291 PSYCH 292 Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 466": {
+        "pid": "SkKeYNmFh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 211 PSYCH 291 PSYCH 292 Must have completed at least 1 of the following: PSYCH 212 PSYCH 212R Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Enrolled in 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 467": {
+        "pid": "Hk-IdFEXF2",
+        "prerequisites": "Complete all of the following Must have completed the following: HRM 200 Must have completed at least 1 of the following: HRM 301 HRM 303 HRM 305 HRM 307 Complete 1 of the following Must have completed at least 1 of the following: PSYCH 238 PSYCH 339 PSYCH 340 Must have completed the following: PSYCH338 Earned a minimum cumulative HRM average of 70.0% Enrolled in Human Resources Management Diploma , Human Resources Management Minor , 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 470": {
+        "pid": "BJmSg9VXFn",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 211 PSYCH 291 PSYCH 292 Must have completed at least 1 of the following: PSYCH 207 PSYCH 261 Must have completed at least 1 of the following: PSYCH 257 PSYCH 257R Complete 1 of the following Must have completed at least 1 of the following: PSYCH 238 PSYCH 253 PSYCH 253R Must have completed the following: PSYCH338 Students must be in level 3A or higher Complete 1 of the following Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-Up Psychology"
+      },
+      "PSYCH 480": {
+        "pid": "HyxFlY4XYh",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 481": {
+        "pid": "BJluIF4mK3",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 482": {
+        "pid": "BJ-OLFE7t2",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 483": {
+        "pid": "B1P8FEXK2",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 484": {
+        "pid": "B1b_LKV7Yh",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 485": {
+        "pid": "HyDLt4mYn",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 486": {
+        "pid": "HkbjDYNXKh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 391 Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 487": {
+        "pid": "ByqmYMUSa",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology average of 75.0% Students must be in level 3A or higher Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 490R": {
+        "pid": "H1G3_KVQFh",
+        "prerequisites": "Complete all of the following Students must be in level 3A or higher Enrolled in 3G-Social Development Studies , 4G-Social Development Studies , or H-Social Development Studies"
+      },
+      "PSYCH 492": {
+        "pid": "rJ_StEXKn",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 391 Earned a minimum Psychology average of 74.0% Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in: Make-up Psychology"
+      },
+      "PSYCH 493": {
+        "pid": "S15ec47Fn",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 391 Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in: Make-up Psychology"
+      },
+      "PSYCH 499A": {
+        "pid": "SyxYeKNmYh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 391 Must have completed at least 1 of the following: PSYCH 389 PSYCH 390 PSYCH 392 PSYCH 393 PSYCH 394 PSYCH 395 PSYCH 396 PSYCH 397 PSYCH 398 PSYCH 399 PSYCH 483 PSYCH 484 Earned a minimum Psychology major average of 82.0% Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 499B": {
+        "pid": "HyWYltEmYh",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 75.0% Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 499C": {
+        "pid": "HktxtEmFh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 499A Earned a minimum Psychology major average of 75.0% Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "SOC 101": {
+        "pid": "SJu3hNmt2",
+        "prerequisites": ""
+      },
+      "SOC 222": {
+        "pid": "ByYn2NQt3",
+        "prerequisites": "Must have completed at least 1 of the following: SOC 101 SOC 101R"
+      }
+    },
+    "2026": {
+      "ARTS 130": {
+        "pid": "Bkxlb5V7Fh",
+        "prerequisites": "Enrolled in a program offered by Faculty of Arts"
+      },
+      "ARTS 140": {
+        "pid": "r1We-qN7K2",
+        "prerequisites": "Enrolled in a program offered by Faculty of Arts"
+      },
+      "ARTS 160": {
+        "pid": "rJf9Ur0zR",
+        "prerequisites": "Enrolled in Degree Reqs: BA (Arts) , or H-Global Business & Digital Arts"
+      },
+      "ARTS 160E": {
+        "pid": "r1d8xOVAC",
+        "prerequisites": "Enrolled in Degree Reqs: BA (Arts) , or H-Global Business & Digital Arts"
+      },
+      "BIOL 130": {
+        "pid": "HyVTUKV7F3",
+        "prerequisites": ""
+      },
+      "BIOL 130L": {
+        "pid": "r16IYEQYh",
+        "prerequisites": ""
+      },
+      "BIOL 150": {
+        "pid": "S1BpdV7th",
+        "prerequisites": ""
+      },
+      "BIOL 239": {
+        "pid": "Skra_Nmt4",
+        "prerequisites": ""
+      },
+      "BIOL 240": {
+        "pid": "rybpIYEQF2",
+        "prerequisites": ""
+      },
+      "BIOL 240L": {
+        "pid": "HkfaUtNQYn",
+        "prerequisites": ""
+      },
+      "BIOL 241": {
+        "pid": "S1SpuVXth",
+        "prerequisites": "Complete 1 of the following Must have completed the following: BIOL 240 BIOL 240L Must have completed the following: BIOL140, BIOL140L"
+      },
+      "BIOL 273": {
+        "pid": "H1Zrad47F3",
+        "prerequisites": "Must have completed the following: BIOL 130"
+      },
+      "BIOL 354": {
+        "pid": "H1gS6_NXKn",
+        "prerequisites": "Complete all of the following Earned at least 0.50 units from BIOL 100 - 299 Must have completed at least 1 of the following: CHE 102 CHEM 120 CHEM 121"
+      },
+      "BIOL 359": {
+        "pid": "rJbradN7Fn",
+        "prerequisites": "Complete 1 of the following Complete 1 of the following Must have completed the following: BIOL 239 Must have completed the following: BIOL139 Complete all of the following Students must be in level 3A or higher Enrolled in H-Environment, Resources & Sustainability , JH-Environment, Resources & Sustainability , or Environment, Resources & Sustainability Minor"
+      },
+      "BIOL 373": {
+        "pid": "SyNhbYEXFn",
+        "prerequisites": "Must have completed the following: BIOL 273"
+      },
+      "CHEM 120": {
+        "pid": "SyEipuEmY2",
+        "prerequisites": ""
+      },
+      "CHEM 120L": {
+        "pid": "rk9a_4Xtn",
+        "prerequisites": ""
+      },
+      "CHEM 123": {
+        "pid": "BJq6d4XFh",
+        "prerequisites": "Must have completed at least 1 of the following: CHE 102 CHEM 120"
+      },
+      "CHEM 123L": {
+        "pid": "S1caONmtn",
+        "prerequisites": "Must have completed the following: CHEM 120L"
+      },
+      "CLAS 104": {
+        "pid": "SygqdF47Fh",
+        "prerequisites": ""
+      },
+      "CLAS 201": {
+        "pid": "SkETTd47th",
+        "prerequisites": ""
+      },
+      "CLAS 202": {
+        "pid": "H1QapdNmt2",
+        "prerequisites": ""
+      },
+      "CLAS 221": {
+        "pid": "HJfY2E7K2",
+        "prerequisites": ""
+      },
+      "COMMST 193": {
+        "pid": "By1U6Vmtn",
+        "prerequisites": "Complete 1 of the following Enrolled in H-Science & Financial Management Enrolled in a Bachelor of Science program in the Faculty of Science"
+      },
+      "EARTH 121": {
+        "pid": "rJfGR_NQKh",
+        "prerequisites": ""
+      },
+      "EARTH 122": {
+        "pid": "S1gMROE7Kn",
+        "prerequisites": ""
+      },
+      "ECON 101": {
+        "pid": "rkHG0u4mK3",
+        "prerequisites": ""
+      },
+      "ECON 102": {
+        "pid": "rkxfRd4XF2",
+        "prerequisites": ""
+      },
+      "ENGL 109": {
+        "pid": "HyxL0_47Kh",
+        "prerequisites": ""
+      },
+      "ENGL 193": {
+        "pid": "ryJI6Vmt3",
+        "prerequisites": "Complete 1 of the following Enrolled in H-Science & Financial Management Enrolled in a Bachelor of Science program in the Faculty of Science"
+      },
+      "FINE 130": {
+        "pid": "ryePcF47Y2",
+        "prerequisites": ""
+      },
+      "FR 151": {
+        "pid": "HJjCdE7Yh",
+        "prerequisites": "Complete 1 of the following Must have completed the following: FR 101 Must have completed the following: Ontario Grade 9 or 10 French"
+      },
+      "FR 152": {
+        "pid": "SkfiCO4mKn",
+        "prerequisites": "Complete 1 of the following Must have completed the following: FR 151 Must have completed the following: Ontario Grade 11 French"
+      },
+      "HIST 101": {
+        "pid": "H1jfc4mFh",
+        "prerequisites": ""
+      },
+      "HIST 200": {
+        "pid": "rJbyF47F3",
+        "prerequisites": ""
+      },
+      "HIST 205": {
+        "pid": "Sy6q247t3",
+        "prerequisites": ""
+      },
+      "HIST 209": {
+        "pid": "rkgb1F47K3",
+        "prerequisites": ""
+      },
+      "MATH 103": {
+        "pid": "By-FyFEXKn",
+        "prerequisites": "Enrolled in a program offered by the Faculties of Arts, Environment, or Health"
+      },
+      "MATH 127": {
+        "pid": "rymt1YEQFn",
+        "prerequisites": "Complete 1 of the following Must have completed the following: MATH 104 Must have completed the following: 4U Calculus and Vectors"
+      },
+      "MATH 128": {
+        "pid": "r17tyt4mth",
+        "prerequisites": "Must have completed at least 1 of the following: MATH 116 MATH 117 MATH 127 MATH 137 MATH 147"
+      },
+      "MUSIC 100": {
+        "pid": "rke21tVXK3",
+        "prerequisites": ""
+      },
+      "MUSIC 140": {
+        "pid": "SJesyKV7K3",
+        "prerequisites": ""
+      },
+      "PHIL 110B": {
+        "pid": "BJMhHKVmKn",
+        "prerequisites": ""
+      },
+      "PHIL 145": {
+        "pid": "r1TkFNQtn",
+        "prerequisites": ""
+      },
+      "PHIL 215": {
+        "pid": "HJloonNQY3",
+        "prerequisites": ""
+      },
+      "PHIL 221": {
+        "pid": "BJegKV7Kh",
+        "prerequisites": ""
+      },
+      "PSYCH 101": {
+        "pid": "r1eZ32EQK2",
+        "prerequisites": ""
+      },
+      "PSYCH 101R": {
+        "pid": "ByZn3NQt3",
+        "prerequisites": ""
+      },
+      "PSYCH 207": {
+        "pid": "BygvgtNQYn",
+        "prerequisites": "Students must be in level 1B or higher"
+      },
+      "PSYCH 211": {
+        "pid": "S1lwxFNXt3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 212": {
+        "pid": "BJbb2hVQth",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 212R": {
+        "pid": "BkW-h2E7tn",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 213R": {
+        "pid": "rybweFVQY3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 218": {
+        "pid": "rk-Js2EmFh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 2A or higher"
+      },
+      "PSYCH 226R": {
+        "pid": "SkgE9KV7F2",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 230": {
+        "pid": "HkgF6h47Kh",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 231": {
+        "pid": "B1gwgFEQK2",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 232": {
+        "pid": "HJPeYNXFn",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 2A or higher"
+      },
+      "PSYCH 235": {
+        "pid": "r1DxY47Y3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 236": {
+        "pid": "HymvxYVXY2",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 238": {
+        "pid": "SJbvxFVmF2",
+        "prerequisites": "Students must be in level 1B or higher"
+      },
+      "PSYCH 253": {
+        "pid": "r1Wn2NXKh",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 253R": {
+        "pid": "r1ZZh3E7Kh",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 256": {
+        "pid": "S1Ai3VQt3",
+        "prerequisites": ""
+      },
+      "PSYCH 257": {
+        "pid": "ryGnh4QF3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 257R": {
+        "pid": "r1f3hEXFn",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 261": {
+        "pid": "rJMDxFVmF3",
+        "prerequisites": "Students must be in level 1B or higher"
+      },
+      "PSYCH 264": {
+        "pid": "H1ZaLFNQY3",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 291 Enrolled in H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 291": {
+        "pid": "HyZvxYV7Y2",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 2A or higher Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 292": {
+        "pid": "H1Wvgt47tn",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 291 Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 306": {
+        "pid": "HJwlKEmYh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 207 PSYCH 261 Students must be in level 2B or higher"
+      },
+      "PSYCH 307": {
+        "pid": "rkGvxYNXY2",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: KIN 356 PSYCH 207 PSYCH 261 Students must be in level 2B or higher"
+      },
+      "PSYCH 308": {
+        "pid": "r1vlK4QFn",
+        "prerequisites": "Must have completed the following: PSYCH 207"
+      },
+      "PSYCH 310": {
+        "pid": "SJu-OGUBp",
+        "prerequisites": "Must have completed the following: PSYCH 291 PSYCH 292"
+      },
+      "PSYCH 312": {
+        "pid": "S1ez2hEQY3",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 207 PSYCH 211 PSYCH 212 PSYCH 212R PSYCH 213R Students must be in level 2B or higher"
+      },
+      "PSYCH 312R": {
+        "pid": "r1f224mY3",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 207 PSYCH 211 PSYCH 212 PSYCH 212R PSYCH 213R Students must be in level 2B or higher"
+      },
+      "PSYCH 314": {
+        "pid": "BJxweYVQYh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 207 PSYCH 211 Students must be in level 2B or higher"
+      },
+      "PSYCH 315": {
+        "pid": "rkGDeK47t3",
+        "prerequisites": "Must have completed the following: PSYCH 211"
+      },
+      "PSYCH 316": {
+        "pid": "Hk7pJc47Fh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 207 PSYCH 211 Students must be in level 3A or higher"
+      },
+      "PSYCH 317": {
+        "pid": "BJbDxKNQK3",
+        "prerequisites": "Must have completed the following: PSYCH 211"
+      },
+      "PSYCH 318": {
+        "pid": "ryePeYEmY3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 211 PSYCH 236"
+      },
+      "PSYCH 319": {
+        "pid": "B19UY47Yh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 211 Must have completed at least 1 of the following: PSYCH 212 PSYCH 212R"
+      },
+      "PSYCH 320": {
+        "pid": "Hkl_LFEQY3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 211 PSYCH 207"
+      },
+      "PSYCH 330": {
+        "pid": "BJL624QYh",
+        "prerequisites": "Must have completed at least 1 of the following: LS 272 PSYCH 230"
+      },
+      "PSYCH 334R": {
+        "pid": "rymwxtN7Kh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 2A or higher"
+      },
+      "PSYCH 335": {
+        "pid": "rJp5KEXF2",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 207 PSYCH 211 Must have completed at least 1 of the following: KIN 301 PSYCH 261"
+      },
+      "PSYCH 336": {
+        "pid": "ryZPxtNQY2",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 257 PSYCH 257R"
+      },
+      "PSYCH 337": {
+        "pid": "S1SM5EQYn",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 211 PSYCH 257"
+      },
+      "PSYCH 339": {
+        "pid": "SkMwlY47tn",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R PSYCH 238 Complete 1 of the following Must have completed the following: PSYCH 291 Students must be in level 3A or higher"
+      },
+      "PSYCH 340": {
+        "pid": "B1GkDKEXKh",
+        "prerequisites": "Students must be in level 2B or higher"
+      },
+      "PSYCH 342": {
+        "pid": "SkxLotEXK3",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 2B or higher"
+      },
+      "PSYCH 350": {
+        "pid": "r1YtY4mY2",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 3A or higher"
+      },
+      "PSYCH 352": {
+        "pid": "rkbdrFEQt2",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Students must be in level 2B or higher"
+      },
+      "PSYCH 352R": {
+        "pid": "BJeVS2Ps6",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Students must be in level 2B or higher"
+      },
+      "PSYCH 353": {
+        "pid": "BJlvet4QFh",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R"
+      },
+      "PSYCH 354": {
+        "pid": "BJZ23VmF3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R"
+      },
+      "PSYCH 354R": {
+        "pid": "rJZ3nNXtn",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R"
+      },
+      "PSYCH 355": {
+        "pid": "BJOLoFEXKh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Students must be in level 2B or higher"
+      },
+      "PSYCH 356": {
+        "pid": "Sy6C3E7Fh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 3A or higher"
+      },
+      "PSYCH 356R": {
+        "pid": "B1nRnNXKh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 3A or higher"
+      },
+      "PSYCH 357": {
+        "pid": "S1fMb9VmK3",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R"
+      },
+      "PSYCH 361": {
+        "pid": "Bk7vgtEXKh",
+        "prerequisites": "Must have completed at least 1 of the following: PSYCH 207 PSYCH 253 PSYCH 253R PSYCH 261"
+      },
+      "PSYCH 363": {
+        "pid": "r1uSKNQth",
+        "prerequisites": ""
+      },
+      "PSYCH 372": {
+        "pid": "r1ZIjK47K2",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 2B or higher"
+      },
+      "PSYCH 375R": {
+        "pid": "SJYDYEmY2",
+        "prerequisites": ""
+      },
+      "PSYCH 380": {
+        "pid": "r1ZcOYEQFn",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 101 PSYCH 101R Students must be in level 2B or higher"
+      },
+      "PSYCH 389": {
+        "pid": "HkZrx9EXKn",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 211 Must have completed at least 1 of the following: PSYCH 238 PSYCH 253 PSYCH 253R Must have completed at least 1 of the following: PSYCH 257 PSYCH 257R Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in PSYCH-Research Intensive Specialization , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 390": {
+        "pid": "SyGBeqN7Fh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 207 PSYCH 211 PSYCH 261 Students must be in level 3A or higher Complete 1 of the following Enrolled in PSYCH-Research Intensive Specialization , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 391": {
+        "pid": "r1-vgtEQK2",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 291 PSYCH 292 Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BSc) , or PSYCH-Research Intensive Specialization Enrolled in: Make-up Psychology"
+      },
+      "PSYCH 392": {
+        "pid": "S1mnOKVQY2",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 261 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 393": {
+        "pid": "SkGPgFVQF3",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 211 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 394": {
+        "pid": "H1PxKVXY2",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 207 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 395": {
+        "pid": "H1mDltVXFh",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 396": {
+        "pid": "SytltNQYn",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 261 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 397": {
+        "pid": "rJWFlFEQY2",
+        "prerequisites": "Complete all of the following Complete 1 of the following Must have completed at least 1 of the following: PSYCH 257 PSYCH 257R Must have completed the following: PSYCH323R Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 398": {
+        "pid": "rJlYxFN7K3",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 207 PSYCH 261 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 398R": {
+        "pid": "SyKxt4Xtn",
+        "prerequisites": "Enrolled in 3G-Social Development Studies , 4G-Social Development Studies , or H-Social Development Studies"
+      },
+      "PSYCH 399": {
+        "pid": "Bkz6LKVQFn",
+        "prerequisites": "Complete all of the following Complete 1 of the following Must have completed at least 1 of the following: AFM 280 MSE 211 PSYCH 238 PSYCH 253 PSYCH 253R PSYCH 339 Must have completed the following: MSCI211 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 399R": {
+        "pid": "HJxFxKVmt3",
+        "prerequisites": "Enrolled in 3G-Social Development Studies , 4G-Social Development Studies , or H-Social Development Studies"
+      },
+      "PSYCH 417": {
+        "pid": "Bk97cEmF2",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 257 Earned a minimum Psychology major average of 70.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 420": {
+        "pid": "HyZVYY4XYh",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Enrolled in H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 439": {
+        "pid": "HyMLuFVXY2",
+        "prerequisites": "Complete all of the following Complete 1 of the following Must have completed at least 1 of the following: AFM 280 MSE 211 PSYCH 238 SCBUS 225 Must have completed the following: MSCI211 Students must be in level 3A or higher"
+      },
+      "PSYCH 444R": {
+        "pid": "BJM-l5NXF3",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Must have completed at least 1 of the following: PSYCH 291 SDS 251R Must have completed at least 1 of the following: PSYCH 292 SDS 250R Students must be in level 3A or higher"
+      },
+      "PSYCH 447": {
+        "pid": "HyHgaV7Yn",
+        "prerequisites": "Must have completed at least 1 of the following: PHIL 256 PSYCH 256"
+      },
+      "PSYCH 448R": {
+        "pid": "rJ7ZoYV7tn",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Must have completed at least 1 of the following: PSYCH 291 SDS 251R Must have completed at least 1 of the following: PSYCH 292 SDS 250R Students must be in level 3A or higher"
+      },
+      "PSYCH 450R": {
+        "pid": "H13_tN7K3",
+        "prerequisites": "Complete all of the following Earned at least 1.0 units from PSYCH Students must be in level 3A or higher"
+      },
+      "PSYCH 451": {
+        "pid": "r1WgqN7F3",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 317 Earned a minimum cumulative Psychology average of 74.0% Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 453": {
+        "pid": "By-KgK4QK2",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 211 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 454": {
+        "pid": "H1gtxK4QYn",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 212 PSYCH 212R Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 455": {
+        "pid": "HJGKgYVQt3",
+        "prerequisites": "Complete all of the following Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 457": {
+        "pid": "SJKgYN7K3",
+        "prerequisites": "Complete all of the following Complete 1 of the following Must have completed at least 1 of the following: PSYCH 257 PSYCH 257R Must have completed the following: PSYCH323R Earned a minimum Psychology major average of 74.0% Students must be in level 3A Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 458": {
+        "pid": "Bk4tetVXY2",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 207 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 459": {
+        "pid": "S1UbgqNmFh",
+        "prerequisites": "Complete 1 of the following Must have completed at least 1 of the following: PSYCH 354 PSYCH 354R Complete all of the following Must have completed at least 1 of the following: PSYCH 253 PSYCH 253R Complete 1 of the following Must have completed the following: SRF 306 Must have completed the following: SMF306 Earned a minimum cumulative Psychology major average of 74.0%. Complete all of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 461": {
+        "pid": "ry-FxYVXt2",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 261 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 462": {
+        "pid": "ByxYlt47th",
+        "prerequisites": "Complete all of the following Complete 1 of the following Must have completed at least 1 of the following: AFM 280 MSE 211 PSYCH 238 Must have completed the following: MSCI211 Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 463": {
+        "pid": "S1xFBYVQK3",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 74.0% Students must be in level 3A or higher Complete all of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 464": {
+        "pid": "r1eteKV7Y3",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 391 Must have completed at least 1 of the following: PSYCH 389 PSYCH 390 PSYCH 392 PSYCH 393 PSYCH 394 PSYCH 395 PSYCH 396 PSYCH 397 PSYCH 398 PSYCH 399 PSYCH 483 PSYCH 484 Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 465": {
+        "pid": "SyKgFNmth",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 291 PSYCH 292 Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 466": {
+        "pid": "SkKeYNmFh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 211 PSYCH 291 PSYCH 292 Must have completed at least 1 of the following: PSYCH 212 PSYCH 212R Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Enrolled in 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 467": {
+        "pid": "Hk-IdFEXF2",
+        "prerequisites": "Complete all of the following Must have completed the following: HRM 200 Must have completed at least 1 of the following: HRM 301 HRM 303 HRM 305 HRM 307 Must have completed at least 1 of the following: PSYCH 238 PSYCH 339 PSYCH 340 Earned a minimum cumulative HRM average of 70.0% Enrolled in Human Resources Management Diploma , Human Resources Management Minor , 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 470": {
+        "pid": "BJmSg9VXFn",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 211 PSYCH 291 PSYCH 292 Must have completed at least 1 of the following: PSYCH 207 PSYCH 261 Must have completed at least 1 of the following: PSYCH 238 PSYCH 253 PSYCH 253R Must have completed at least 1 of the following: PSYCH 257 PSYCH 257R Students must be in level 3A or higher Complete 1 of the following Enrolled in 3G-Psychology , 4G-Psychology , or H-Psychology (BA) Enrolled in Make-Up Psychology"
+      },
+      "PSYCH 480": {
+        "pid": "HyxFlY4XYh",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 481": {
+        "pid": "BJluIF4mK3",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 482": {
+        "pid": "BJ-OLFE7t2",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 483": {
+        "pid": "B1P8FEXK2",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 484": {
+        "pid": "B1b_LKV7Yh",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 485": {
+        "pid": "HyDLt4mYn",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 486": {
+        "pid": "HkbjDYNXKh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 391 Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in Make-up Psychology"
+      },
+      "PSYCH 487": {
+        "pid": "ByqmYMUSa",
+        "prerequisites": "Complete all of the following Earned a minimum Psychology average of 75.0% Students must be in level 3A or higher Enrolled in 3G-Psychology , 4G-Psychology , H-Psychology (BA) , or H-Psychology (BSc)"
+      },
+      "PSYCH 490R": {
+        "pid": "H1G3_KVQFh",
+        "prerequisites": "Complete all of the following Students must be in level 3A or higher Enrolled in 3G-Social Development Studies , 4G-Social Development Studies , or H-Social Development Studies"
+      },
+      "PSYCH 492": {
+        "pid": "rJ_StEXKn",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 391 Earned a minimum Psychology average of 75.0% Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in: Make-up Psychology"
+      },
+      "PSYCH 493": {
+        "pid": "S15ec47Fn",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 391 Earned a minimum Psychology major average of 75.0% Students must be in level 3A or higher Complete 1 of the following Enrolled in H-Psychology (BA) , or H-Psychology (BSc) Enrolled in: Make-up Psychology"
+      },
+      "PSYCH 499A": {
+        "pid": "SyxYeKNmYh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 391 Must have completed at least 1 of the following: PSYCH 389 PSYCH 390 PSYCH 392 PSYCH 393 PSYCH 394 PSYCH 395 PSYCH 396 PSYCH 397 PSYCH 398 PSYCH 399 PSYCH 483 PSYCH 484 Earned a minimum Psychology major average of 82.0% Complete 1 of the following Enrolled in H-Psychology (BSc) , or PSYCH-Research Intensive Specialization Enrolled in Make-up Psychology"
+      },
+      "PSYCH 499B": {
+        "pid": "HyWYltEmYh",
+        "prerequisites": "Complete 1 of the following Enrolled in H-Psychology (BSc) , or PSYCH-Research Intensive Specialization Enrolled in Make-up Psychology"
+      },
+      "PSYCH 499C": {
+        "pid": "HktxtEmFh",
+        "prerequisites": "Complete all of the following Must have completed the following: PSYCH 499A Complete 1 of the following Enrolled in H-Psychology (BSc) , or PSYCH-Research Intensive Specialization Enrolled in Make-up Psychology"
+      },
+      "SOC 101": {
+        "pid": "SJu3hNmt2",
+        "prerequisites": ""
+      },
+      "SOC 222": {
+        "pid": "ByYn2NQt3",
+        "prerequisites": "Must have completed at least 1 of the following: SOC 101 SOC 101R"
+      }
+    }
+  }
+}

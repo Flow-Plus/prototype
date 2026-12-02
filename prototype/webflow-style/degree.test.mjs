@@ -16,7 +16,7 @@ test('the blank plan has zero rules met and the sample plan meets the per-term c
   const sample = report(initialPlan());
   const core = sample.rules.filter(({ type }) => type === 'required');
   assert.equal(core.length, 8);
-  assert.equal(core.reduce((sum, { current }) => sum + current, 0), 38);
+  assert.equal(core.reduce((sum, { current }) => sum + current, 0), 31);
   assert.ok(core.every((rule) => rule.met));
   assert.deepEqual(check(sample, 'interface').matched, ['CS 349']);
   assert.deepEqual(check(sample, 'mechanics').matched, ['ECE 105']);
@@ -28,9 +28,9 @@ test('an elective that appears in two lists only fills one slot', () => {
   const overlapping = add(blank(), ['STV 100'], '2026-winter');
   const result = report(overlapping);
   assert.equal(check(result, 'impact').current + check(result, 'humanities').current, 1);
-  const widened = report(add(overlapping, ['CLAS 390'], '2026-winter'));
+  const widened = report(add(overlapping, ['PSYCH 330'], '2026-winter'));
   assert.deepEqual(check(widened, 'impact').matched, ['STV 100']);
-  assert.deepEqual(check(widened, 'humanities').matched, ['CLAS 390']);
+  assert.deepEqual(check(widened, 'humanities').matched, ['PSYCH 330']);
 });
 
 test('the SE calendar counts CS 241E toward the 2A core and reserves the credit from electives', () => {
@@ -71,21 +71,21 @@ test('the sidebar shows eligible communication choices and only missing fixed co
   const remainingChoices = (id) => degreeCourseSets(requirements, archive, check(degree, id), { remainingOnly: true });
   assert.deepEqual(remainingChoices('core-1b'), []);
   assert.deepEqual(remainingChoices('communication'), [{ options: requirements.lists.communication }]);
-  degree = report(removeCourse(add(initialPlan(), ['ENGL 109'], '2024-fall'), 'SE 102'));
+  degree = report(removeCourse(add(initialPlan(), ['ENGL 109'], '2024-fall'), 'CS 138'));
   assert.deepEqual(remainingChoices('communication'), []);
-  assert.deepEqual(remainingChoices('core-1b'), [{ options: [['SE 102']] }]);
+  assert.deepEqual(remainingChoices('core-1b'), [{ options: [['CS 138']] }]);
 });
 
 test('a wrong-term course leaves its own requirement open unless the calendar allows out-of-sequence study', () => {
   const original = initialPlan();
-  const moved = add(original, ['SE 302', 'CS 343'], '2027-spring');
+  const moved = add(original, ['SE 464', 'CS 343'], '2027-spring');
   const rule = check(report(moved), 'core-3b');
-  assert.equal(rule.current, 5);
+  assert.equal(rule.current, 4);
   assert.ok(rule.matched.includes('CS 343'));
-  assert.deepEqual(rule.elsewhere, [{ required: 'SE 302', scheduled: 'SE 302' }]);
+  assert.deepEqual(rule.elsewhere, [{ required: 'SE 464', scheduled: 'SE 464' }]);
   assert.deepEqual(degreeCourseSets(requirements, archive, rule, {
-    remainingOnly: true, countedElsewhere: ['SE 302'],
-  }), [{ options: [['SE 302']] }]);
+    remainingOnly: true, countedElsewhere: ['SE 464'],
+  }), [{ options: [['SE 464']] }]);
 });
 
 test('communication and technical electives use the calendar timing boundaries', () => {
@@ -112,12 +112,10 @@ test('the sidebar omits counted courses and leaves the outstanding lab in a pair
   assert.ok(degreeCourseSets(requirements, archive, science)[0].options.some((codes) => codes.includes('EARTH 121')));
 });
 
-test('2024–25 retains all seven seminars and permits science and interface alternatives', () => {
+test('2024–25 omits zero-unit seminars and permits science and interface alternatives', () => {
   const fixed = Object.values(requirements.coreByLevel).flat();
   assert.equal(requirements.calendar, '2024–25');
-  assert.deepEqual(fixed.filter((code) => /^SE [1-4]0[12]$/.test(code) && code !== 'SE 101'), [
-    'SE 102', 'SE 201', 'SE 202', 'SE 301', 'SE 302', 'SE 401', 'SE 402',
-  ]);
+  assert.ok(fixed.every((code) => archive[code][1] > 0));
   assert.ok(!fixed.includes('ECE 106'));
   let plan = add(blank(), ['PHYS 115', 'ECE 106', 'EARTH 270'], '2024-winter');
   plan = add(plan, ['CS 449'], '2026-winter');
@@ -213,7 +211,7 @@ test('a plan can pass all modeled rules and an uneven fourth year fails its dist
   plan = add(plan, ['CS 370'], '2026-winter');
   plan = add(plan, ['CS 100'], '2026-fall');
   plan = add(plan, ['ECE 459'], '2027-spring');
-  plan = add(plan, ['STV 100', 'CLAS 390', 'MATH 237', 'FR 255', 'EARTH 122', 'EARTH 270'], '2028-winter');
+  plan = add(plan, ['STV 100', 'PSYCH 330', 'MATH 237', 'FR 255', 'EARTH 122', 'EARTH 270'], '2028-winter');
   const complete = report(plan);
   assert.deepEqual(complete.rules.filter((rule) => !rule.met).map(({ id }) => id), []);
   assert.equal(complete.percent, 100);

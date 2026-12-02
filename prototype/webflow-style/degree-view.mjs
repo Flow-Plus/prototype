@@ -323,6 +323,12 @@ export function renderDegreeReport(container, report, requirements, archive, act
       element('p', '', rule.description),
       sourceLink(requirements.sources[rule.source], rule.title),
     );
+    if (rule.workReport && actions.records?.length) {
+      const passed = actions.records.flatMap((term) => term.courses.filter((course) => course.outcome === 'passed'));
+      const work = actions.records.filter((term) => term.courses.some((course) => course.code.startsWith('COOP ') && course.outcome === 'passed'));
+      const pd = [...new Set(passed.map((course) => course.code).filter((code) => code.startsWith('PD ')))];
+      item.append(element('p', '', `Transcript credit: ${work.length} work terms and ${pd.length} PD courses${pd.length ? ' (' + pd.join(', ') + ')' : ''}.`));
+    }
     reviewList.append(item);
   }
   manual.append(reviewList);

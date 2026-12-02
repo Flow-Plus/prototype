@@ -30,10 +30,35 @@ test('transcript import distinguishes earned credit, no credit, credit-only and 
   assert.equal(records[0].courses[0].name, 'Computing');
 });
 
-test('the current transcript program gates import even after a previous SE enrolment', () => {
-  assert.throws(() => parseTranscript([...record, 'Program: Computer Science, Honours']), /supports Honours Software Engineering/);
-  assert.throws(() => parseTranscript(['Program: Software Engineering']), /supports Honours Software Engineering/);
+test('PD and co-op outcomes depend on CR, NCR or a pending result', () => {
+  const { records } = parseTranscript(['Winter 2030', header, 'PD 1 Work 0.50 0.00 CR',
+    'COOP 2 Work 0.00 0.00 NCR', 'PD 2 Work', 'PD 3 Work 0.50 0.00 IP']);
+  assert.deepEqual(records[0].courses.map(({ outcome }) => outcome), ['passed', 'failed', 'enrolled', 'enrolled']);
+});
+
+test('failed standing removes the whole term but preserves the first enrolment date', () => {
+  const parsed = parseTranscript(['Fall 2029', degree, header, 'SE 101 Seminar 0.25 0.25 80',
+    'Academic Standing: Failed - Must Repeat Term', ...record, 'Program: Honours Mathematics', 'Major: Data Science']);
+  assert.equal(parsed.startTerm, '2029-fall');
+  assert.deepEqual(parsed.excludedTerms, ['2029-fall']);
+  assert.deepEqual(parsed.records.map(({ id }) => id), ['2030-fall', '2031-winter', '2031-spring']);
+  assert.equal(parsed.records[0].program, degree.slice(9));
+  assert.equal(parsed.program, 'Honours Mathematics');
+  assert.equal(parsed.major, 'Data Science');
+  assert.equal(parsed.faculty, 'Mathematics');
+  const partial = parseTranscript(['Fall 2030', header, 'CS 100 Partial 0.50 0.25 50']);
+  assert.equal(partial.program, '');
+  assert.deepEqual(partial.records[0].courses[0], { code: 'CS 100', name: 'Partial', attempted: 0.5, earned: 0.25, outcome: 'failed' });
   assert.throws(() => parseTranscript([degree]), /No course rows/);
+});
+
+test('a calendar without modeled requirements retains history and leaves future terms open', () => {
+  const { records } = parseTranscript(record);
+  const calendar = startCalendar({ range, entryYear, sequence: {}, targets: {}, records,
+    curriculum: 'none', currentTerm: '2031-spring', excludedTerms: ['2030-winter'] });
+  assert.equal(calendar.plan['2030-winter'], undefined);
+  assert.deepEqual(calendar.plan['2031-fall'], []);
+  assert.deepEqual(calendar.setup.records, records);
 });
 
 test('new calendars distinguish recorded outcomes from expected courses across the confirmed sequence', () => {
@@ -45,16 +70,16 @@ test('new calendars distinguish recorded outcomes from expected courses across t
   const targets = sequenceTargets(terms, records);
   targets['2031-spring'] = 4;
   const calendar = startCalendar({ range, entryYear, sequence, targets, records, currentTerm: '2031-spring' });
-  assert.deepEqual(calendar.plan['2030-fall'], ['CS 137', 'MATH 115', 'SE 101', 'CHE 102', 'MATH 117', 'MATH 135']);
+  assert.deepEqual(calendar.plan['2030-fall'], ['CS 137', 'MATH 115', 'SE 101']);
   assert.equal(calendar.outcomes['CHE 102'], undefined);
   assert.deepEqual(calendar.plan['2031-winter'], ['COOP 1']);
-  assert.ok(calendar.plan['2031-spring'].includes('ECE 124'));
+  assert.deepEqual(calendar.plan['2031-spring'], ['CS 138']);
+  assert.ok(calendar.plan['2031-fall'].includes('ECE 222'));
   assert.equal(calendar.outcomes['ECE 124'], undefined);
   assert.equal(calendar.outcomes['CS 138'], 'enrolled');
   assert.equal(calendar.targets['2031-spring'], 4);
   const blank = startCalendar({ range, entryYear, sequence, targets, currentTerm: '2030-fall' });
-  assert.equal(Object.values(blank.plan).flat().length, 38);
-  assert.ok(blank.plan['2031-spring'].includes('CS 138'));
+  assert.deepEqual(Object.values(blank.plan).flat(), []);
   assert.deepEqual(blank.outcomes, {});
 });
 
@@ -73,7 +98,7 @@ test('import keeps the enriched course code and outcome without adding a second 
   const calendar = startCalendar({ range, entryYear, sequence: { '2031-fall': '2A' }, targets: {}, records, currentTerm: '2031-fall' });
   assert.deepEqual(calendar.courses, [{ code: 'CS 241E', name: 'Foundations of Sequential Programs (Enriched)' }]);
   assert.deepEqual(calendar.outcomes, { 'CS 241E': 'passed' });
-  assert.deepEqual(calendar.plan['2031-fall'], ['CS 241E', 'ECE 222', 'SE 201', 'SE 212', 'STAT 206']);
+  assert.deepEqual(calendar.plan['2031-fall'], ['CS 241E']);
 });
 
 test('older transcript plans and solve snapshots drop only an unrecorded default CS 241', () => {

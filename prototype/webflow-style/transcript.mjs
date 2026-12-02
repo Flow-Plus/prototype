@@ -1,5 +1,6 @@
 import { createTerms, defaultYearRange, preloadCore, termLabel, termOrder, terms as sampleTerms } from './calendar.mjs';
 import requirements from './degree-requirements.json' with { type: 'json' };
+import { curriculumFor } from './curricula.mjs';
 import { isAcademicCourse } from './model.mjs';
 
 export const levels = Object.keys(requirements.coreByLevel);
@@ -39,7 +40,6 @@ export async function readTranscript(file) {
 export function parseTranscript(lines) {
   const terms = {};
   let term;
-  let program;
   let table = false;
   for (const line of lines) {
     const heading = /^(Winter|Spring|Fall)\s+(\d{4})$/i.exec(line);
@@ -50,8 +50,11 @@ export function parseTranscript(lines) {
       continue;
     }
     const degree = /^Program:\s*(.+)$/i.exec(line);
-    if (degree) program = degree[1];
     if (!term) continue;
+    if (degree) term.program = degree[1];
+    const field = /^(Faculty|Major):\s*(.+)$/i.exec(line);
+    if (field) term[field[1].toLowerCase()] = field[2];
+    if (/^Academic Standing:\s*Failed\b/i.test(line)) term.failedStanding = true;
     const study = /Level:\s*([1-4][AB])\b.*?Form Of Study:\s*(.+)/i.exec(line);
     if (study) {
       term.work = /co-?op work/i.test(study[2]);
@@ -63,18 +66,41 @@ export function parseTranscript(lines) {
     if (!row) continue;
     const units = /\s+(\d+\.\d+)\s+(\d+\.\d+)(?:\s+([\dA-Z+-]+))?$/.exec(row[3]);
     const grade = units?.[3];
-    const academic = isAcademicCourse(`${row[1]} ${row[2]}`);
-    const passed = units && (Number(units[2]) > 0 || (grade === 'CR' && (!academic || Number(units[1]) === 0)));
-    const outcome = passed ? 'passed' : grade && !['IP', 'INC', 'UR'].includes(grade) ? 'failed' : 'enrolled';
-    term.courses.push({ code: `${row[1]} ${row[2]}`, name: row[3].slice(0, units?.index).trim(), outcome });
+    const attempted = units ? Number(units[1]) : null;
+    const earned = units ? Number(units[2]) : null;
+    const creditGraded = ['COOP', 'PD'].includes(row[1]);
+    const pending = ['IP', 'INC', 'UR'].includes(grade) || (creditGraded ? !grade : !units);
+    const passed = creditGraded ? grade === 'CR' : attempted === earned;
+    const outcome = pending ? 'enrolled' : passed ? 'passed' : 'failed';
+    term.courses.push({ code: `${row[1]} ${row[2]}`, name: row[3].slice(0, units?.index).trim(), attempted, earned, outcome, ...(creditGraded && grade ? { grade } : {}) });
   }
-  if (!/^(?:software engineering[, (]+honou?rs\b|honou?rs software engineering\b)/i.test(program ?? '')) {
-    throw new Error(program ? `This transcript lists ${program}. The planner supports Honours Software Engineering.`
-      : 'Could not find the program. Choose a Waterloo unofficial undergraduate transcript PDF.');
-  }
-  const records = Object.values(terms).filter((term) => term.courses.length).sort((a, b) => termOrder(a.id) - termOrder(b.id));
-  if (!records.length) throw new Error('No course rows were found. Choose a text-based Waterloo transcript.');
-  return { program, records };
+  const ordered = Object.values(terms).sort((a, b) => termOrder(a.id) - termOrder(b.id));
+  if (!ordered.some(({ courses }) => courses.length)) throw new Error('No course rows were found. Choose a text-based Waterloo transcript.');
+  const records = ordered.filter((term) => !term.failedStanding);
+  const excludedTerms = ordered.filter((term) => term.failedStanding).map(({ id }) => id);
+  const latest = records.at(-1) ?? {};
+  const program = latest.program ?? '';
+  const se = isSoftwareEngineering(program);
+  const ce = /computer engineering/i.test(program);
+  const faculty = latest.faculty ?? (se || ce ? 'Engineering' : /bachelor of arts|\barts\b/i.test(program) ? 'Arts' : /bachelor of science|\bbsc\b/i.test(program) ? 'Science' : /math|data science|computer science/i.test(program) ? 'Mathematics' : '');
+  const major = latest.major ?? ['Software Engineering', 'Computer Engineering', 'Data Science', 'Computer Science', 'Psychology']
+    .find((name) => program.toLowerCase().includes(name.toLowerCase())) ?? '';
+  return { program, faculty, major, startTerm: ordered[0].id, records, excludedTerms };
+}
+
+export function isSoftwareEngineering(program) {
+  return /\bsoftware engineering\b/i.test(program);
+}
+
+export function entryCalendarYear(startTerm) {
+  return Number(startTerm.slice(0, 4)) - Number(!startTerm.endsWith('-fall'));
+}
+
+export function futureCoreStart(records, currentTerm) {
+  if (!records.length) return termOrder(currentTerm) ?? -Infinity;
+  const completed = records.filter(({ courses }) => courses.some(({ outcome }) => outcome !== 'enrolled'));
+  const lastCompleted = termOrder(completed.at(-1)?.id) ?? -Infinity;
+  return Math.max(lastCompleted, termOrder(currentTerm) ?? -Infinity) + 1;
 }
 
 export function inferRange(records, today = new Date()) {
@@ -92,8 +118,9 @@ export function inferRange(records, today = new Date()) {
   };
 }
 
-export function inferSequence(range, entryYear, records = []) {
-  const all = createTerms(range, { entryYear });
+export function inferSequence(range, entryYear, records = [], excludedTerms = [], curriculum, stream, profile) {
+  const levels = Object.keys(curriculumFor(curriculum).coreByLevel);
+  const all = createTerms(range, { entryYear, excludedTerms, curriculum, stream, profile });
   const recorded = new Map(records.map((term) => [term.id, term]));
   const anchors = new Map(records.filter((term) => !term.work && levels.includes(term.level)).map((term) => [term.level, term.id]));
   const sequence = {};
@@ -112,8 +139,8 @@ export function inferSequence(range, entryYear, records = []) {
   return sequence;
 }
 
-export function startCalendar({ range, entryYear, sequence, targets, records = [], currentTerm }) {
-  const setup = { entryYear, levels: sequence, currentTerm, imported: records.length > 0 };
+export function startCalendar({ range, entryYear, sequence, targets, records = [], currentTerm, profile, excludedTerms = [], curriculum, stream, sample = false }) {
+  const setup = { entryYear, levels: sequence, currentTerm, imported: records.length > 0, records, profile, excludedTerms, curriculum, stream };
   const terms = createTerms(range, setup);
   const plan = Object.fromEntries(terms.map(({ id }) => [id, []]));
   const outcomes = {};
@@ -143,9 +170,14 @@ export function startCalendar({ range, entryYear, sequence, targets, records = [
     const transcriptLimit = termOrder(last.id) + Number(!last.courses.some((course) => course.outcome === 'enrolled'));
     setup.solveFrom = Math.max(transcriptLimit, termOrder(currentTerm) ?? transcriptLimit);
   }
+  const example = !records.length && sample && curriculumFor(curriculum).sample;
+  if (example) for (const term of terms) {
+    plan[term.id] = [...(example[term.level] ?? [])];
+    targets[term.id] = Math.max(targets[term.id] ?? 0, plan[term.id].length);
+  }
   return {
-    setup, yearRange: range, plan: preloadCore(plan, terms), equivalents: requirements.equivalents,
-    targets, outcomes, courses, termDetails: { notes }, autoMode: false,
+    setup, yearRange: range, plan: !records.length || curriculum === 'none' ? plan : preloadCore(plan, terms, futureCoreStart(records, currentTerm)), equivalents: curriculumFor(curriculum).equivalents,
+    hideZero: Boolean(curriculumFor(curriculum).regular), targets, outcomes, courses, termDetails: { notes }, autoMode: false,
   };
 }
 

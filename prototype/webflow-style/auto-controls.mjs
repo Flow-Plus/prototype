@@ -71,7 +71,7 @@ export function createAutoRunner(requirements, archive) {
           event.preventDefault();
           if (next === generation) fallback();
         };
-        worker.postMessage(data);
+        worker.postMessage({ ...data, requirements, archive });
       } catch {
         fallback();
       }
