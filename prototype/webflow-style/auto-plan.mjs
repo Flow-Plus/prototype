@@ -336,6 +336,9 @@ function searchPlan({
   }
   const suggestions = [...best.state].filter(([code]) => !pins.has(code));
   const unmet = best.report.rules.filter((rule) => !rule.disabled && !rule.met).map((rule) => rule.title);
+  if ((unmet.length || Object.keys(unscheduled).length) && !openTerms.some((term) => count(pins, term) < capacities.get(term))) {
+    issues.push(active.size ? 'There are no free course slots in unlocked terms.' : 'There are no unlocked terms available to the solver.');
+  }
   const fits = !issues.length && !unmet.length && !Object.keys(unscheduled).length;
   return { fits, suggestions: fits ? suggestions : [], unscheduled, issues, unmet, met: best.report.met, total: best.report.total };
 }

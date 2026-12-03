@@ -179,6 +179,23 @@ test('both solvers accept an open term with capacity when the suggested term is 
   assert.deepEqual(scheduleRequested(data).placements, [['CS 137', available]]);
 });
 
+test('an incomplete plan explains when locks or course targets leave no free slots', () => {
+  const term = '2023-fall';
+  const data = inputs({
+    activeTerms: [term], targets: { [term]: 1 }, plan: { [term]: ['MATH 117'] },
+    requirements: { ...requirements, rules: [{ id: 'programming', title: 'Programming', type: 'required', codes: ['CS 137'] }] },
+  });
+  const locked = solveAuto({ ...data, lockedTerms: [term] });
+  assert.deepEqual(locked.unmet, ['Programming']);
+  assert.match(locked.issues.join(' '), /no unlocked terms available/);
+  assert.deepEqual(locked.alternatives, []);
+  const full = solveAuto(data);
+  assert.deepEqual(full.unmet, ['Programming']);
+  assert.match(full.issues.join(' '), /no free course slots in unlocked terms/);
+  assert.deepEqual(full.alternatives, [{ [term]: 2 }]);
+  assert.equal(solveAuto({ ...data, targets: full.alternatives[0] }).fits, true);
+});
+
 test('opinions break ties without adding courses and seeds can change the proposed plan', () => {
   const options = inputs({ preferences: { 'EARTH 121': 'interested', 'BIOL 110': 'dislike' } });
   const first = solveAuto(options);

@@ -60,7 +60,7 @@ let leavingCalendar = false;
 let viewTimer;
 const setup = saved?.setup;
 const curriculum = saved?.degreePlan ?? setup?.curriculum;
-const planningRevision = 3;
+const planningRevision = 4;
 const profile = setup ? null : profileThroughLevel(importedProfile, throughLevel);
 const favoritesKey = `uwflow-webflow-planner-favorites-v1${scope}`;
 const programRequirements = curriculumFor(curriculum);
@@ -584,7 +584,7 @@ function renderAutoStatus() {
   byId('next-seed').disabled = autoSeed >= 2147483647;
   byId('auto-status').textContent = autoSolving ? 'Solving your plan…' : autoError ? 'Could not complete this solve. Try another seed.'
     : autoResult?.fits ? (autoResult.total ? `Plan ready · ${autoResult.met} of ${autoResult.total} rules met` : 'Plan ready')
-      : autoResult ? "Can't fit within target." : 'Ready to solve';
+      : autoResult ? 'Plan incomplete' : 'Ready to solve';
   const list = element('ul');
   if (!autoSolving && autoResult && !autoResult.fits) {
     for (const [code, reason] of Object.entries(autoResult.unscheduled)) list.append(element('li', '', `${code} · ${reason}`));
@@ -594,7 +594,19 @@ function renderAutoStatus() {
     }
     for (const changes of autoResult.alternatives) {
       const settings = Object.entries(changes).map(([id, count]) => `${termLabel(id)} to ${count}`);
-      list.append(element('li', 'target-advice', `A plan fits if you change ${settings.join(' and ')}.`));
+      const advice = element('li', 'target-advice', `To fit a complete plan, change the course targets for ${settings.join(' and ')}.`);
+      const apply = makeButton('button subtle', null, 'Apply targets and replan');
+      apply.onclick = () => {
+        degreeButton.focus({ preventScroll: true });
+        if (refreshLockDate()) {
+          scheduleAuto();
+          return;
+        }
+        targets = { ...targets, ...changes };
+        saveEdit();
+      };
+      advice.append(' ', apply);
+      list.append(advice);
     }
   }
   if (!autoSolving && autoResult?.fits) {
@@ -1409,11 +1421,14 @@ function renderBuckets() {
 function updateDegree() {
   degreeReport = evaluateDegree(requirements, archive, counted, { equivalents, disabledRules });
   const active = degreeReport.total > 0;
+  const pending = active && autoSolving;
   const met = active && degreeReport.met === degreeReport.total;
-  degreeButton.classList.toggle('met', met);
-  byId('degree-percent').textContent = active ? `${degreeReport.percent}%` : '—';
-  byId('degree-status').textContent = !active ? 'No active rules' : met ? 'Passes modeled requirements' : 'Degree requirements incomplete';
-  byId('degree-rule-count').textContent = active ? `${degreeReport.met} of ${degreeReport.total} rules met` : '';
+  degreeButton.classList.toggle('met', met && !pending);
+  byId('degree-percent').textContent = active && !pending ? `${degreeReport.percent}%` : '—';
+  byId('degree-status').textContent = pending ? 'Checking degree requirements…'
+    : !active ? 'No active rules' : met ? 'Passes modeled requirements' : 'Degree requirements incomplete';
+  byId('degree-rule-count').textContent = active && !pending ? `${degreeReport.met} of ${degreeReport.total} rules met` : '';
+  byId('degree-report-pending').hidden = !pending;
   byId('degree-course-count').textContent = `${degreeReport.total - degreeReport.met} rules left`;
   byId('degree-section').hidden = met || !active;
   updateDegreeSidebar(degreeReport);
