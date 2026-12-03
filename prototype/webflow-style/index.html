@@ -16,7 +16,10 @@
       <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>UW Flow</div>
       <span class="header-divider"></span>
       <span class="header-page">Planner</span>
-      <a class="calendar-link" id="calendar-link" target="_blank" rel="noopener">Academic calendar <span aria-hidden="true">↗</span></a>
+      <div class="site-actions">
+        <a class="calendar-link" id="calendar-link" target="_blank" rel="noopener">Academic calendar <span aria-hidden="true">↗</span></a>
+        <button class="button subtle" id="open-settings" type="button" aria-haspopup="dialog">Settings</button>
+      </div>
     </div>
   </header>
 
@@ -41,7 +44,7 @@
             <a class="button primary" id="open-personal-plan" href="./personal">Load Alex’s plan</a>
           </div>
           <a class="button subtle" id="open-sample-plan" href="./" hidden>Sample planner</a>
-          <button class="button subtle" data-compare type="button">Compare degree plans</button>
+          <button class="button subtle" data-compare type="button" aria-haspopup="dialog">Compare degree plans</button>
           <button class="button subtle" id="clear-plan" type="button" aria-haspopup="dialog">Clear plan</button>
         </div>
       </div>
@@ -109,7 +112,7 @@
               </button>
             </div>
           </header>
-          <section class="solver-panel" aria-labelledby="solver-title">
+          <section class="solver-panel" id="auto-panel" aria-labelledby="solver-title">
             <header><h2 id="solver-title">Automatic planning</h2></header>
             <div id="auto-toolbar">
               <div class="seed-controls">
@@ -130,8 +133,12 @@
             <details class="solver-history"><summary>Solve history</summary><div id="solve-history"></div></details>
           </section>
           <section class="requests-section" id="requests-section" aria-labelledby="requests-title">
-            <div class="section-heading"><h3 id="requests-title">Schedule for Me</h3><span class="count" id="request-count"></span></div>
+            <div class="section-heading">
+              <h3 id="requests-title">Schedule for Me</h3><span class="count" id="request-count"></span>
+              <button type="button" class="button primary" id="request-go" hidden disabled>Go</button>
+            </div>
             <div id="request-list" class="request-list"></div>
+            <p class="quiet-message" id="request-feedback" role="status"></p>
           </section>
         </div>
         <nav class="board-nav" aria-label="Schedule navigation">
@@ -177,7 +184,7 @@
         <p id="setup-record"></p>
         <div class="setup-fields">
           <label>Degree plan and calendar <select id="setup-curriculum" required></select></label>
-          <button class="button subtle" data-compare type="button">Compare degree plans</button>
+          <button class="button subtle" data-compare type="button" aria-haspopup="dialog">Compare degree plans</button>
           <label>Faculty <input id="setup-faculty" required></label>
           <label>Program <input id="setup-program" required></label>
           <label>Minor <select id="setup-minor"></select></label>
@@ -196,6 +203,24 @@
       </form>
       <p id="setup-error" role="status"></p>
     </div>
+  </dialog>
+
+  <dialog class="details settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <header class="detail-header">
+      <h2 id="settings-title">Settings</h2>
+      <form method="dialog"><button class="icon-button close-dialog" aria-label="Close settings">×</button></form>
+    </header>
+    <div class="detail-body">
+      <div class="setting-row">
+        <div>
+          <label for="automatic-planning">Automatic planning</label>
+          <p class="quiet-message" id="planning-mode-description">On fills your degree plan as you make changes. Off uses Go in Schedule for Me to place only queued courses and their known prerequisites.</p>
+        </div>
+        <input id="automatic-planning" class="degree-rule-toggle" type="checkbox" role="switch" aria-describedby="planning-mode-description" checked>
+      </div>
+      <p class="quiet-message" id="settings-error" role="alert"></p>
+    </div>
+    <form class="detail-footer" method="dialog"><button class="button primary" autofocus>Done</button></form>
   </dialog>
 
   <dialog class="details clear-dialog" id="clear-dialog" aria-labelledby="clear-title">

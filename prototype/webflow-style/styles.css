@@ -84,7 +84,7 @@ select:disabled, .picker-search:disabled { background-color: #f4f5f7; color: var
 .brand-icon i:last-child { width: 9px; }
 .header-divider { height: 22px; width: 1px; background: var(--line); }
 .header-page { color: var(--muted); font-size: .875rem; font-weight: 600; }
-.calendar-link { margin-left: auto; }
+.site-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 12px; margin-inline-start: auto; }
 .calendar-link, .detail-links a {
   color: var(--blue);
   font-size: .875rem;
@@ -608,6 +608,8 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 .auto-issues:empty { display: none; }
 .auto-issues ul { margin: 6px 0 0; padding-inline-start: 1.25rem; }
 .requests-section { margin: 9px 12px; padding: 9px 11px; border: 1px dashed #b4c0d7; border-radius: 8px; background: #fafbfe; }
+.requests-section .count { margin-inline-start: auto; }
+#request-feedback:not(:empty) { margin-top: 6px; }
 .requests-section.drop-active { border-color: #7185ec; outline: 2px solid #c9d2ff; background: #eef1ff; }
 .request-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 155px), 1fr)); gap: 5px; max-height: 7.5em; overflow: auto; margin-top: 6px; }
 .request-list > .quiet-message { grid-column: 1 / -1; }
@@ -683,6 +685,13 @@ button:disabled { cursor: default; opacity: .55; }
 .sidebar.drop-active .sidebar-heading::after { content: 'Release to remove course'; color: #903148; }
 .setup-dialog { width: min(600px, calc(100% - 20px)); }
 .setup-dialog .detail-body { display: grid; gap: 12px; }
+.settings-dialog { width: min(460px, calc(100% - 20px)); }
+.setting-row { display: flex; align-items: flex-start; gap: 12px; }
+.setting-row label { display: inline-block; font-weight: 700; }
+.setting-row .quiet-message { margin-top: 4px; }
+.setting-row .degree-rule-toggle { flex-shrink: 0; }
+.settings-dialog .detail-footer { justify-content: flex-end; }
+#settings-error:not(:empty) { margin-top: 8px; color: #903148; }
 .clear-dialog { width: min(480px, calc(100% - 20px)); }
 .clear-dialog .detail-body { display: grid; gap: 12px; }
 .clear-dialog label { display: grid; gap: 4px; font-size: .875rem; font-weight: 650; }
@@ -727,7 +736,7 @@ button:disabled { cursor: default; opacity: .55; }
 #compare-results details { padding: .45rem 0; border-top: 1px solid #dce5ea; }
 .compare-options { max-height: 9rem; overflow: auto; }
 
-.button[data-compare] { min-height: 26px; padding: 2px 8px; font-size: .78rem; justify-self: start; align-self: center; }
+.setup-fields > .button { justify-self: start; align-self: end; }
 .request-item.added-prerequisite { background: #f1ebff; border-color: #b5a2dc; color: #51377c; }
 
 @media (max-width: 520px) {

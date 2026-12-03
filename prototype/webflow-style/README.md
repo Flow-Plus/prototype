@@ -50,8 +50,11 @@ array with an ID, display name, excluded major and requirements. Use unique
 rule, list and source keys when composing a minor with a degree.
 
 Add courses with **+** in the catalog. **Schedule for Me** automatically
-replans with requested courses and their known prerequisites. Requests that
-cannot fit stay in the list with the reason.
+replans with requested courses and their known prerequisites. In **Settings**,
+turn off **Automatic planning** to queue requests until you press **Go**.
+Go adds the requested courses and their known prerequisites to the calendar.
+The browser remembers your planning mode across calendars. Automatic
+suggestions appear again when you turn automatic planning back on.
 
 The 2026–27 data comes from Waterloo's published [Software Engineering](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog#/programs/H1zle10Cs3),
 [Computer Engineering](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog#/programs/BybwJ10Ri3)

@@ -1,4 +1,5 @@
 import { searchable } from './picker.mjs';
+import { scheduleRequested } from './auto-plan.mjs';
 import { attachComparison } from './compare.mjs';
 import psychologyCourses from './psychology-courses.json' with { type: 'json' };
 import { courseCredit, createTerms, currentTermId, initialPlan, isTermLocked, preloadCore, sampleCatalog, solverLockCutoff, termLabel, termOrder, termYear } from './calendar.mjs';
@@ -33,6 +34,13 @@ const importedProfile = personal
   : null;
 const scope = personal ? '-alex' + (throughLevel ? `-through-${throughLevel.toLowerCase()}` : '') : '';
 const storageKey = `uwflow-webflow-planner-v1${scope}`;
+const planningModeKey = 'uwflow-webflow-planner-planning-mode';
+let automaticPlanning = true;
+try {
+  automaticPlanning = localStorage.getItem(planningModeKey) !== 'go';
+} catch {
+  // Use the default when browser storage is unavailable.
+}
 const calendars = openCalendars({
   getItem: (key) => localStorage.getItem(key),
   setItem: (key, value) => localStorage.setItem(key, value),
@@ -445,6 +453,8 @@ function renderRequests() {
   if (drag?.source?.id === 'requests-section') return;
   const codes = Object.keys(preferences).filter((code) => preferences[code] === 'required');
   byId('request-count').textContent = codes.length;
+  byId('request-go').disabled = !codes.length;
+  const pending = automaticPlanning ? (autoSolving ? 'Finding a term…' : 'Waiting for a complete plan') : 'Queued for Go';
   const manual = indexPlan(plan);
   const added = [...requestPrerequisites].filter((code) => !codes.includes(code) && manual.has(code));
   const items = [...codes, ...added].map((code) => {
@@ -462,11 +472,35 @@ function renderRequests() {
     item.append(grip, open);
     if (!prerequisite) item.append(remove);
     item.append(element('span', 'request-status', prerequisite ? 'Added prerequisite · ' + term?.label
-      : failure ?? term?.label ?? (autoSolving ? 'Finding a term…' : 'Waiting for a complete plan')));
+      : failure ?? term?.label ?? pending));
     return item;
   });
   byId('request-list').replaceChildren(...(items.length ? items : [element('p', 'quiet-message', 'Drop a must-take course here to let the solver choose its term.')]));
 }
+
+byId('request-go').onclick = () => {
+  const feedback = byId('request-feedback');
+  refreshLockDate();
+  const result = scheduleRequested({ ...solverData(), requirements, archive });
+  if (result.missing.length) {
+    feedback.textContent = `Could not fit ${result.missing.join(', ')} with its known prerequisites. Check available terms and course targets.`;
+    return;
+  }
+  for (const [code, id] of result.placements) {
+    plan = placeCourse(plan, code, id);
+    if (preferences[code] !== 'required') requestPrerequisites.add(code);
+  }
+  const count = result.placements.length;
+  if (count) saveEdit();
+  feedback.textContent = count ? `Added ${count} course ${count === 1 ? 'placement' : 'placements'}.`
+    : 'The requested courses and their known prerequisites are already scheduled.';
+  if (result.placements.some(([code, term]) => offeringStatus(code, term) === 'unknown')) {
+    feedback.textContent += ' Confirm offerings for courses with missing timetable data.';
+  }
+  if (result.placements.some(([code]) => getCourse(code).manualReview !== false)) {
+    feedback.textContent += ' Review additional calendar conditions in the course details.';
+  }
+};
 
 function moveToRequests(code, fromTerm) {
   code = actualCode(code);
@@ -596,7 +630,9 @@ function refreshLockDate() {
 
 function saveEdit() {
   savePlan();
-  scheduleAuto();
+  byId('request-feedback').textContent = '';
+  if (automaticPlanning) scheduleAuto();
+  else renderPlan();
 }
 
 function solverData() {
@@ -1079,11 +1115,13 @@ function saveTermEdit(remove = false) {
     }
   }
   termEditor.close();
-  savePlan();
-  if (kind === 'note') scheduleAuto();
-  else renderBoard();
+  if (kind === 'note') saveEdit();
+  else {
+    savePlan();
+    renderBoard();
+  }
   const cell = board.querySelector(`[data-term="${term.id}"]`);
-  (cell.querySelector(focus) ?? cell.querySelector('.term-title')).focus({ preventScroll: true });
+  (cell?.querySelector(focus) ?? cell?.querySelector('.term-title'))?.focus({ preventScroll: true });
   announce(`${kind === 'title' ? 'Term title saved' : remove ? 'Note removed' : 'Note saved'} for ${term.label}.`);
 }
 
@@ -1331,9 +1369,7 @@ function updateDegree() {
 function setRuleEnabled(id, enabled) {
   if (enabled) disabledRules.delete(id);
   else disabledRules.add(id);
-  updateDegree();
-  savePlan();
-  scheduleAuto();
+  saveEdit();
   announce(`${requirements.rules.find((rule) => rule.id === id).title} turned ${enabled ? 'on' : 'off'}.`);
 }
 
@@ -1465,6 +1501,42 @@ const clearDialog = byId('clear-dialog');
 const clearScope = byId('clear-scope');
 const clearTerm = byId('clear-term');
 const clearForm = byId('clear-form');
+const settings = byId('settings-dialog');
+const settingsButton = byId('open-settings');
+const automaticSwitch = byId('automatic-planning');
+
+function renderPlanningMode() {
+  automaticSwitch.checked = automaticPlanning;
+  byId('auto-panel').hidden = !automaticPlanning;
+  byId('request-go').hidden = automaticPlanning;
+}
+
+settingsButton.onclick = () => {
+  byId('settings-error').textContent = '';
+  settings.showModal();
+};
+settings.onclose = () => settingsButton.focus({ preventScroll: true });
+automaticSwitch.onchange = () => {
+  const next = automaticSwitch.checked;
+  const error = byId('settings-error');
+  try {
+    localStorage.setItem(planningModeKey, next ? 'automatic' : 'go');
+  } catch {
+    automaticSwitch.checked = automaticPlanning;
+    error.textContent = 'Could not save your planning setting in this browser.';
+    return;
+  }
+  error.textContent = '';
+  automaticPlanning = next;
+  renderPlanningMode();
+  autoRunner.cancel();
+  autoResult = undefined;
+  autoSolving = false;
+  autoError = false;
+  byId('request-feedback').textContent = '';
+  if (automaticPlanning && (saved || personal)) scheduleAuto();
+  else renderPlan();
+};
 
 function termsToClear() {
   const cutoff = termOrder(clearTerm.value);
@@ -1477,9 +1549,11 @@ function updateClearScope() {
   const all = clearScope.value === 'all';
   byId('clear-term-field').hidden = all;
   clearTerm.disabled = all;
-  clearForm.querySelector('button[type="submit"]').disabled = !termsToClear().size;
-  byId('clear-impact').textContent = all ? 'Course preferences and term locks will reset. The planner will solve again automatically.'
-    : 'Placements in other terms stay fixed. The planner will solve again automatically.';
+  const confirm = clearForm.querySelector('button[type="submit"]');
+  confirm.disabled = !termsToClear().size;
+  confirm.textContent = automaticPlanning ? 'Clear and replan' : 'Clear planned courses';
+  const impact = all ? 'Course preferences and term locks will reset.' : 'Placements in other terms stay fixed.';
+  byId('clear-impact').textContent = automaticPlanning ? impact + ' The planner will solve again automatically.' : impact;
 }
 
 byId('clear-plan').onclick = () => {
@@ -1513,7 +1587,7 @@ clearForm.onsubmit = (event) => {
   }
   clearDialog.close();
   saveEdit();
-  announce('Planned courses cleared. Replanning the selected terms.');
+  announce(automaticPlanning ? 'Planned courses cleared. Replanning the selected terms.' : 'Planned courses cleared.');
 };
 
 function showDegreeRule(id) {
@@ -1850,7 +1924,7 @@ function restoreView() {
   byId('solver-offerings').open = Boolean(view.solverOfferingsOpen);
   byId('enhanced-courses').open = Boolean(view.enhancedCoursesOpen);
   if (view.seedInput !== undefined) byId('solver-seed').value = view.seedInput;
-  if (view.opinionsOpen) {
+  if (automaticPlanning && view.opinionsOpen) {
     showOpinionList();
     opinionsDialog.showModal();
   }
@@ -1921,9 +1995,12 @@ checkAtMidnight();
 const restoredSolve = historyEntries[historyPoint];
 const savedInputs = restoredSolve && { ...restoredSolve.inputs, plan: readImportedPlan(restoredSolve.inputs, setup),
   termLocks: restoredSolve.inputs.termLocks ?? {}, equivalents };
-if (restoredSolve && JSON.stringify(savedInputs) === JSON.stringify(solveInputs())) {
-  showCachedSolve(restoredSolve);
-} else if (saved || personal) scheduleAuto();
+renderPlanningMode();
+if (automaticPlanning) {
+  if (restoredSolve && JSON.stringify(savedInputs) === JSON.stringify(solveInputs())) {
+    showCachedSolve(restoredSolve);
+  } else if (saved || personal) scheduleAuto();
+}
 renderAutoStatus();
 restoreView();
 if (applyProfileUpdate || (saved && !saved.yearRange) || (setup?.imported && !saved.equivalents)) savePlan();

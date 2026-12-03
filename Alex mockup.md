@@ -26,7 +26,7 @@ This is the feature record for the Software Engineering course planner on `alex-
 
 ## Automatic planning
 
-- Replan automatically using enabled rules, known prerequisites, course requests, pins, and term targets. Plans run in the browser and enforce the selected course target in every term.
+- Replan automatically by default using enabled rules, known prerequisites, course requests, pins, and term targets. In **Settings**, turn off **Automatic planning** to queue requests and place them with **Go**. Save this preference across calendars in the browser.
 - Show **Schedule for Me** as its own drop zone inside **Academic schedule**, just above the term columns. Drag courses in from the sidebar or move a planned course there to let Auto choose its term. Drag a request back into a term to pin it there. Show unplaced requests in red with the reason. Place earlier prerequisites automatically, choosing shorter valid paths first.
 - Use five course states: **Must take**, **Interested**, **Neutral**, **Prefer to avoid**, and **Ban**. Must-take courses appear in **Schedule for Me** and are required for a successful solve, bans exclude automatic placements, and interest and avoidance break ties between plans with the same number of courses.
 - Lock completed transcript terms by default. Allow blank calendars to plan across their full timeline. A term lock freezes its visible placements and excludes its target from capacity advice.
