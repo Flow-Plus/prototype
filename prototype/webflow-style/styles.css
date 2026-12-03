@@ -734,7 +734,7 @@ button:disabled { cursor: default; opacity: .55; }
 .setup-sequence input { width: 4em; }
 .setup-sequence details { font-size: .75rem; font-weight: 400; color: var(--muted); }
 .setup-actions { display: flex; justify-content: space-between; position: sticky; bottom: 0; background: white; padding-block: 8px; }
-#setup-error, #storage-error { color: #903148; }
+#setup-error, #storage-error, #export-plan-error { color: #903148; }
 #setup-error:empty, #setup-record:empty { display: none; }
 .solver-history { font-size: .875rem; }
 .solver-history summary { cursor: pointer; color: var(--blue); }

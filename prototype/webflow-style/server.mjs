@@ -7,7 +7,11 @@ const files = new Map([
   ['/', ['index.html', 'text/html']],
   ['/index.html', ['index.html', 'text/html']],
   ['/styles.css', ['styles.css', 'text/css']],
-  ...['app', 'picker', 'psychology', 'unit-audit', 'compare', 'calendar', 'curricula', 'model', 'graph', 'degree', 'degree-view', 'degree-settings', 'auto-plan', 'auto-controls', 'auto-worker', 'ratings', 'onboarding', 'transcript', 'calendars', 'course-catalog',
+  ['/vendor/pdfmake/pdfmake.min.js', ['vendor/pdfmake/pdfmake.min.js', 'text/javascript']],
+  ...['Roboto-Regular', 'Roboto-Medium'].map((name) => [
+    `/vendor/pdfmake/${name}.ttf`, [`vendor/pdfmake/${name}.ttf`, 'font/ttf'],
+  ]),
+  ...['app', 'picker', 'psychology', 'unit-audit', 'compare', 'calendar', 'curricula', 'model', 'graph', 'degree', 'degree-view', 'degree-settings', 'auto-plan', 'auto-controls', 'auto-worker', 'ratings', 'onboarding', 'transcript', 'calendars', 'course-catalog', 'course-plan-pdf',
     'vendor/pdfjs/pdf.min', 'vendor/pdfjs/pdf.worker.min'].map((name) => [
     `/${name}.mjs`, [`${name}.mjs`, 'text/javascript'],
   ]),
@@ -43,7 +47,7 @@ const server = createServer(async (req, res) => {
     }
     const [name, type] = file;
     const body = await readFile(new URL(name, import.meta.url));
-    res.writeHead(200, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-cache' });
+    res.writeHead(200, { 'Content-Type': type.startsWith('font/') ? type : `${type}; charset=utf-8`, 'Cache-Control': 'no-cache' });
     res.end(body);
   } catch {
     json(res, 502, { error: 'Unable to load data' });

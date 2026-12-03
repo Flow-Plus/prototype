@@ -84,6 +84,10 @@ The browser reads PDFs with locally bundled
 [PDF.js 5.6.205](https://www.npmjs.com/package/pdfjs-dist/v/5.6.205).
 Transcript calendars use the bundled course catalog and stay in browser storage.
 
+**Export PDF** downloads the active calendar with its term titles, course
+statuses, notes, and degree progress. The browser builds the PDF locally using
+the bundled [pdfmake 0.3.15](https://www.npmjs.com/package/pdfmake/v/0.3.15).
+
 **Copy** creates an independent named calendar with its solve history. Use the
 calendar selector to switch between copies.
 Use a scheduled course’s **⋯** menu to record its status. Passed and failed

@@ -92,6 +92,7 @@ const termEditor = byId('term-editor');
 const entryTitle = byId('term-entry-title');
 const entryBody = byId('term-entry-body');
 const degreeButton = byId('open-degree-check');
+const exportPlanButton = byId('export-plan-pdf');
 const search = byId('course-search');
 search.value = view.search ?? '';
 const courseList = byId('catalog-list');
@@ -190,6 +191,7 @@ let autoResult;
 let hideZero = saved?.hideZero !== false;
 let autoSolving = false;
 let autoError = false;
+let exportingPdf = false;
 let opinionLimit = view.opinionLimit ?? 10;
 const autoRunner = createAutoRunner(requirements, archive);
 let termEdit;
@@ -1454,6 +1456,7 @@ function renderBuckets() {
 
 function updateDegree() {
   degreeReport = evaluateDegree(requirements, archive, counted, { equivalents, disabledRules });
+  exportPlanButton.disabled = autoSolving || exportingPdf;
   const active = degreeReport.total > 0;
   const pending = active && autoSolving;
   const met = active && degreeReport.met === degreeReport.total;
@@ -1611,6 +1614,43 @@ byId('warning-summary').addEventListener('click', () => {
   first?.scrollIntoView({ block: 'center', inline: 'center' });
   first?.focus({ preventScroll: true });
 });
+
+exportPlanButton.onclick = async () => {
+  if (autoSolving || exportingPdf) return;
+  const error = byId('export-plan-error');
+  error.hidden = true;
+  exportingPdf = true;
+  exportPlanButton.disabled = true;
+  exportPlanButton.textContent = 'Preparing PDF…';
+  try {
+    const terms = timeline().flatMap((term) => {
+      const { id, label, work } = term;
+      const target = targets[id];
+      const codes = displayPlan[id];
+      const notes = termNotes[id]?.slice() ?? [];
+      if (!target && !codes.length && !notes.length && !termTitles[id] && !work) return [];
+      const courses = codes.map((code) => ({
+        code,
+        name: getCourse(code).name,
+        status: outcomeLabels[outcomes[code]] ?? (plan[id].includes(code) || locked(id) ? 'Planned' : 'Suggested'),
+      }));
+      return [{ label, title: termTitle(term), target, academicCount: codes.filter(isAcademicCourse).length, courses, notes }];
+    });
+    const title = byId('planner-title').textContent.trim();
+    const subtitle = byId('planner-subtitle').textContent.trim();
+    const degree = degreeReport;
+    const { downloadCoursePlan } = await import('./course-plan-pdf.mjs');
+    await downloadCoursePlan({ title, subtitle, degree, terms });
+    announce('Course plan PDF downloaded.');
+  } catch {
+    error.textContent = 'Could not export the course plan PDF. Try again.';
+    error.hidden = false;
+  } finally {
+    exportingPdf = false;
+    exportPlanButton.disabled = autoSolving;
+    exportPlanButton.textContent = 'Export PDF';
+  }
+};
 
 const clearDialog = byId('clear-dialog');
 const clearScope = byId('clear-scope');
