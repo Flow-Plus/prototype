@@ -64,7 +64,10 @@ export function allowsOffering(code, term) {
 }
 
 export function offeringWarning(code, term) {
-  const status = offeringStatus(code, term);
+  return unavailableMessage(code, term, offeringStatus(code, term));
+}
+
+function unavailableMessage(code, term, status) {
   if (status === 'unlisted') return `No section is listed for ${termLabel(term)}.`;
   if (status === 'odyssey-unavailable') return `Waterloo OfCourse projects no offering for ${termLabel(term)}.`;
   if (status === 'off-season') {
@@ -72,6 +75,31 @@ export function offeringWarning(code, term) {
     return `${termLabel(term)} is outside the projected seasons (${expected.join(', ')}, based on ${year}).`;
   }
   return '';
+}
+
+export function offeringEvidence(code, term) {
+  const status = offeringStatus(code, term);
+  const when = termLabel(term);
+  switch (status) {
+    case 'listed':
+      if (isPsychologyUndergraduate(code) && term === '2027-spring') {
+        return { tone: 'forecast', label: 'Preliminary listing', detail: `The preliminary Psychology timetable lists this course for ${when}.` };
+      }
+      return { tone: 'listed', label: 'Timetable listed', detail: `The bundled timetable lists a section for ${when}.` };
+    case 'odyssey-projected':
+      return { tone: 'forecast', label: 'OfCourse forecast', detail: `Waterloo OfCourse tentatively projects an offering for ${when}. Check the timetable when it is published.` };
+    case 'projected':
+      return { tone: 'forecast', label: 'Seasonal forecast', detail: `Past timetable listings suggest this course may run in ${when}. Check the timetable when it is published.` };
+    case 'unknown': {
+      const pending = offeringProjections.courses[code]?.[projectionColumns.get(term)] === '?';
+      const detail = pending ? `Waterloo OfCourse marks ${when} as pending.` : `The available sources give no offering information for ${when}.`;
+      return { tone: 'unknown', label: 'Offering unknown', detail };
+    }
+    default: {
+      const labels = { unlisted: 'No listed section', 'off-season': 'Outside usual terms', 'odyssey-unavailable': 'Projected unavailable' };
+      return { tone: 'unavailable', label: labels[status], detail: unavailableMessage(code, term, status) };
+    }
+  }
 }
 
 export function byRatings(a, b) {

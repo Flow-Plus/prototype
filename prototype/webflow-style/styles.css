@@ -301,7 +301,7 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 
 .board-scroll { overflow-x: auto; border-radius: 0 0 15px 15px; }
 .term-board {
-  --course-row-height: 76px;
+  --course-row-height: 92px;
   width: max-content;
   min-width: 100%;
   display: flex;
@@ -372,7 +372,15 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 .term-course-open { display: flex; align-items: baseline; padding: 6px 0 6px 5px; }
 .term-course-open .course-code { font-size: .8125rem; }
 .term-course > .course-with-star { flex: 0 0 auto; }
-.term-course-name { order: 1; flex: 1 0 100%; white-space: normal; line-height: 1.35; overflow-wrap: anywhere; min-width: 0; padding: 0 2px; font-size: .75rem; cursor: pointer; }
+.term-course-info { display: grid; justify-items: start; gap: 4px; flex: 1 0 100%; min-width: 0; padding: 0 2px; }
+.term-course-name { white-space: normal; line-height: 1.35; overflow-wrap: anywhere; font-size: .75rem; cursor: pointer; }
+.offering-badge { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 2px 5px; border: 1px solid transparent; border-radius: 5px; color: var(--muted); background: #edf0f7; font-size: .6875rem; font-weight: 720; line-height: 1.25; text-align: left; }
+.offering-icon { flex-shrink: 0; font-size: .75rem; line-height: 1; }
+.offering-badge[data-offering="listed"] { color: #235643; background: #e6f4eb; }
+.offering-badge:is([data-offering="forecast"], [data-offering="unknown"]) { color: var(--warning); background: var(--warning-soft); }
+.offering-badge[data-offering="unknown"] { border-color: #e8c67d; }
+.offering-badge[data-offering="unavailable"] { color: #923044; background: #ffedf1; border-color: #efc3cc; }
+button.offering-badge:hover { border-color: currentColor; }
 .dragging { opacity: .45; cursor: grabbing; }
 .catalog-card, .term-course, .bucket-chip { user-select: none; }
 .drag-preview {
@@ -750,7 +758,9 @@ button:disabled { cursor: default; opacity: .55; }
 .offering-checks li span { font-size: .75rem; }
 .offering-course { justify-self: start; padding: 0; border: 0; background: transparent; color: var(--blue); font-weight: 700; }
 .offering-course:hover { text-decoration: underline; }
-.offering-warning { color: var(--warning); font-weight: 650; }
+.offering-evidence { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-block: 4px 8px; }
+.offering-evidence p { margin: 0; }
+.offering-checks .offering-badge { justify-self: start; }
 .seed-controls input { width: 6em; }
 .history-item { display: grid; gap: 3px; border-top: 1px solid var(--line); padding: 8px 0; }
 .history-item small { color: var(--muted); }

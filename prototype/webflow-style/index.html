@@ -311,9 +311,9 @@
         <button class="button degree-more" id="detail-leads-to-more" type="button" aria-controls="detail-leads-to-list" hidden></button>
       </section>
       <section class="course-contributions course-offerings" aria-labelledby="detail-offerings-title">
-        <h3 id="detail-offerings-title">Course offerings</h3>
+        <h3 id="detail-offerings-title" tabindex="-1">Course offerings</h3>
+        <div id="detail-offering-status" class="offering-evidence" hidden></div>
         <p id="detail-forecast"></p>
-        <p id="detail-offering-warning" class="offering-warning" hidden></p>
         <p id="detail-published" hidden></p>
         <p id="detail-odyssey" hidden></p>
         <details id="detail-offerings-history" hidden>
@@ -342,6 +342,7 @@
         <label for="target-term">Schedule in</label>
         <select id="target-term" required></select>
         <button class="button primary" type="submit" id="place-course">Add course</button>
+        <div id="placement-offering" role="status" hidden></div>
       </form>
     </footer>
   </dialog>

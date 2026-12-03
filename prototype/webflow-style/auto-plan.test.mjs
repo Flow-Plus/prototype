@@ -4,7 +4,7 @@ import { scheduleRequested, solveAuto } from './auto-plan.mjs';
 import { sampleCatalog, termOrder, terms } from './calendar.mjs';
 import { evaluateDegree } from './degree.mjs';
 import { prerequisiteKey } from './model.mjs';
-import { allowsOffering, offeringStatus, offerings } from './ratings.mjs';
+import { allowsOffering, offeringEvidence, offeringStatus, offerings } from './ratings.mjs';
 import requirements from './degree-requirements.json' with { type: 'json' };
 import archive from './calendar-courses.json' with { type: 'json' };
 
@@ -101,6 +101,18 @@ test('OfCourse treats online, on-campus, and combined projections as available',
   assert.equal(offeringStatus('SE 350', '2027-spring'), 'unknown');
   assert.equal(offeringStatus('ECON 101', '2027-winter'), 'listed');
   assert.equal(offeringStatus('CS 371', '2027-fall'), 'odyssey-unavailable');
+});
+
+test('offering labels distinguish listings, forecasts, unknowns, and unavailable terms', () => {
+  assert.equal(offeringEvidence('ECON 101', '2027-winter').tone, 'listed');
+  assert.equal(offeringEvidence('PSYCH 101', '2027-spring').label, 'Preliminary listing');
+  assert.equal(offeringEvidence('AFM 101', '2027-winter').label, 'OfCourse forecast');
+  assert.equal(offeringEvidence('CS 448', '2028-winter').label, 'Seasonal forecast');
+  assert.equal(offeringEvidence('SE 350', '2027-spring').tone, 'unknown');
+  assert.match(offeringEvidence('CS 241E', '2027-spring').detail, /give no offering information/);
+  assert.equal(offeringEvidence('ACTSC 446', '2027-spring').tone, 'unavailable');
+  assert.ok(allowsOffering('SE 350', '2027-spring'));
+  assert.equal(allowsOffering('ACTSC 446', '2027-spring'), false);
 });
 
 test('both solvers use OfCourse when choosing a term for a requested course', () => {

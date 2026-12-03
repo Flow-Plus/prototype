@@ -19,7 +19,7 @@ import { attachOnboarding } from './onboarding.mjs';
 import { readImportedPlan } from './transcript.mjs';
 import {
   allowsOffering, byRatings, hasOfferingData, isPsychologyUndergraduate, odysseyProjectedTerms, offeringHistory,
-  offeringProjections, offeringRevision, offerings, offeringStatus, offeringWarning, ratingLabel,
+  offeringEvidence, offeringProjections, offeringRevision, offerings, offeringStatus, ratingLabel,
 } from './ratings.mjs';
 import { createAutoRunner, createPreferenceButtons, opinionPicker, readOpinions, renderOpinions, updatePreferenceButton } from './auto-controls.mjs';
 import { addMinor, curriculumFor, referenceLists, planCatalog, availableMinors, planInfo } from './curricula.mjs';
@@ -289,8 +289,12 @@ function plannerTargets(raw, resetOpenTerms) {
   return values;
 }
 
-function placementOptions(label, required) {
-  return termOptions(timeline(), label, required);
+function placementOptions(label, required, code) {
+  const options = termOptions(timeline(), label, required);
+  if (code && isAcademicCourse(code)) {
+    for (const option of options.slice(1)) option.text += ` · ${courseOffering(code, option.value).label}`;
+  }
+  return options;
 }
 
 function solveInputs() {
@@ -330,7 +334,7 @@ function makeDraggable(card, code) {
   card.dataset.course = code;
   card.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || !event.isPrimary || pinned(code) ||
-      event.target.closest('.catalog-add, .warning-trigger, .favorite-star, .course-outcome-menu, .term-pin, .course-preference, .course-preference-menu, .request-remove, .prerequisite-action')) return;
+      event.target.closest('.catalog-add, .warning-trigger, .offering-badge, .favorite-star, .course-outcome-menu, .term-pin, .course-preference, .course-preference-menu, .request-remove, .prerequisite-action')) return;
     suppressClick = null;
     const { pointerId, clientX, clientY } = event;
     const source = card.closest('.term-card, #requests-section');
@@ -569,29 +573,49 @@ function moveToRequests(code, fromTerm) {
   announce(`${code} moved to Schedule for Me.`);
 }
 
+function courseOffering(code, term) {
+  code = actualCode(code);
+  if (outcomes[code] && scheduled.get(code) === term) {
+    return { tone: 'recorded', label: 'Recorded placement', detail: `Your plan records this course in ${termLabel(term)}.` };
+  }
+  return offeringEvidence(code, term);
+}
+
+function offeringBadge({ tone, label, detail }, badge = element('span')) {
+  badge.classList.add('offering-badge');
+  badge.dataset.offering = tone;
+  badge.title = detail;
+  const icon = element('span', 'offering-icon', { listed: '✓', recorded: '✓', forecast: '⚠\uFE0E', unknown: '⚠\uFE0E', unavailable: '⚠\uFE0E' }[tone]);
+  icon.setAttribute('aria-hidden', 'true');
+  badge.append(icon, element('span', '', label));
+  return badge;
+}
+
+function showOfferingDetails(code, opener) {
+  showCourse(code, opener);
+  const heading = byId('detail-offerings-title');
+  heading.scrollIntoView({ block: 'start', inline: 'nearest' });
+  heading.focus({ preventScroll: true });
+}
+
 function renderSolverOfferings() {
-  const placements = indexPlan(planWithLockedSuggestions(plan, termLocks));
-  for (const [code, term] of autoResult?.suggestions ?? []) placements.set(code, term);
-  const courses = new Set([...placements.keys(), ...Object.keys(preferences).filter((code) => preferences[code] === 'required')]);
-  const tracked = [...courses].filter(hasOfferingData).sort();
+  const requested = Object.keys(preferences).filter((code) => preferences[code] === 'required' && hasOfferingData(code));
+  const tracked = [...new Set([...scheduled.keys(), ...requested])].filter(isAcademicCourse).sort();
   byId('solver-offerings-title').textContent = tracked.length ? `Course offerings (${tracked.length})` : 'Course offerings';
   const rows = tracked.map((code) => {
     const data = offerings.get(code);
-    const term = placements.get(code);
+    const term = scheduled.get(code);
     const row = element('li');
     const open = makeButton('offering-course', `View offering history for ${code}`, code);
-    open.onclick = () => showCourse(code, open);
-    const summary = Object.hasOwn(offeringProjections.courses, code) ? 'Waterloo OfCourse projections'
-      : data ? `Last recorded in ${termLabel(data.history.at(-1))} · Projected ${data.expected.join(', ')}`
-        : 'Waterloo Psychology timetable snapshot';
-    row.append(withPreference(open, code), element('span', '', summary));
+    open.onclick = () => showOfferingDetails(code, open);
+    row.append(withPreference(open, code));
     if (term) {
-      const status = offeringStatus(code, term);
-      const outcome = outcomes[code];
-      const warning = !outcome && offeringWarning(code, term);
-      const label = !outcome && { listed: 'Listed', projected: 'Projected', 'odyssey-projected': 'Tentative OfCourse projection', unknown: 'Confirm offering for' }[status];
-      if (outcome) row.append(courseOutcomeBadge(outcome));
-      row.append(element('span', warning ? 'offering-warning' : '', warning || [label, termLabel(term)].filter(Boolean).join(' · ')));
+      const evidence = courseOffering(code, term);
+      row.append(offeringBadge(evidence), element('span', '', evidence.detail));
+    } else {
+      const summary = Object.hasOwn(offeringProjections.courses, code) ? 'Waterloo OfCourse projections available'
+        : data ? `Last recorded in ${termLabel(data.history.at(-1))}` : 'Waterloo Psychology timetable snapshot';
+      row.append(element('span', '', summary));
     }
     return row;
   });
@@ -726,14 +750,14 @@ function scheduleAuto() {
     historyPoint = recordSolve(historyEntries, historyPoint, solveInputs(), result);
     autoSolving = false;
     savePlan();
-    renderAutoStatus();
     renderPlan();
+    renderAutoStatus();
     if (dialog.open) updateDetails();
   }, () => {
     autoSolving = false;
     autoError = true;
-    renderAutoStatus();
     renderPlan();
+    renderAutoStatus();
   });
 }
 
@@ -881,7 +905,7 @@ function showCourse(code, trigger, focusPlacement = false, savedGraph) {
   byId('detail-preference').replaceChildren(...(preference ? [preference] : []));
   byId('course-opinion').replaceChildren(opinionPicker(code, preferences[code], setOpinion));
   const select = byId('target-term');
-  select.replaceChildren(...placementOptions('Choose a term', true, currentTerm));
+  select.replaceChildren(...placementOptions('Choose a term', true));
   select.value = currentTerm ?? '';
   byId('flow-link').href = `https://uwflow.com/course/${flowCode(formerCodes[code] ?? code)}`;
   if (!dialog.open) dialog.showModal();
@@ -890,6 +914,12 @@ function showCourse(code, trigger, focusPlacement = false, savedGraph) {
 }
 
 function renderCourseOfferings(code, term) {
+  const status = byId('detail-offering-status');
+  status.hidden = !term || !isAcademicCourse(code);
+  if (!status.hidden) {
+    const evidence = courseOffering(code, term);
+    status.replaceChildren(offeringBadge(evidence), element('p', '', evidence.detail));
+  }
   const data = offerings.get(code);
   const odysseyCells = offeringProjections.courses[code];
   const odyssey = byId('detail-odyssey');
@@ -910,9 +940,6 @@ function renderCourseOfferings(code, term) {
   if (history.dataset.course !== code) history.open = false;
   history.dataset.course = code;
   history.hidden = !data;
-  const warning = !outcomes[code] && offeringWarning(code, term);
-  byId('detail-offering-warning').hidden = !warning;
-  byId('detail-offering-warning').textContent = warning || '';
   byId('detail-published').hidden = !data;
   byId('detail-forecast').hidden = Boolean(odysseyCells) && !data && !isPsychologyUndergraduate(code);
   byId('detail-forecast').textContent = data
@@ -944,6 +971,13 @@ function renderCourseOfferings(code, term) {
   byId('detail-history-source').href = new URL(flowCode(code) + '/', offeringHistory.archive);
 }
 
+function renderPlacementOffering() {
+  const term = byId('target-term').value;
+  const target = byId('placement-offering');
+  target.hidden = !term || !selectedCode || !isAcademicCourse(selectedCode) || term === scheduled.get(selectedCode);
+  if (!target.hidden) target.replaceChildren(offeringBadge(courseOffering(selectedCode, term)));
+}
+
 function setPrerequisiteOverride(code, group, enabled) {
   const key = prerequisiteKey(group);
   const next = { ...prerequisiteOverrides };
@@ -964,6 +998,7 @@ function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
   const course = getCourse(code);
   const atTerm = scheduled.get(code);
   renderCourseOfferings(code, atTerm);
+  renderPlacementOffering();
   const locked = pinned(code);
   byId('remove-course').hidden = !atTerm || locked;
   byId('locate-detail-course').hidden = !atTerm;
@@ -1108,11 +1143,10 @@ function changeGraphTerm(code, target) {
   updateDetails(code);
 }
 
-function warningBadge(code, term, groups, offering) {
-  const reason = [offering, groups.length && explainMissing(groups, term.id, prerequisites)].filter(Boolean).join(' ');
+function warningBadge(code, term, groups) {
+  const reason = explainMissing(groups, term.id, prerequisites);
   const container = element('div', 'warning-badge');
-  const label = offering ? 'Offering warning' : 'Prerequisite warning';
-  const button = makeButton('warning-trigger', `${label} for ${code}`, '!');
+  const button = makeButton('warning-trigger', `Prerequisite warning for ${code}`, '!');
   const tip = element('span', 'warning-tip', reason);
   tip.role = 'tooltip';
   tip.id = `warning-${flowCode(code)}`;
@@ -1164,9 +1198,18 @@ function termCourse(code, term, groups) {
   const name = element('span', 'term-course-name', course.name);
   name.addEventListener('click', () => showCourse(code, open));
   if (!pinned(code)) card.append(grip);
-  card.append(withFavorite(open, code), name);
-  const offering = !outcomes[code] && offeringWarning(code, term.id);
-  if (offering || groups.length) card.append(warningBadge(code, term, groups, offering));
+  const info = element('div', 'term-course-info');
+  info.append(name);
+  if (isAcademicCourse(code)) {
+    const evidence = courseOffering(code, term.id);
+    const badge = offeringBadge(evidence, makeButton('', `${evidence.label} for ${code} in ${term.label}`));
+    badge.setAttribute('aria-haspopup', 'dialog');
+    if (['forecast', 'unknown', 'unavailable'].includes(evidence.tone)) badge.classList.add('offering-alert');
+    badge.onclick = () => showOfferingDetails(code, badge);
+    info.append(badge);
+  }
+  card.append(withFavorite(open, code));
+  if (groups.length) card.append(warningBadge(code, term, groups));
   if (course.groups?.some((group) => isPrerequisiteOverridden(prerequisiteOverrides, code, group))) {
     const override = makeButton('prerequisite-action card-override', `Review prerequisite overrides for ${code}`, 'Prereq override');
     override.addEventListener('click', () => showCourse(code, override));
@@ -1191,7 +1234,7 @@ function termCourse(code, term, groups) {
   const menu = makeButton('course-outcome-menu', `Change status for ${code} in ${term.label}`, '⋯');
   menu.setAttribute('aria-haspopup', 'dialog');
   menu.addEventListener('click', () => showOutcomeMenu(code));
-  card.append(menu);
+  card.append(menu, info);
   return card;
 }
 
@@ -1462,7 +1505,7 @@ function renderBoard() {
   updateScheduleHighlight();
   byId('planned-count').textContent = `${[...scheduled.keys()].filter(isAcademicCourse).length} ${Object.keys(outcomes).length ? 'courses' : 'planned'}`;
   const warning = byId('warning-summary');
-  const count = board.querySelectorAll('.warning-trigger, .term-over-target').length;
+  const count = board.querySelectorAll('.warning-trigger, .offering-alert, .term-over-target').length;
   warning.disabled = count === 0;
   warning.textContent = count ? `${count} ${count === 1 ? 'warning' : 'warnings'}` : 'No warnings';
 }
@@ -1557,6 +1600,7 @@ function catalogCard(course) {
     const outcome = outcomeFor(code) ?? 'planned';
     const status = element('div', 'catalog-course-status');
     status.append(courseOutcomeBadge(outcome), element('span', '', term.label));
+    if (isAcademicCourse(code)) status.append(offeringBadge(courseOffering(code, term.id)));
     info.append(status);
     card.classList.add(`outcome-${outcome}`);
     action = makeButton('icon-button catalog-add', `Show ${code} in the schedule`, '→');
@@ -1669,7 +1713,8 @@ search.addEventListener('input', () => {
 byId('calendar-link').href = requirements.sources.program;
 byId('degree-calendar').textContent = [requirements.program, requirements.calendar, minors.find((m) => m.id === minor)?.name].filter(Boolean).join(' · ');
 byId('warning-summary').addEventListener('click', () => {
-  const first = board.querySelector('.term-over-target, .warning-trigger');
+  const first = board.querySelector('.term-over-target, .warning-trigger, .offering-alert[data-offering="unavailable"]')
+    ?? board.querySelector('.offering-alert[data-offering="unknown"]') ?? board.querySelector('.offering-alert');
   first?.scrollIntoView({ block: 'center', inline: 'center' });
   first?.focus({ preventScroll: true });
 });
@@ -1874,6 +1919,7 @@ dialog.addEventListener('close', () => {
   }
   selectedCode = undefined;
 });
+byId('target-term').addEventListener('change', renderPlacementOffering);
 byId('placement-form').addEventListener('submit', (event) => {
   event.preventDefault();
   const code = selectedCode;
@@ -2234,6 +2280,7 @@ function restoreView() {
     showCourse(view.course.code, request, false, view.course.graph);
     byId('detail-offerings-history').open = Boolean(view.course.offeringsOpen);
     byId('target-term').value = view.course.target;
+    renderPlacementOffering();
   }
   if (view.edit && termsById.has(view.edit.term)) {
     openTermEditor(termsById.get(view.edit.term), view.edit.kind, view.edit.noteIndex);

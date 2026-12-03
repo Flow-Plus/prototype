@@ -90,6 +90,7 @@ Keep the communication grade minimum of 60%, academic standing, and approved exc
 
 - Use the bundled UW Flow public dump for course discovery, aliases, descriptions, requisites, and aggregate ratings in every planner mode. Read units and degree rules from the selected Waterloo calendar. Check timetable snapshots first, then use Waterloo OfCourse’s tentative term projections. Count online and on-campus offerings equally and flag unknown availability.
 - Show available ratings, offering history, and projections in course details reached through the regular catalog.
+- Label each scheduled academic course with its term's offering status. Use an amber warning icon for tentative or unknown offerings and red for unavailable terms. Open the badge to explain its evidence and preview a new term in course details.
 - Check supported course-only prerequisite expressions in graphs, warnings, and automatic scheduling. Keep published requisite text and curated course paths available when students need to review individual conditions.
 - The original goal was a simple, mostly static prototype for trying the interaction. Mock data and placeholders are acceptable for exploratory features. Scheduling, prerequisite warnings, the graph’s term pickers, degree validation, and course drill-through are all interactive in this version.
 

@@ -240,7 +240,7 @@ export function renderGraph(container, code, getCourse, scheduled, {
       const select = element('select', 'graph-term');
       select.dataset.graphTerm = course;
       select.setAttribute('aria-label', `Term for ${course}`);
-      select.replaceChildren(...placementOptions('Unscheduled', false, currentTerm));
+      select.replaceChildren(...placementOptions('Unscheduled', false, course));
       select.value = currentTerm ?? '';
       select.disabled = isPinned(outcome);
       select.addEventListener('change', () => onPlacementChange(course, select.value));

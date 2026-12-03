@@ -215,6 +215,11 @@ They avoid terms OfCourse marks as unavailable. Pending or missing cells leave
 availability unknown. Course details label projections as tentative and link to
 the source.
 
+Each scheduled academic course shows an offering badge for its term. An amber
+icon marks tentative or unknown availability. A red badge marks a term outside
+the available offering evidence. Open the badge for the reason and source
+details. The course dialog also previews availability when you select a new term.
+
 Published timetable snapshots take precedence. Course details show historical
 offerings for 35 courses from Fall 2001 through the published Winter 2027
 timetable. The planner also checks the undergraduate Psychology
