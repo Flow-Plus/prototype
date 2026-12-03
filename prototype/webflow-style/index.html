@@ -367,6 +367,7 @@
       <div class="detail-links">
         <a id="flow-link" target="_blank" rel="noopener">View on UW Flow <span aria-hidden="true">↗</span></a>
         <button type="button" class="button subtle" id="locate-detail-course" hidden>Show in schedule</button>
+        <button type="button" class="button subtle" id="repeat-detail-course" aria-haspopup="dialog" hidden>Schedule again</button>
         <button type="button" class="button remove-course" id="remove-course" hidden>Remove</button>
       </div>
       <form id="placement-form" class="placement-form">
@@ -415,11 +416,32 @@
     <div class="detail-body">
       <p class="quiet-message">Passed and failed courses are locked to their term.</p>
       <div class="outcome-options" id="outcome-options"></div>
+      <button type="button" class="button subtle" id="repeat-outcome-course" aria-haspopup="dialog">Schedule again</button>
       <section class="course-contributions" aria-labelledby="outcome-contributions-title">
         <h3 id="outcome-contributions-title">Degree contributions</h3>
         <div id="outcome-contributions"></div>
       </section>
     </div>
+  </dialog>
+
+  <dialog class="details settings-dialog" id="repeat-course-dialog" aria-labelledby="repeat-title">
+    <header class="detail-header">
+      <h2 id="repeat-title">Schedule again</h2>
+      <form method="dialog"><button class="icon-button close-dialog" aria-label="Close schedule again">×</button></form>
+    </header>
+    <form id="repeat-course-form">
+      <div class="detail-body enhancement-fields">
+        <p id="repeat-code"></p>
+        <label>Term <select id="repeat-term" required></select></label>
+        <label id="repeat-topic-field" hidden>Topic (optional) <input id="repeat-topic" maxlength="100"></label>
+        <p id="repeat-capacity" class="quiet-message" hidden></p>
+        <p id="repeat-feedback" class="quiet-message" role="alert" hidden></p>
+      </div>
+      <div class="detail-footer">
+        <button type="button" class="button subtle" id="cancel-repeat-course">Cancel</button>
+        <button type="submit" class="button primary" id="submit-repeat-course">Schedule again</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog class="details term-editor" id="term-editor" aria-labelledby="term-editor-title">

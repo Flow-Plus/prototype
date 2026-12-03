@@ -102,6 +102,16 @@ the bundled [pdfmake 0.3.15](https://www.npmjs.com/package/pdfmake/v/0.3.15).
 calendar selector to switch between copies.
 Use a scheduled course’s **⋯** menu to record its status. Passed and failed
 courses stay in their recorded term. Choose **Planned** to unlock a course for editing.
+Choose **Schedule again** from the course menu, course details, or the catalog
+to add another attempt. Drag a failed course or the catalog’s plus button to a
+term to add a new attempt. The original placement keeps its outcome. Automatic
+planning looks for a later eligible term when a failed course is needed for an
+enabled graduation requirement.
+
+More than one non-failed placement for the same credit shows a duplicate
+warning. Ordinary retakes share one degree credit. Repeatable exchange codes
+such as **GENE 22A** can fill distinct eligible degree slots, and each placement
+can have its own topic. [Waterloo’s exchange course descriptions](https://ucalendar.uwaterloo.ca/2324/COURSE/course-GENE.html)
 
 To enable **Load Alex’s plan** for a private profile, set
 `PLANNER_PROFILE_FILE` to the absolute path of its JSON file when starting the

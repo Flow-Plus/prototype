@@ -1,4 +1,4 @@
-import { courseCredit, termLabel, termOrder, termYear } from './calendar.mjs';
+import { attemptCredit, termLabel, termOrder, termYear } from './calendar.mjs';
 import { evaluateDegree } from './degree.mjs';
 import { element } from './graph.mjs';
 import { isAcademicCourse } from './model.mjs';
@@ -23,7 +23,7 @@ export function degreeProgress({
   entryTerm, updating = false, today = new Date(), report,
 }) {
   const creditSet = (codes) => new Set(codes.filter(isAcademicCourse)
-    .map((code) => courseCredit(archive, code, requirements.equivalents)));
+    .map((code) => attemptCredit(archive, code, requirements.equivalents)));
   const completed = new Map([...scheduled].filter(([code]) => outcomes[code] === 'passed'));
   const planned = new Map([...scheduled].filter(([code]) => outcomes[code] !== 'failed'));
   const earned = evaluateDegree(requirements, archive, completed, { disabledRules });

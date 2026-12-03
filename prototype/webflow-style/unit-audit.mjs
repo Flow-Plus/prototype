@@ -1,3 +1,5 @@
+import { courseCode, isRepeatableCourse } from './calendar.mjs';
+
 // Cache calendar identities so recalculating a small schedule does not rescan the catalog.
 const eligibility = new WeakMap();
 function eligible(list, creditFor) {
@@ -16,10 +18,8 @@ function eligible(list, creditFor) {
 export function evaluateUnitRules(requirements, archive, placements, creditFor, assignment, disabled) {
   const result = {};
   const breadth = [];
-  const courses = [...placements].map(([credit, entries]) => {
-    const code = entries[0].code;
-    return { credit, code, units: archive[code]?.[1] ?? 0 };
-  });
+  const courses = [...placements].flatMap(([credit, entries]) => (isRepeatableCourse(entries[0].code) ? entries : entries.slice(0, 1))
+    .map(({ code }) => ({ credit, code, units: archive[courseCode(code)]?.[1] ?? 0 })));
   const excluded = new Set((assignment.get('biology') ?? []).map((c) => creditFor(c.code)));
   let science;
   const advanced = requirements.rules.find((r) => r.id === 'science-upper');
@@ -51,7 +51,7 @@ function scienceSelection(courses, list, upper, archive) {
   let states = new Map([['0,0,0,0', { caps: [0, 0, 0], upper: 0, units: 0, courses: [] }]]);
   for (const c of courses) {
     const next = new Map(states);
-    const code = list.get(c.credit).includes(c.code) ? c.code : list.get(c.credit)[0];
+    const code = list.get(c.credit).includes(courseCode(c.code)) ? courseCode(c.code) : list.get(c.credit)[0];
     const lab = /\dL$/.test(code) || /\blaboratory\b/i.test(archive[code]?.[0]);
     for (const state of states.values()) {
       const caps = [code.startsWith('SCI '), !lab && / 1\d\d/.test(code), lab]

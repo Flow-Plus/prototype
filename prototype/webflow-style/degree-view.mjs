@@ -1,4 +1,5 @@
 import { degreeCourseSets } from './degree.mjs';
+import { attemptLabel, courseCode } from './calendar.mjs';
 import { byRatings, ratingLabel } from './ratings.mjs';
 import { courseOutcomeBadge, element } from './graph.mjs';
 import { isPinned } from './model.mjs';
@@ -21,8 +22,9 @@ function sourceLink(url, label) {
 
 function courseReference(code, actions, { counted = false, draggable = false } = {}) {
   const { findPlacement, locateCourse, showCourse, favoriteStar, makeDraggable } = actions;
-  const placement = findPlacement(code);
-  const displayCode = placement?.code ?? code;
+  const placement = findPlacement(code, counted);
+  const fullCode = placement?.code ?? courseCode(code);
+  const displayCode = attemptLabel(placement?.attempt ?? code);
   const item = element('span', 'course-with-star degree-code');
   item.classList.toggle('counted', counted);
   const link = element('button', 'degree-course-link', displayCode);
@@ -31,15 +33,15 @@ function courseReference(code, actions, { counted = false, draggable = false } =
   link.title = placement?.term.label ?? actions.getCourse(code).name;
   if (draggable && !isPinned(placement?.outcome)) makeDraggable?.(link, code);
   link.addEventListener('click', () => {
-    if (findPlacement(code)) locateCourse(code);
+    if (findPlacement(code, counted)) locateCourse(code, counted);
     else showCourse(code, link, true);
   });
-  item.append(link, favoriteStar(displayCode));
+  item.append(link, favoriteStar(fullCode));
   if (placement?.outcome) {
     item.classList.add(`outcome-${placement.outcome}`);
     item.append(courseOutcomeBadge(placement.outcome));
   }
-  const preference = actions.coursePreferenceButton(displayCode);
+  const preference = actions.coursePreferenceButton(fullCode);
   if (preference) item.append(preference);
   return item;
 }
@@ -221,7 +223,7 @@ function updateCourseGroups(container, rule, actions) {
   const missing = rule.missing ?? [];
   const codes = [...rule.matched, ...rule.additional, ...missing];
   const locations = codes.map((code) => {
-    const placement = actions.findPlacement(code);
+    const placement = actions.findPlacement(code, rule.matched.includes(code));
     return placement && [placement.code, placement.term.id, placement.outcome];
   });
   const signature = JSON.stringify([rule.matched, rule.additional, missing, locations]);

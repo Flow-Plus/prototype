@@ -85,6 +85,8 @@ Keep the communication grade minimum of 60%, academic standing, and approved exc
 - Include every fixed course and seminar in Alex’s plan using Alex’s existing term sequence. Add missing seminars and the required PD courses as planned and preserve recorded outcomes. Put PD 19 and PD 20 in the first two work terms, followed by PD 10 and PD 11 in subsequent work terms. [Waterloo Engineering’s PD guidance](https://uwaterloo.ca/engineering/undergraduate-students/co-op-experience/professional-development)
 - Treat green workbook cells as passed and other scheduled entries as planned unless an outcome is known. Show **Planned**, **Enrolled**, **Passed**, and **Failed** in the course card’s **⋯** menu so the plan can distinguish actual enrollment from proposed courses.
 - Pin passed and failed courses to their recorded term. A user can explicitly change a result to **Planned** to make it editable. Failed courses cannot satisfy prerequisites or degree rules.
+- Add **Schedule again** and let students drag a failed course or the catalog’s plus button to create a new attempt. Keep attempt outcomes independent. Warn when more than one non-failed attempt is scheduled, and let distinct GENE exchange topics fill separate eligible degree slots.
+- Have automatic planning place a needed retake in a valid term after the failed attempt. Use another eligible course where it fills the graduation requirement.
 - Keep personal edits and favorites in their own browser storage. Restore the imported schedule from the local profile when requested. Store the workbook-derived profile locally outside Git.
 
 ## Prototype data and scope

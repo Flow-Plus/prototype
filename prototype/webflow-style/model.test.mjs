@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { createTerms, initialPlan, isTermLocked, sampleCatalog, solverLockCutoff, termOrder } from './calendar.mjs';
 import {
   buildGraph, clearedPlan, countableSchedule, explainMissing, groupProgress, indexPlan, missingGroups,
-  isAcademicCourse, parseCoursePrerequisites, placeCourse, planWithLockedSuggestions, profileThroughLevel, readOutcomes, readPlan, readTermDetails,
+  isAcademicCourse, nextCourseAttempt, parseCoursePrerequisites, placeCourse, planWithLockedSuggestions, profileThroughLevel, readOutcomes, readPlan, readTermDetails,
   readTermTargets, readYearRange, removeCourse,
 } from './model.mjs';
 
@@ -57,6 +57,16 @@ test('passed and failed placements are locked and failed courses do not satisfy 
     missingGroups(sampleCatalog.get('CS 138'), '2024-winter', countableSchedule(scheduled, outcomes)),
     [oneOf('CS 137')],
   );
+});
+
+test('repeat placements are stored independently even in the same term', () => {
+  const term = '2026-fall';
+  const plan = placeCourse(initialPlan(), 'GENE 22A', term);
+  const second = nextCourseAttempt('GENE 22A', indexPlan(plan).keys());
+  const repeated = placeCourse(plan, second, term, { 'GENE 22A': 'failed' });
+  assert.deepEqual(readPlan(repeated)[term].slice(-2), ['GENE 22A', 'GENE 22A#2']);
+  assert.equal(removeCourse(repeated, 'GENE 22A', { 'GENE 22A': 'failed' }), repeated);
+  assert.deepEqual(removeCourse(repeated, second)[term], plan[term]);
 });
 
 test('a personal plan cutoff includes the selected study term and clears every later term', () => {

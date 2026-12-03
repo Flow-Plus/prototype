@@ -99,8 +99,21 @@ export const initialPlan = (timeline = terms) => Object.fromEntries(
 );
 
 export function courseCredit(catalog, code, equivalents) {
+  code = courseCode(code);
   const required = equivalents?.[code] ?? code;
   return catalog[required]?.[2] ?? required;
+}
+
+export function courseCode(attempt) {
+  const suffix = attempt?.indexOf('#');
+  return suffix >= 0 ? attempt.slice(0, suffix) : attempt;
+}
+export const attemptNumber = (attempt) => Number(attempt.split('#')[1] ?? 1);
+export const attemptLabel = (attempt) => attemptNumber(attempt) > 1 ? `${courseCode(attempt)} · attempt ${attemptNumber(attempt)}` : attempt;
+export const isRepeatableCourse = (code) => /^GENE (22[A-D]|310X|311[A-D]|312X)$/.test(courseCode(code));
+
+export function attemptCredit(catalog, attempt, equivalents) {
+  return isRepeatableCourse(attempt) ? attempt : courseCredit(catalog, attempt, equivalents);
 }
 
 export function preloadCore(plan, timeline, from = -Infinity, equivalents = requirements.equivalents) {

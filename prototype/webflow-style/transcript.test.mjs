@@ -90,9 +90,10 @@ test('past repeat attempts remain visible when a later attempt earns the credit'
   const { records } = parseTranscript([...record, 'MATH 115 Algebra 0.50 0.50 81']);
   const sequence = inferSequence(range, entryYear, records);
   const calendar = startCalendar({ range, entryYear, sequence, targets: {}, records, currentTerm: '2031-spring' });
-  assert.equal(calendar.outcomes['MATH 115'], 'passed');
-  assert.ok(calendar.plan['2031-spring'].includes('MATH 115'));
-  assert.equal(calendar.termDetails.notes['2030-fall'][0].title, 'MATH 115 · failed');
+  assert.equal(calendar.outcomes['MATH 115'], 'failed');
+  assert.equal(calendar.outcomes['MATH 115#2'], 'passed');
+  assert.ok(calendar.plan['2030-fall'].includes('MATH 115'));
+  assert.ok(calendar.plan['2031-spring'].includes('MATH 115#2'));
 });
 
 test('import keeps the enriched course code and outcome without adding a second 2A course', () => {

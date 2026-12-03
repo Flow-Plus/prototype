@@ -1,7 +1,7 @@
-import { createTerms, defaultYearRange, preloadCore, termLabel, termOrder, terms as sampleTerms } from './calendar.mjs';
+import { createTerms, defaultYearRange, isRepeatableCourse, preloadCore, termLabel, termOrder, terms as sampleTerms } from './calendar.mjs';
 import requirements from './degree-requirements.json' with { type: 'json' };
 import { curriculumFor } from './curricula.mjs';
-import { isAcademicCourse } from './model.mjs';
+import { indexPlan, isAcademicCourse, nextCourseAttempt } from './model.mjs';
 
 export const levels = Object.keys(requirements.coreByLevel);
 export const programName = 'Software Engineering, Honours';
@@ -145,25 +145,17 @@ export function startCalendar({ range, entryYear, sequence, targets, records = [
   const plan = Object.fromEntries(terms.map(({ id }) => [id, []]));
   const outcomes = {};
   const courses = [];
-  const notes = {};
-  const chosen = new Map();
+  const attempts = new Set();
+  const attemptTopics = {};
   for (const term of records) {
-    for (const course of term.courses) {
-      const previous = chosen.get(course.code);
-      // The board represents one placement per course. Preserve other attempts in their own term.
-      if (previous) {
-        const keepOld = previous.outcome === 'passed' && course.outcome !== 'passed';
-        const other = keepOld ? { ...course, id: term.id } : previous;
-        (notes[other.id] ??= []).push({ title: `${other.code} · ${other.outcome}`, body: 'Earlier or repeated transcript attempt.' });
-        if (keepOld) continue;
-      }
-      chosen.set(course.code, { ...course, id: term.id });
+    for (const { code, name, outcome } of term.courses) {
+      const attempt = nextCourseAttempt(code, attempts);
+      attempts.add(attempt);
+      plan[term.id].push(attempt);
+      outcomes[attempt] = outcome;
+      if (name && isRepeatableCourse(code)) attemptTopics[attempt] = name;
+      courses.push({ code, name });
     }
-  }
-  for (const { code, name, id, outcome } of chosen.values()) {
-    plan[id].push(code);
-    outcomes[code] = outcome;
-    courses.push({ code, name });
   }
   const last = records.at(-1);
   if (last) {
@@ -179,14 +171,39 @@ export function startCalendar({ range, entryYear, sequence, targets, records = [
     const start = records.length ? futureCoreStart(records, currentTerm) : -Infinity;
     const suggested = preloadCore(plan, terms, start, curriculumFor(curriculum).equivalents);
     for (const { id } of terms) {
-      const available = (targets[id] ?? 0) - plan[id].filter(isAcademicCourse).length - (notes[id]?.length ?? 0);
+      const available = (targets[id] ?? 0) - plan[id].filter(isAcademicCourse).length;
       if (available > 0) plan[id].push(...suggested[id].slice(plan[id].length, plan[id].length + available));
     }
   }
   return {
     setup, yearRange: range, plan, equivalents: curriculumFor(curriculum).equivalents,
-    hideZero: Boolean(curriculumFor(curriculum).regular), targets, outcomes, courses, termDetails: { notes },
+    hideZero: Boolean(curriculumFor(curriculum).regular), targets, outcomes, courses, attemptTopics,
   };
+}
+
+export function readRepeatedCourseNotes(inputs) {
+  const storedNotes = inputs?.termDetails?.notes;
+  if (!storedNotes) return inputs;
+  let migrated;
+  const attempts = indexPlan(inputs.plan ?? {});
+  for (const [term, notes] of Object.entries(storedNotes)) {
+    if (!Array.isArray(inputs.plan?.[term]) || !Array.isArray(notes)) continue;
+    for (const [index, note] of notes.entries()) {
+      if (note?.body !== 'Earlier or repeated transcript attempt.') continue;
+      const match = /^([A-Z]+ \d{1,4}[A-Z]*) · (passed|failed|enrolled)$/.exec(note.title);
+      if (!match) continue;
+      migrated ??= { ...inputs, plan: { ...inputs.plan }, outcomes: { ...inputs.outcomes },
+        termDetails: { ...inputs.termDetails, notes: { ...storedNotes } } };
+      const attempt = nextCourseAttempt(match[1], attempts.keys());
+      attempts.set(attempt, term);
+      migrated.plan[term] = [...migrated.plan[term], attempt];
+      if (migrated.termDetails.notes[term] === notes) migrated.termDetails.notes[term] = [...notes];
+      migrated.termDetails.notes[term][index] = null;
+      migrated.outcomes[attempt] = match[2];
+    }
+    if (migrated && migrated.termDetails.notes[term] !== notes) migrated.termDetails.notes[term] = migrated.termDetails.notes[term].filter(Boolean);
+  }
+  return migrated ?? inputs;
 }
 
 // Older transcript calendars preloaded an extra CS 241 into the prescribed 2A term.

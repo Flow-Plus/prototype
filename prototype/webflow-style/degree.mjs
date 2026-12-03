@@ -1,12 +1,12 @@
 import { evaluateUnitRules } from './unit-audit.mjs';
-import { courseCredit } from './calendar.mjs';
+import { attemptCredit, courseCode, courseCredit, isRepeatableCourse } from './calendar.mjs';
 import { isAcademicCourse } from './model.mjs';
 
 export const requiredCodes = (requirements, rule) => rule.codes ?? requirements.coreByLevel[rule.level];
 export const planningRules = (requirements) => requirements.rules.filter(({ type }) => type !== 'electiveTiming');
 const fixedCourses = (requirements) => requirements.rules.filter(({ type }) => type === 'required')
   .flatMap((rule) => requiredCodes(requirements, rule));
-const academicUnits = (archive, code) => isAcademicCourse(code) ? archive[code]?.[1] ?? 0 : 0;
+const academicUnits = (archive, code) => isAcademicCourse(code) ? archive[courseCode(code)]?.[1] ?? 0 : 0;
 const isHalfCreditElective = (archive, code) => academicUnits(archive, code) === 0.5;
 
 function courseSets(requirements, archive, rule, creditFor) {
@@ -61,7 +61,7 @@ export function degreeCourseSets(requirements, archive, rule, { remainingOnly = 
   return sets.map((set) => ({
     ...set,
     options: set.options.map((codes) => codes.filter((code) =>
-      missing ? missing.has(code) : !counted.has(creditFor(code)),
+      missing ? missing.has(code) : isRepeatableCourse(code) || !counted.has(creditFor(code)),
     )).filter((codes) => codes.length),
   })).filter(({ options }) => options.length);
 }
@@ -159,7 +159,7 @@ function engineeringOptionProgress(rule, lists, placements, creditFor, fixed) {
   const states = new Map([['empty', empty]]);
   let best = empty;
   for (const { code, slots, core } of eligible.values()) {
-    const subject = code.split(' ')[0];
+    const subject = courseCode(code).split(' ')[0];
     const mask = rule.faculties.reduce((bits, { subjects }, index) => bits | (subjects.includes(subject) ? 1 << index : 0), 0);
     // Take each credit once, even when it is eligible for more than one list.
     for (const state of [...states.values()]) {
@@ -194,6 +194,7 @@ function engineeringOptionProgress(rule, lists, placements, creditFor, fixed) {
 
 export function evaluateDegree(requirements, archive, scheduled, { equivalents = requirements.equivalents, disabledRules = new Set() } = {}) {
   const creditFor = (code) => courseCredit(archive, code, equivalents);
+  const creditForAttempt = (code) => attemptCredit(archive, code, equivalents);
   const placements = new Map();
   for (const [code, term] of scheduled) {
     const credit = creditFor(code);
@@ -209,12 +210,14 @@ export function evaluateDegree(requirements, archive, scheduled, { equivalents =
     const candidates = new Map();
     for (const [lead, ...associated] of requirements.lists[list]) {
       const credit = creditFor(lead);
-      if (reserved.has(credit) || candidates.has(credit)) continue;
-      const primary = placements.get(credit)?.[0];
-      if (!primary) continue;
+      if (reserved.has(credit)) continue;
+      const available = placements.get(credit);
+      if (!available?.length) continue;
       const supporting = associated.map((code) => placements.get(creditFor(code))?.[0]?.code);
-      if (supporting.every(Boolean)) {
-        candidates.set(credit, { ...primary, codes: [primary.code, ...supporting] });
+      if (!supporting.every(Boolean)) continue;
+      for (const primary of isRepeatableCourse(lead) ? available : available.slice(0, 1)) {
+        const key = creditForAttempt(primary.code);
+        if (!reserved.has(key) && !candidates.has(key)) candidates.set(key, { ...primary, codes: [primary.code, ...supporting] });
       }
     }
     return candidates;
@@ -238,14 +241,15 @@ export function evaluateDegree(requirements, archive, scheduled, { equivalents =
     for (const [credit, placement] of optionsFor(rule.list)) electiveCredits.set(credit, placement);
   }
   for (const [credit, choices] of placements) {
-    const elective = choices.find(({ code }) => isHalfCreditElective(archive, code));
-    if (elective && !reserved.has(credit) && !associatedCredits.has(credit) && !electiveCredits.has(credit)) {
-      electiveCredits.set(credit, { ...elective, codes: [elective.code] });
+    if (reserved.has(credit) || associatedCredits.has(credit)) continue;
+    for (const elective of choices.filter(({ code }) => isHalfCreditElective(archive, code))) {
+      const key = creditForAttempt(elective.code);
+      if (!reserved.has(key) && !electiveCredits.has(key)) electiveCredits.set(key, { ...elective, codes: [elective.code] });
     }
   }
-  const categoryCredits = new Set([...assignment.values()].flatMap((choices) => choices.map(({ code }) => creditFor(code))));
+  const categoryCredits = new Set([...assignment.values()].flatMap((choices) => choices.map(({ code }) => creditForAttempt(code))));
   const electiveChoices = [...electiveCredits.values()].sort((a, b) =>
-    Number(categoryCredits.has(creditFor(b.code))) - Number(categoryCredits.has(creditFor(a.code))),
+    Number(categoryCredits.has(creditForAttempt(b.code))) - Number(categoryCredits.has(creditForAttempt(a.code))),
   );
 
   const minor = requirements.disciplines && minorProgress(requirements, placements, creditFor);
@@ -272,13 +276,18 @@ export function evaluateDegree(requirements, archive, scheduled, { equivalents =
       let current = 0;
       const matched = [];
       const additional = [];
+      const seen = new Set();
       for (const choices of placements.values()) {
-        const placement = choices.find(({ code }) => academicUnits(archive, code) > 0);
-        if (!placement) continue;
-        if (current >= rule.count) additional.push(placement.code);
-        else {
-          matched.push(placement.code);
-          current += academicUnits(archive, placement.code);
+        for (const { code } of choices) {
+          const unit = academicUnits(archive, code);
+          const key = creditForAttempt(code);
+          if (!unit || seen.has(key)) continue;
+          seen.add(key);
+          if (current >= rule.count) additional.push(code);
+          else {
+            matched.push(code);
+            current += unit;
+          }
         }
       }
       return { ...rule, current: Math.min(current, rule.count), target: rule.count, matched, additional };

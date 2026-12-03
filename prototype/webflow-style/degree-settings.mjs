@@ -21,8 +21,8 @@ export function attachDegreeSettings(read, save) {
     error.textContent = '';
     degree.value = curriculum;
     syncDegree();
-    moveCourse.replaceChildren(new Option('Choose a course', ''), ...courses.map(({ code, term }) =>
-      new Option(`${code} · ${term}`, code)));
+    moveCourse.replaceChildren(new Option('Choose a course', ''), ...courses.map(({ code, label, term }) =>
+      new Option(`${label ?? code} · ${term}`, code)));
     moveTerm.replaceChildren(...termOptions(terms, 'Choose a term', false));
     moveTerm.disabled = true;
     fields = terms.map(({ id, label, defaultTitle }) => {

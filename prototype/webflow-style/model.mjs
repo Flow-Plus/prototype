@@ -1,4 +1,4 @@
-import { defaultYearRange, firstPlanYear, initialPlan, lastPlanYear, termLabel, termOrder, terms } from './calendar.mjs';
+import { attemptNumber, courseCode, defaultYearRange, firstPlanYear, initialPlan, lastPlanYear, termLabel, termOrder, terms } from './calendar.mjs';
 
 export const normalizeCode = (code) => code.trim().toUpperCase().replace(/^([A-Z]+)\s*(\d)/, '$1 $2');
 export const maxTermTarget = 20;
@@ -51,7 +51,7 @@ export function readPlan(raw, timeline = terms) {
   for (const term of timeline) {
     const codes = Array.isArray(raw[term.id]) ? raw[term.id] : plan[term.id];
     plan[term.id] = codes.filter((code) => {
-      if (typeof code !== 'string' || !/^[A-Z]+ \d{1,4}[A-Z]*$/.test(code) || seen.has(code)) return false;
+      if (typeof code !== 'string' || !/^[A-Z]+ \d{1,4}[A-Z]*(?:#(?:[2-9]|[1-9]\d{1,5}))?$/.test(code) || seen.has(code)) return false;
       seen.add(code);
       return true;
     });
@@ -142,8 +142,32 @@ export function indexPlan(plan) {
   return new Map(Object.entries(plan).flatMap(([id, codes]) => codes.map((code) => [code, id])));
 }
 
+export function nextCourseAttempt(code, attempts) {
+  code = courseCode(code);
+  let latest = 0;
+  for (const attempt of attempts) if (courseCode(attempt) === code) latest = Math.max(latest, attemptNumber(attempt));
+  return latest ? `${code}#${latest + 1}` : code;
+}
+
+export function representativeAttempts(attempts, outcomes = {}) {
+  const primary = new Map();
+  const priority = (attempt) => outcomes[attempt] === 'passed' ? 2 : outcomes[attempt] === 'failed' ? 0 : 1;
+  for (const [attempt, term] of attempts) {
+    const code = courseCode(attempt);
+    const current = primary.get(code);
+    if (!current || priority(attempt) > priority(current)
+      || (priority(attempt) === priority(current) && termOrder(term) < termOrder(attempts.get(current)))) primary.set(code, attempt);
+  }
+  return primary;
+}
+
+export function courseSchedule(attempts) {
+  return new Map([...representativeAttempts(attempts)].map(([code, attempt]) => [code, attempts.get(attempt)]));
+}
+
 export function countableSchedule(scheduled, outcomes) {
-  return new Map([...scheduled].filter(([code]) => outcomes[code] !== 'failed'));
+  return new Map([...scheduled].filter(([attempt]) => outcomes[attempt] !== 'failed')
+    .sort(([a], [b]) => Number(outcomes[b] === 'passed') - Number(outcomes[a] === 'passed')));
 }
 
 export function courseStatus(code, target, scheduled) {

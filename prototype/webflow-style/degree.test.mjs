@@ -62,6 +62,19 @@ test('an elective that appears in two lists only fills one slot', () => {
   assert.deepEqual(check(widened, 'humanities').matched, ['PSYCH 330']);
 });
 
+test('repeatable exchange topics fill separate eligible slots while ordinary retakes earn one credit', () => {
+  const rules = ['first', 'second'].map((id) => ({ id, type: 'elective', list: 'eligible', count: 1 }));
+  rules.push({ id: 'units', type: 'academicUnits', count: 1 });
+  const degree = { ...requirements, rules, lists: { eligible: [['GENE 22A'], ['CS 488']] } };
+  const evaluate = (codes) => evaluateDegree(degree, archive, new Map(codes.map((code) => [code, '2027-spring'])));
+  const exchange = evaluate(['GENE 22A', 'GENE 22A#2']);
+  assert.equal(exchange.met, 3);
+  assert.deepEqual(new Set(exchange.rules.slice(0, 2).flatMap(({ matched }) => matched)), new Set(['GENE 22A', 'GENE 22A#2']));
+  const ordinary = evaluate(['CS 488', 'CS 488#2']);
+  assert.equal(ordinary.rules.filter(({ met }) => met).length, 1);
+  assert.equal(check(ordinary, 'units').current, 0.5);
+});
+
 test('the SE calendar counts CS 241E toward the 2A core and reserves the credit from electives', () => {
   const enriched = add(blank(), ['CS 241E'], '2024-fall');
   const result = report(enriched);

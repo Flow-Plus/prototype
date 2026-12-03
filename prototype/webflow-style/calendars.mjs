@@ -1,4 +1,4 @@
-import { termLabel, termOrder } from './calendar.mjs';
+import { attemptLabel, termLabel, termOrder } from './calendar.mjs';
 import { element } from './graph.mjs';
 import { indexPlan, planWithLockedSuggestions } from './model.mjs';
 
@@ -72,6 +72,7 @@ export function courseChanges(changes) {
 }
 
 function changeRow({ code, from, to }) {
+  code = attemptLabel(code);
   if (from && to) {
     const row = element('div', 'diff-moved');
     const origin = termLabel(from);

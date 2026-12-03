@@ -1,7 +1,7 @@
-import { courseCredit, termOrder } from './calendar.mjs';
+import { attemptLabel, courseCode, courseCredit, termOrder } from './calendar.mjs';
 import { degreeCourseSets, evaluateDegree, planningRules, requiredCodes } from './degree.mjs';
 import { allowsOffering, byRatings, hasOfferingData, offeringWarning, offerings, offeringStatus, ratings } from './ratings.mjs';
-import { explainMissing, isAcademicCourse, maxTermTarget, prerequisiteGroupsAt, requiredPrerequisiteGroups } from './model.mjs';
+import { explainMissing, isAcademicCourse, maxTermTarget, nextCourseAttempt, prerequisiteGroupsAt, requiredPrerequisiteGroups } from './model.mjs';
 
 export const opinions = {
   required: { symbol: '✓', label: 'Must take', score: 0 },
@@ -31,6 +31,13 @@ function searchPlan({
     requiredCodes(requirements, rule).map((code) => [code, termByLevel.get(rule.level)]),
   ));
   const pins = new Map(Object.entries(plan).flatMap(([term, codes]) => codes.map((code) => [code, term])));
+  const repeats = new Map();
+  for (const attempt of pins.keys()) {
+    const code = courseCode(attempt);
+    if (attempt === code) continue;
+    if (!repeats.has(code)) repeats.set(code, []);
+    repeats.get(code).push(attempt);
+  }
   const capacities = new Map(timeline.map(({ id }) => {
     const limit = targets[id] ?? 0;
     return [id, Math.max(0, limit - (limit ? notes[id] ?? 0 : 0))];
@@ -39,24 +46,40 @@ function searchPlan({
   const requested = Object.keys(preferences).filter((code) => preferences[code] === 'required');
   const score = (code) => opinions[preferences[code]]?.score ?? 0;
   const credit = (code) => courseCredit(archive, code, equivalents);
+  const failedAfter = new Map();
+  for (const [attempt, term] of pins) {
+    if (outcomes[attempt] !== 'failed') continue;
+    const key = credit(attempt);
+    failedAfter.set(key, Math.max(failedAfter.get(key) ?? -Infinity, termOrder(term)));
+  }
+  const recoveryAttempts = new Map();
+  const recoveryCount = (codes) => failedAfter.size ? codes.filter((code) => failedAfter.has(credit(code))).length : 0;
   const aliases = new Map();
   for (const [code, required] of Object.entries(equivalents)) {
     if (!aliases.has(required)) aliases.set(required, []);
     aliases.get(required).push(code);
   }
-  const banned = (code) => preferences[code] === 'banned' || preferences[equivalents[code]] === 'banned';
-  const canonical = (code) => equivalents[code] ?? code;
+  const banned = (code) => preferences[courseCode(code)] === 'banned' || preferences[equivalents[courseCode(code)]] === 'banned';
+  const canonical = (attempt) => equivalents[courseCode(attempt)] ?? courseCode(attempt);
   const ruleOptions = new Map(rules.filter(({ type }) => !requestsOnly && type !== 'required').map((rule) => [
     rule.id, degreeCourseSets(requirements, archive, rule, { equivalents }).flatMap((set) => set.options),
   ]));
   const evaluated = (state) => evaluateDegree(requirements, archive,
     new Map([...state].filter(([code]) => outcomes[code] !== 'failed')), { equivalents, disabledRules });
   const count = (state, term) => [...state].filter(([code, id]) => id === term && isAcademicCourse(code)).length;
+  function earliestAttempt(state, code) {
+    let earliest = outcomes[code] === 'failed' ? undefined : state.get(code);
+    for (const attempt of repeats.get(code) ?? []) {
+      const term = outcomes[attempt] === 'failed' ? undefined : state.get(attempt);
+      if (term && (!earliest || termOrder(term) < termOrder(earliest))) earliest = term;
+    }
+    return earliest;
+  }
   const position = (state, code) => {
-    const required = formerCodes[code] ?? code;
-    let earliest = outcomes[required] === 'failed' ? undefined : state.get(required);
+    const required = formerCodes[courseCode(code)] ?? courseCode(code);
+    let earliest = earliestAttempt(state, required);
     for (const alternate of aliases.get(required) ?? []) {
-      const term = outcomes[alternate] === 'failed' ? undefined : state.get(alternate);
+      const term = earliestAttempt(state, alternate);
       if (term && (!earliest || termOrder(term) < termOrder(earliest))) earliest = term;
     }
     if (requestsOnly && !earliest) {
@@ -65,8 +88,11 @@ function searchPlan({
     return earliest;
   };
   const fulfilled = (state, code, term) => termOrder(position(state, code)) < termOrder(term);
-  const courseGroups = (code, term) => requiredPrerequisiteGroups(code,
-    prerequisiteGroupsAt(formerCodes[code] ?? code, term, groups[code] ?? groups[canonical(code)]), prerequisiteOverrides);
+  const courseGroups = (attempt, term) => {
+    const code = courseCode(attempt);
+    return requiredPrerequisiteGroups(code,
+      prerequisiteGroupsAt(formerCodes[code] ?? code, term, groups[code] ?? groups[canonical(code)]), prerequisiteOverrides);
+  };
   const unmetPrerequisites = (state, code, term) => courseGroups(code, term).filter(({ options, count }) =>
     options.filter((option) => fulfilled(state, option, term)).length < count);
   const warnings = (state) => [...state].filter(([code, term]) =>
@@ -139,12 +165,13 @@ function searchPlan({
         if (outcomes[placed] === 'passed') return base;
         return withPrerequisites(base, placed, existing, new Set([...trail, canonical(placed)]));
       }
-      if (base.has(code) || banned(code) || !isAcademicCourse(code)) return null;
+      if ((base.has(code) && outcomes[code] !== 'failed') || banned(code) || !isAcademicCourse(code)) return null;
       if ([...base].some(([chosen]) => outcomes[chosen] !== 'failed' && credit(chosen) === credit(code))) return null;
       const course = canonical(code);
       const suggestedTerm = coreByCode.get(course);
       const nextTrail = new Set([...trail, course]);
-      const available = (allowed ?? openTerms).filter((term) => active.has(term) && termOrder(term) < before
+      const afterFailure = failedAfter.get(credit(code)) ?? -Infinity;
+      const available = (allowed ?? openTerms).filter((term) => active.has(term) && termOrder(term) > afterFailure && termOrder(term) < before
         && allowsOffering(code, term)
         && count(base, term) < capacities.get(term));
       if (!allowed) available.sort((a, b) => {
@@ -154,8 +181,17 @@ function searchPlan({
       });
       let bestPlacement;
       let placementRank;
+      let attemptId = code;
+      if (base.has(code) && available.length) {
+        if (!recoveryAttempts.has(code)) {
+          const next = nextCourseAttempt(code, pins.keys());
+          recoveryAttempts.set(code, next);
+          repeats.set(code, [...(repeats.get(code) ?? []), next]);
+        }
+        attemptId = recoveryAttempts.get(code);
+      }
       for (const term of available) {
-        const result = withPrerequisites(new Map(base).set(code, term), code, term, nextTrail);
+        const result = withPrerequisites(new Map(base).set(attemptId, term), code, term, nextTrail);
         if (!result) continue;
         const rank = [base.size - result.size, planScore(result)];
         if (isBetter(rank, placementRank)) {
@@ -202,7 +238,7 @@ function searchPlan({
           const needed = (codes) => codes.filter((code) => !position(state, code)).length;
           const knownWork = (codes) => codes.reduce((sum, code) =>
             sum + courseGroups(code).filter((group) => group.options.every((option) => !position(state, option))).length, 0);
-          return needed(a) - needed(b) || knownWork(a) - knownWork(b)
+          return recoveryCount(a) - recoveryCount(b) || needed(a) - needed(b) || knownWork(a) - knownWork(b)
             || score(b[0]) - score(a[0]) || byRatings(a[0], b[0]) || tie(a[0], b[0]);
         });
       let winner;
@@ -224,7 +260,7 @@ function searchPlan({
           const nextReport = evaluated(proposal);
           const next = nextReport.rules.find(({ id }) => id === rule.id);
           if (next.current <= before.current || nextReport.met < report.met) continue;
-          const rank = [state.size - proposal.size, totalProgress(nextReport), planScore(proposal),
+          const rank = [-recoveryCount(missing), state.size - proposal.size, totalProgress(nextReport), planScore(proposal),
             ratings[codes[0]]?.filled_count ?? 0, ratings[codes[0]]?.liked ?? 0,
             -Math.max(0, count(proposal, term) - 5), priority(term)];
           if (isBetter(rank, winnerRank)) {
@@ -311,20 +347,20 @@ function searchPlan({
     }
   }
   for (const [code, term] of pins) {
-    if (banned(code)) issues.push(`${code} is both pinned and banned.`);
-    const warning = !outcomes[code] && offeringWarning(code, term);
-    if (warning) issues.push(`${code} is pinned. ${warning}`);
+    if (banned(code)) issues.push(`${attemptLabel(code)} is both pinned and banned.`);
+    const warning = !outcomes[code] && offeringWarning(courseCode(code), term);
+    if (warning) issues.push(`${attemptLabel(code)} is pinned. ${warning}`);
   }
   for (const [code, term] of warnings(best.state)) {
     const label = timeline.find(({ id }) => id === term)?.label ?? term;
     const missing = unmetPrerequisites(best.state, code, term);
     const placements = new Map(missing.flatMap(({ options }) => options.map((option) => [option, position(best.state, option)])));
-    issues.push(`${code} in ${label}. ${explainMissing(missing, term, placements)}`);
+    issues.push(`${attemptLabel(code)} in ${label}. ${explainMissing(missing, term, placements)}`);
   }
   const unscheduled = {};
   for (const code of misses(best.state)) {
-    if (outcomes[code] === 'failed') {
-      unscheduled[code] = 'A failed attempt is pinned. The planner supports one placement per course.';
+    if (failedAfter.has(credit(code))) {
+      unscheduled[code] = 'No later term fits this failed attempt’s retake. Check prerequisites, offerings and available slots.';
     } else if (openTerms.length && hasOfferingData(code) && !openTerms.some((term) => allowsOffering(code, term))) {
       const historical = offerings.get(code);
       unscheduled[code] = openTerms.some((term) => offeringStatus(code, term) === 'odyssey-unavailable')
@@ -337,6 +373,10 @@ function searchPlan({
   }
   const suggestions = [...best.state].filter(([code]) => !pins.has(code));
   const unmet = best.report.rules.filter((rule) => !rule.disabled && !rule.met).map((rule) => rule.title);
+  const missingRetakes = new Set(best.report.rules.flatMap(({ missing }) => missing ?? []).filter((code) => failedAfter.has(credit(code))));
+  for (const code of missingRetakes) {
+    if (!Object.hasOwn(unscheduled, code)) issues.push(`${code} needs a retake. No eligible later term fits the current plan.`);
+  }
   if ((unmet.length || Object.keys(unscheduled).length) && !openTerms.some((term) => count(pins, term) < capacities.get(term))) {
     issues.push(active.size ? 'There are no free course slots in unlocked terms.' : 'There are no unlocked terms available to the solver.');
   }
@@ -368,9 +408,8 @@ export function solveAuto(inputs, progress = () => {}) {
   const used = (id) => (data.plan[id] ?? []).filter(isAcademicCourse).length;
   const notes = (id) => data.notes?.[id] ?? 0;
   const blocked = data.timeline.some(({ id }) => !visible.has(id) && used(id) > (data.targets[id] ?? 0))
-    || Object.keys(result.unscheduled).some((code) => data.outcomes?.[code] === 'failed')
-    || Object.entries(data.plan).some(([term, courses]) => courses.some((code) => data.preferences?.[code] === 'banned'
-      || (!data.outcomes?.[code] && !allowsOffering(code, term))));
+    || Object.entries(data.plan).some(([term, courses]) => courses.some((code) => data.preferences?.[courseCode(code)] === 'banned'
+      || (!data.outcomes?.[code] && !allowsOffering(courseCode(code), term))));
   if (blocked) return result;
 
   const candidates = data.timeline.filter(({ id }) => visible.has(id));

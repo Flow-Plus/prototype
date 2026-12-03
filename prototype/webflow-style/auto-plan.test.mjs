@@ -239,6 +239,37 @@ test('impossible constraints keep pinned attempts and explain unplaced requests'
   assert.match(result.issues[0], /pinned classes/);
 });
 
+test('automatic planning recovers a failed requirement in a valid later term', () => {
+  const failedTerm = '2024-winter';
+  const course = 'CS 137';
+  const plan = inputs().plan;
+  plan[failedTerm].push(course);
+  const required = { id: 'required-retake', type: 'required', title: 'Required class', codes: [course] };
+  const data = inputs({ plan, groups: {}, outcomes: { [course]: 'failed' },
+    requirements: { ...requirements, rules: [required] },
+    activeTerms: ['2023-fall', '2024-winter', '2024-fall'], lockedTerms: ['2024-winter'],
+  });
+  const result = solveAuto(data);
+  assert.equal(result.fits, true);
+  assert.deepEqual(result.suggestions, [['CS 137#2', '2024-fall']]);
+  assert.deepEqual(plan[failedTerm], [course]);
+  assert.deepEqual(solveAuto({ ...data, disabled: [required.id] }).suggestions, []);
+  const recovered = { ...plan, '2024-fall': ['CS 137#2'] };
+  assert.deepEqual(solveAuto({ ...data, plan: recovered, outcomes: { [course]: 'failed', 'CS 137#2': 'passed' } }).suggestions, []);
+});
+
+test('a failed elective is not requested again when another course fills its requirement', () => {
+  const plan = inputs().plan;
+  plan['2023-fall'].push('EARTH 121');
+  plan['2024-fall'].push('BIOL 110');
+  const science = { id: 'science', title: 'Science', type: 'elective', list: 'science', count: 1 };
+  const result = solveAuto(inputs({ plan, groups: {}, outcomes: { 'EARTH 121': 'failed', 'BIOL 110': 'passed' },
+    requirements: { ...requirements, rules: [science], lists: { science: [['EARTH 121'], ['BIOL 110']] } },
+  }));
+  assert.equal(result.fits, true);
+  assert.deepEqual(result.suggestions, []);
+});
+
 test('an overloaded manual calendar fails atomically and suggests a verified single-target repair', () => {
   const data = inputs();
   data.plan['2023-fall'] = [...requirements.coreByLevel['1A']];
