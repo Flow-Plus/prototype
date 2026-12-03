@@ -11,7 +11,7 @@ const files = new Map([
     'vendor/pdfjs/pdf.min', 'vendor/pdfjs/pdf.worker.min'].map((name) => [
     `/${name}.mjs`, [`${name}.mjs`, 'text/javascript'],
   ]),
-  ...['degree-plans', 'psychology-programs', 'psychology-courses', 'degree-requirements', 'calendar-courses', 'calendar-courses-2026', 'engineering-2026', 'elective-ratings', 'uwflow-courses', 'uwflow-ratings'].map((name) => [
+  ...['degree-plans', 'psychology-programs', 'psychology-courses', 'degree-requirements', 'calendar-courses', 'calendar-courses-2026', 'engineering-2026', 'elective-ratings', 'uwflow-courses', 'uwflow-ratings', 'ofcourse-offerings'].map((name) => [
     `/${name}.json`, [`${name}.json`, 'application/json'],
   ]),
 ]);

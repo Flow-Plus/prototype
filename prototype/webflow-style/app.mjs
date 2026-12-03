@@ -15,7 +15,10 @@ import { renderCourseContributions, renderDegreeReport, renderDegreeSidebar } fr
 import { openCalendars, recordSolve, renderHistory } from './calendars.mjs';
 import { attachOnboarding } from './onboarding.mjs';
 import { readImportedPlan } from './transcript.mjs';
-import { allowsOffering, byRatings, isPsychologyUndergraduate, offeringHistory, offerings, offeringStatus, offeringWarning, ratingLabel } from './ratings.mjs';
+import {
+  allowsOffering, byRatings, hasOfferingData, isPsychologyUndergraduate, odysseyProjectedTerms, offeringHistory,
+  offeringProjections, offeringRevision, offerings, offeringStatus, offeringWarning, ratingLabel,
+} from './ratings.mjs';
 import { createAutoRunner, opinionPicker, readOpinions, renderOpinions } from './auto-controls.mjs';
 import { addMinor, curriculumFor, referenceLists, planCatalog, availableMinors, planInfo } from './curricula.mjs';
 import { calendarWithAliases, catalogDate, createCourseCatalog, formerCodes } from './course-catalog.mjs';
@@ -266,7 +269,7 @@ function placementOptions(label, required) {
 function solveInputs() {
   return { plan, targets, outcomes, yearRange, termDetails: { titles: termTitles, notes: termNotes },
     disabledRules: [...disabledRules], minor, autoSeed, preferences, requestPrerequisites: [...requestPrerequisites], termLocks, equivalents,
-    catalogRevision: catalogDate, offeringRevision: offeringHistory.retrieved, automatic: true, planningRevision, degreePlan: curriculum,
+    catalogRevision: catalogDate, offeringRevision, automatic: true, planningRevision, degreePlan: curriculum,
     ...(Object.keys(prerequisiteOverrides).length ? { prerequisiteOverrides } : {}) };
 }
 
@@ -543,7 +546,7 @@ function renderSolverOfferings() {
   const placements = indexPlan(planWithLockedSuggestions(plan, termLocks));
   for (const [code, term] of autoResult?.suggestions ?? []) placements.set(code, term);
   const courses = new Set([...placements.keys(), ...Object.keys(preferences).filter((code) => preferences[code] === 'required')]);
-  const tracked = [...courses].filter((code) => offerings.has(code) || isPsychologyUndergraduate(code)).sort();
+  const tracked = [...courses].filter(hasOfferingData).sort();
   byId('solver-offerings').hidden = !tracked.length;
   byId('solver-offerings-title').textContent = `Course offerings (${tracked.length})`;
   byId('solver-offerings-list').replaceChildren(...tracked.map((code) => {
@@ -552,14 +555,15 @@ function renderSolverOfferings() {
     const row = element('li');
     const open = makeButton('offering-course', `View offering history for ${code}`, code);
     open.onclick = () => showCourse(code, open);
-    const summary = data ? `Last recorded in ${termLabel(data.history.at(-1))} · Projected ${data.expected.join(', ')}`
-      : 'Waterloo Psychology timetable snapshot';
+    const summary = Object.hasOwn(offeringProjections.courses, code) ? 'Waterloo OfCourse projections'
+      : data ? `Last recorded in ${termLabel(data.history.at(-1))} · Projected ${data.expected.join(', ')}`
+        : 'Waterloo Psychology timetable snapshot';
     row.append(open, element('span', '', summary));
     if (term) {
       const status = offeringStatus(code, term);
       const warning = !outcomes[code] && offeringWarning(code, term);
       const label = outcomes[code] ? outcomeLabels[outcomes[code]]
-        : { listed: 'Listed', projected: 'Projected', unknown: 'Confirm offering for' }[status];
+        : { listed: 'Listed', projected: 'Projected', 'odyssey-projected': 'Tentative OfCourse projection', unknown: 'Confirm offering for' }[status];
       row.append(element('span', warning ? 'offering-warning' : '', warning || [label, termLabel(term)].filter(Boolean).join(' · ')));
     }
     return row;
@@ -796,6 +800,21 @@ function showCourse(code, trigger, focusPlacement = false, savedGraph) {
 
 function renderCourseOfferings(code, term) {
   const data = offerings.get(code);
+  const odysseyCells = offeringProjections.courses[code];
+  const odyssey = byId('detail-odyssey');
+  odyssey.hidden = !odysseyCells;
+  if (odysseyCells) {
+    const projected = odysseyProjectedTerms(code);
+    const pending = offeringProjections.terms.filter((_, index) => odysseyCells[index] === '?');
+    const range = `${termLabel(offeringProjections.terms[0])} to ${termLabel(offeringProjections.terms.at(-1))}`;
+    const source = element('a', '', 'Waterloo OfCourse ↗');
+    source.href = offeringProjections.source;
+    source.target = '_blank';
+    source.rel = 'noopener';
+    const summary = projected.length ? `Projected terms: ${projected.map(termLabel).join(', ')}.` : 'No terms projected.';
+    const unfinished = pending.length ? ` Pending: ${pending.map(termLabel).join(', ')}.` : '';
+    odyssey.replaceChildren(`Tentative projections (${range}). ${summary}${unfinished} `, source);
+  }
   const history = byId('detail-offerings-history');
   if (history.dataset.course !== code) history.open = false;
   history.dataset.course = code;
@@ -804,8 +823,9 @@ function renderCourseOfferings(code, term) {
   byId('detail-offering-warning').hidden = !warning;
   byId('detail-offering-warning').textContent = warning || '';
   byId('detail-published').hidden = !data;
+  byId('detail-forecast').hidden = Boolean(odysseyCells) && !data && !isPsychologyUndergraduate(code);
   byId('detail-forecast').textContent = data
-    ? `Projected after ${termLabel(offeringHistory.publishedThrough)}: ${data.expected.join(', ')} · Based on ${data.year} offerings.`
+    ? `Historical seasonal pattern: ${data.expected.join(', ')} · Based on ${data.year} offerings.`
     : 'Offering history is unavailable for this course. Check the Waterloo timetable for your term.';
   if (isPsychologyUndergraduate(code)) {
     const terms = psychologyCourses.schedule[code] ?? [];
@@ -2046,7 +2066,7 @@ function showCachedSolve(entry) {
     for (const [code, id] of entry.result.suggestions) if (locked(id) && allowsOffering(code, id)) holdSuggestion(code, id);
     saveEdit();
   } else if (!entry.inputs.automatic || entry.inputs.planningRevision !== planningRevision || entry.inputs.degreePlan !== curriculum
-      || (entry.inputs.minor ?? '') !== minor || entry.inputs.offeringRevision !== offeringHistory.retrieved || entry.inputs.catalogRevision !== catalogDate
+      || (entry.inputs.minor ?? '') !== minor || entry.inputs.offeringRevision !== offeringRevision || entry.inputs.catalogRevision !== catalogDate
       || JSON.stringify(entry.inputs.prerequisiteOverrides ?? {}) !== JSON.stringify(prerequisiteOverrides)
       || JSON.stringify(entry.inputs.equivalents ?? {}) !== JSON.stringify(equivalents)) {
     scheduleAuto();

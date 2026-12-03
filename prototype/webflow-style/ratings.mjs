@@ -1,13 +1,18 @@
 import scheduleData from './psychology-courses.json' with { type: 'json' };
 import snapshot from './elective-ratings.json' with { type: 'json' };
 import publicRatings from './uwflow-ratings.json' with { type: 'json' };
+import offeringProjections from './ofcourse-offerings.json' with { type: 'json' };
 import { seasons, termLabel, termOrder } from './calendar.mjs';
 
+export { offeringProjections };
 export const ratings = { ...snapshot.courses, ...publicRatings.courses };
 export const offeringHistory = snapshot.offeringHistory;
+export const offeringRevision = `${offeringHistory.retrieved}/${offeringProjections.sourceSha256}`;
 const coverageStart = termOrder(offeringHistory.from);
 const coverageEnd = termOrder(offeringHistory.publishedThrough);
 const observedEnd = termOrder(offeringHistory.observedThrough);
+const projectionColumns = new Map(offeringProjections.terms.map((term, index) => [term, index]));
+const projectedModalities = new Set(['C', 'O', 'C/O']);
 
 // Waterloo timetable IDs encode the year since 1900 and the term's starting month.
 function calendarTerm(id) {
@@ -27,25 +32,41 @@ export const offerings = new Map(Object.entries(snapshot.courses).map(([code, da
 const scheduleTerms = new Set(Object.values(scheduleData.schedule).flat());
 export const isPsychologyUndergraduate = (code) => /^PSYCH [1-4]\d{2}[A-Z]*$/.test(code);
 
+export function hasOfferingData(code) {
+  return offerings.has(code) || Object.hasOwn(offeringProjections.courses, code) || isPsychologyUndergraduate(code);
+}
+
+export function odysseyProjectedTerms(code) {
+  const cells = offeringProjections.courses[code];
+  return cells ? offeringProjections.terms.filter((_, index) => projectedModalities.has(cells[index])) : [];
+}
+
 export function offeringStatus(code, term) {
   if (isPsychologyUndergraduate(code) && scheduleTerms.has(term)) return scheduleData.schedule[code]?.includes(term) ? 'listed' : 'unlisted';
   const course = offerings.get(code);
-  if (!course || !term) return 'unknown';
-  if (course.listed.has(term)) return 'listed';
   const order = termOrder(term);
-  if (order === undefined || order < coverageStart) return 'unknown';
-  if (order <= coverageEnd) return 'unlisted';
+  if (course?.listed.has(term)) return 'listed';
+  if (course && order >= coverageStart && order <= coverageEnd) return 'unlisted';
+
+  const cells = offeringProjections.courses[code];
+  if (cells && projectionColumns.has(term)) {
+    const projection = cells[projectionColumns.get(term)];
+    if (projectedModalities.has(projection)) return 'odyssey-projected';
+    return projection === '' ? 'odyssey-unavailable' : 'unknown';
+  }
+  if (!course || order === undefined || order <= coverageEnd) return 'unknown';
   return course.expected.some((season) => season.toLowerCase() === term.slice(5)) ? 'projected' : 'off-season';
 }
 
 export function allowsOffering(code, term) {
   const status = offeringStatus(code, term);
-  return status !== 'unlisted' && status !== 'off-season';
+  return status !== 'unlisted' && status !== 'off-season' && status !== 'odyssey-unavailable';
 }
 
 export function offeringWarning(code, term) {
   const status = offeringStatus(code, term);
   if (status === 'unlisted') return `No section is listed for ${termLabel(term)}.`;
+  if (status === 'odyssey-unavailable') return `Waterloo OfCourse projects no offering for ${termLabel(term)}.`;
   if (status === 'off-season') {
     const { year, expected } = offerings.get(code);
     return `${termLabel(term)} is outside the projected seasons (${expected.join(', ')}, based on ${year}).`;

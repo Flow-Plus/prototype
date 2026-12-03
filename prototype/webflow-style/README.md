@@ -190,19 +190,34 @@ The export provides liked scores for 3,740 courses. Among otherwise suitable
 courses, the solver and elective lists prefer more ratings, then a higher liked
 score.
 
-The public dump has no term, section, enrollment, or attendance data.
-**Enhanced courses** lists the 35 courses with historical offering snapshots,
-combining
-the [timetable archive](https://uwloo.ca/cs488/) with [UW Flow section listings](https://uwflow.com/course/cs488).
-The November 25, 2026 snapshot covers Fall 2001 through the published Winter 2027
-timetable. For terms within that window the solver requires a listed section.
-For later terms it repeats the seasons recorded in the most recent calendar year
-in which that course ran, through Fall 2026. Open the offering history from a
-course or the solver panel to inspect the evidence. Manual placements outside
-those terms show a warning. Recorded enrollments and results keep their terms.
-The planner also checks the bundled undergraduate Psychology timetable over
-its published window. Courses and terms outside those sources have unknown
-availability. **Automatic planning** flags cases to confirm.
+### Course offerings
+
+The public dump has no term, section, enrollment, or attendance data. The
+[OfCourse snapshot](ofcourse-offerings.json) contains all 395 courses across 20
+subjects and all 13 terms from Waterloo’s December 3, 2026 public feed. It spans
+Fall 2026 through Fall 2030. [Waterloo OfCourse](https://odyssey.uwaterloo.ca/ofcourse/app/)
+
+Both planning modes treat online, on-campus, and combined projections equally.
+They avoid terms OfCourse marks as unavailable. Pending or missing cells leave
+availability unknown. Course details label projections as tentative and link to
+the source.
+
+Published timetable snapshots take precedence. **Enhanced courses** lists 35
+courses with historical offering snapshots from Fall 2001 through the published
+Winter 2027 timetable. The planner also checks the undergraduate Psychology
+timetable. The historical seasonal pattern is a fallback for those 35 courses
+after their timetable coverage and outside OfCourse’s term data. Manual
+placements outside supported terms show a warning. Recorded enrollments and
+results keep their terms. [Timetable archive](https://uwloo.ca/cs488/) ·
+[UW Flow section listings](https://uwflow.com/course/cs488)
+
+Refresh the bundled OfCourse JSON from the repository root with Python 3. Use
+`--input` to process a saved response from the public `app/data` URL and
+`--as-of` to record its retrieval date.
+
+```sh
+python3 prototype/webflow-style/ingest-ofcourse.py
+```
 
 Run the planner tests from the repository root:
 

@@ -1,6 +1,6 @@
 import { courseCredit, termOrder } from './calendar.mjs';
 import { degreeCourseSets, evaluateDegree, planningRules, requiredCodes } from './degree.mjs';
-import { allowsOffering, byRatings, offeringWarning, offerings, ratings } from './ratings.mjs';
+import { allowsOffering, byRatings, hasOfferingData, offeringWarning, offerings, offeringStatus, ratings } from './ratings.mjs';
 import { isAcademicCourse, maxTermTarget, requiredPrerequisiteGroups } from './model.mjs';
 
 export const opinions = {
@@ -321,9 +321,12 @@ function searchPlan({
   for (const code of misses(best.state)) {
     if (outcomes[code] === 'failed') {
       unscheduled[code] = 'A failed attempt is pinned. The planner supports one placement per course.';
-    } else if (offerings.has(code) && !openTerms.some((term) => allowsOffering(code, term))) {
-      const { expected, year } = offerings.get(code);
-      unscheduled[code] = `No open target term matches its offerings. Projected seasons: ${expected.join(', ')} (from ${year}).`;
+    } else if (openTerms.length && hasOfferingData(code) && !openTerms.some((term) => allowsOffering(code, term))) {
+      const historical = offerings.get(code);
+      unscheduled[code] = openTerms.some((term) => offeringStatus(code, term) === 'odyssey-unavailable')
+        ? 'No open target term matches its offerings. Check the Waterloo OfCourse projections in course details.'
+        : historical ? `No open target term matches its offerings. Projected seasons: ${historical.expected.join(', ')} (from ${historical.year}).`
+          : 'No section is listed in the open target terms.';
     } else {
       unscheduled[code] = 'No placement fits the available slots and known prerequisites.';
     }

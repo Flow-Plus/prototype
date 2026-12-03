@@ -90,6 +90,33 @@ test('all enhanced courses carry chronological records, with listed terms taking
   assert.equal(offeringStatus('CS 241E', '2027-spring'), 'unknown');
 });
 
+test('OfCourse treats online, on-campus, and combined projections as available', () => {
+  assert.equal(offeringStatus('AFM 101', '2027-winter'), 'odyssey-projected'); // O
+  assert.equal(offeringStatus('ACTSC 446', '2027-winter'), 'odyssey-projected'); // C
+  assert.equal(offeringStatus('AFM 101', '2027-fall'), 'odyssey-projected'); // C/O
+  assert.equal(offeringStatus('ACTSC 446', '2027-spring'), 'odyssey-unavailable');
+  assert.equal(offeringStatus('CS 432', '2027-spring'), 'odyssey-unavailable');
+  assert.equal(offeringStatus('AFM 101', '2026-spring'), 'unknown');
+  assert.equal(offeringStatus('AFM 101', '2031-winter'), 'unknown');
+  assert.equal(offeringStatus('SE 350', '2027-spring'), 'unknown');
+  assert.equal(offeringStatus('ECON 101', '2027-winter'), 'listed');
+  assert.equal(offeringStatus('CS 371', '2027-fall'), 'odyssey-unavailable');
+});
+
+test('both solvers use OfCourse when choosing a term for a requested course', () => {
+  const data = inputs({
+    activeTerms: ['2027-spring', '2027-winter'],
+    targets: { '2027-spring': 1, '2027-winter': 1 },
+    preferences: { 'ACTSC 446': 'required' },
+    disabled: requirements.rules.map(({ id }) => id),
+  });
+  assert.deepEqual(solveAuto(data).suggestions, [['ACTSC 446', '2027-winter']]);
+  assert.deepEqual(scheduleRequested(data).placements, [['ACTSC 446', '2027-winter']]);
+  const onlySpring = { ...data, activeTerms: ['2027-spring'] };
+  assert.match(solveAuto(onlySpring).unscheduled['ACTSC 446'], /OfCourse/);
+  assert.deepEqual(scheduleRequested(onlySpring).missing, ['ACTSC 446']);
+});
+
 test('must-takes and their prerequisites need compatible offering seasons', () => {
   const data = inputs({ activeTerms: ['2027-spring', '2027-fall', '2028-winter'],
     targets: { '2027-spring': 2, '2027-fall': 2, '2028-winter': 1 },

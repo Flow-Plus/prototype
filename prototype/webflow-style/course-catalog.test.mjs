@@ -51,19 +51,21 @@ test('Schedule for Me uses an imported prerequisite without inferring an offerin
   const code = 'PMATH 446';
   const prerequisite = 'PMATH 348';
   const course = catalog.get(code);
+  const prior = '2026-winter';
+  const target = '2026-spring';
   assert.deepEqual(course.groups, [{ count: 1, options: [prerequisite] }]);
-  assert.equal(offeringStatus(code, '2027-winter'), 'unknown');
-  assert.equal(offeringStatus('PSYCH 626', '2027-winter'), 'unknown');
+  assert.equal(offeringStatus(code, target), 'unknown');
+  assert.equal(offeringStatus('PSYCH 626', target), 'unknown');
   const inputs = {
-    plan: { '2026-fall': [], '2027-winter': [] }, timeline: terms, activeTerms: ['2027-winter'],
-    targets: { '2026-fall': 1, '2027-winter': 1 }, preferences: { [code]: 'required' },
+    plan: { [prior]: [], [target]: [] }, timeline: terms, activeTerms: [target],
+    targets: { [prior]: 1, [target]: 1 }, preferences: { [code]: 'required' },
     groups: { [code]: course.groups }, archive,
     requirements: { rules: [], outOfSequence: [] },
   };
   assert.deepEqual(scheduleRequested(inputs), { missing: [code], placements: [] });
   assert.deepEqual(scheduleRequested({
-    ...inputs, plan: { ...inputs.plan, '2026-fall': [prerequisite] }, outcomes: { [prerequisite]: 'passed' },
-  }), { missing: [], placements: [[code, '2027-winter']] });
+    ...inputs, plan: { ...inputs.plan, [prior]: [prerequisite] }, outcomes: { [prerequisite]: 'passed' },
+  }), { missing: [], placements: [[code, target]] });
 });
 
 test('linked references preserve complex prerequisites for manual review', () => {

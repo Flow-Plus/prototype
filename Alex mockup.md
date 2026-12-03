@@ -85,7 +85,7 @@ Keep the communication grade minimum of 60%, academic standing, and approved exc
 
 ## Prototype data and scope
 
-- Use the bundled UW Flow public dump for course discovery, aliases, descriptions, requisites, and aggregate ratings in every planner mode. Read units and degree rules from the selected Waterloo calendar. Use the existing timetable snapshots for offering checks and flag unknown availability.
+- Use the bundled UW Flow public dump for course discovery, aliases, descriptions, requisites, and aggregate ratings in every planner mode. Read units and degree rules from the selected Waterloo calendar. Check timetable snapshots first, then use Waterloo OfCourse’s tentative term projections. Count online and on-campus offerings equally and flag unknown availability.
 - Check supported course-only prerequisite expressions in graphs, warnings, and automatic scheduling. Keep published requisite text and curated course paths available when students need to review individual conditions.
 - The original goal was a simple, mostly static prototype for trying the interaction. Mock data and placeholders are acceptable for exploratory features. Scheduling, prerequisite warnings, the graph’s term pickers, degree validation, and course drill-through are all interactive in this version.
 
