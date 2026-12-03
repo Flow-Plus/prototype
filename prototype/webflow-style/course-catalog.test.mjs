@@ -77,3 +77,33 @@ test('linked references preserve complex prerequisites for manual review', () =>
   assert.equal(catalog.get('CS 241').groups, undefined);
   assert.deepEqual(catalog.get('ECE 240').record.coreqCodes, ['ECE 205', 'MATH 211', 'MATH 213']);
 });
+
+test('both solvers reject ECE 358 in the same or a later term when it is a prerequisite', () => {
+  for (const [code, target] of [['ECE 409', '2025-winter'], ['ECE 416', '2025-winter']]) {
+    const groups = { [code]: catalog.get(code).groups };
+    for (const prerequisiteTerm of ['2024-fall', target, '2025-spring']) {
+      const plan = { [target]: [code] };
+      (plan[prerequisiteTerm] ??= []).push('ECE 358');
+      const input = {
+        plan, timeline: terms, activeTerms: [target], targets: { [target]: 2, [prerequisiteTerm]: 2 },
+        preferences: { [code]: 'required' }, groups, archive, requirements: { rules: [], outOfSequence: [] },
+      };
+      const fits = prerequisiteTerm === '2024-fall';
+      const result = solveAuto(input);
+      assert.equal(result.fits, fits, `${code} with ECE 358 in ${prerequisiteTerm}`);
+      if (!fits) assert.match(result.issues.join('\n'), new RegExp(`${code}.*ECE 358.*earlier term`));
+      assert.deepEqual(scheduleRequested(input).missing, fits ? [] : [code]);
+    }
+  }
+});
+
+test('ECE 409 can be planned alongside ECE 358 from the Fall 2025 requisite change', () => {
+  const term = '2025-fall';
+  const input = {
+    plan: { [term]: ['ECE 409', 'ECE 358'] }, timeline: terms, activeTerms: [term], targets: { [term]: 2 },
+    preferences: { 'ECE 409': 'required' }, groups: { 'ECE 409': catalog.get('ECE 409').groups },
+    archive, requirements: { rules: [], outOfSequence: [] },
+  };
+  assert.equal(solveAuto(input).fits, true);
+  assert.deepEqual(scheduleRequested(input).missing, []);
+});

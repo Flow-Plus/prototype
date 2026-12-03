@@ -5,7 +5,8 @@ import psychologyCourses from './psychology-courses.json' with { type: 'json' };
 import { courseCredit, createTerms, currentTermId, initialPlan, isTermLocked, lastPlanYear, sampleCatalog, solverLockCutoff, termLabel, termOrder, termYear } from './calendar.mjs';
 import {
   clearedPlan, countableSchedule, courseStatus, explainMissing, groupProgress, indexPlan, isAcademicCourse, isPinned,
-  isPrerequisiteOverridden, maxTermTarget, missingGroups, outcomeLabels, prerequisiteKey, requiredPrerequisiteGroups,
+  isPrerequisiteOverridden, maxTermTarget, missingGroups, outcomeLabels, prerequisiteChanges, prerequisiteGroupsAt,
+  prerequisiteKey, requiredPrerequisiteGroups,
   placeCourse, planWithLockedSuggestions, profileThroughLevel, readOutcomes, readPlan, readTermDetails, readTermTargets, readYearRange, removeCourse,
 } from './model.mjs';
 import { element, renderGraph, termOptions } from './graph.mjs';
@@ -59,7 +60,7 @@ let leavingCalendar = false;
 let viewTimer;
 const setup = saved?.setup;
 const curriculum = saved?.degreePlan ?? setup?.curriculum;
-const planningRevision = 2;
+const planningRevision = 3;
 const profile = setup ? null : profileThroughLevel(importedProfile, throughLevel);
 const favoritesKey = `uwflow-webflow-planner-favorites-v1${scope}`;
 const programRequirements = curriculumFor(curriculum);
@@ -129,8 +130,10 @@ const solverGroups = Object.fromEntries([...catalog].filter(([, course]) => Arra
 function readPrerequisiteOverrides(raw) {
   const entries = [];
   for (const [code, savedKeys] of Object.entries(raw ?? {})) {
-    if (!Array.isArray(savedKeys) || !solverGroups[code]?.length) continue;
-    const keys = savedKeys.filter((key) => solverGroups[code].some((group) => prerequisiteKey(group) === key));
+    if (!Array.isArray(savedKeys)) continue;
+    const change = prerequisiteChanges[formerCodes[code] ?? code];
+    const knownGroups = [...(solverGroups[code] ?? []), ...(change?.priorGroups ?? [])];
+    const keys = savedKeys.filter((key) => knownGroups.some((group) => prerequisiteKey(group) === key));
     if (keys.length) entries.push([code, [...new Set(keys)]]);
   }
   return Object.fromEntries(entries);
@@ -208,7 +211,11 @@ let hoveredCourse;
 let locatedCourse;
 let outcomeCode;
 
-const getCourse = (code) => catalog.get(code) ?? { code, name: code };
+function getCourse(code) {
+  const course = catalog.get(code) ?? { code, name: code };
+  const groups = prerequisiteGroupsAt(formerCodes[code] ?? code, scheduled.get(code), course.groups);
+  return groups === course.groups ? course : { ...course, groups };
+}
 const actualCode = (code) => scheduled.has(code) ? code
   : equivalentPlacements.get(formerCodes[code] ?? code) ?? (scheduled.has(formerCodes[code]) ? formerCodes[code] : code);
 const creditCode = (code) => courseCredit(archive, code, equivalents);
@@ -879,7 +886,7 @@ function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
   byId('place-course').textContent = atTerm ? 'Move course' : 'Add course';
   updateContributions(byId('detail-contributions'), code);
   const groups = locked ? [] : missingGroups(course, atTerm, prerequisites, prerequisiteOverrides);
-  const overrideCount = prerequisiteOverrides[code]?.length ?? 0;
+  const overrideCount = (course.groups ?? []).filter((group) => isPrerequisiteOverridden(prerequisiteOverrides, code, group)).length;
   const status = byId('detail-status');
   byId('detail-code').textContent = code;
   byId('detail-title').textContent = course.name;
@@ -932,6 +939,16 @@ function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
     } else if (!calendar && record.prereqs === undefined) {
       note.append(element('p', '', 'The UW Flow snapshot has no prerequisite text for this course.'));
     }
+  }
+  const change = prerequisiteChanges[formerCodes[code] ?? code];
+  if (change) {
+    const text = change.priorGroups.flatMap(({ options }) => options).join(', ');
+    const link = element('a', '', 'Waterloo requisite change ↗');
+    link.href = change.source;
+    link.target = '_blank'; link.rel = 'noopener';
+    const history = element('p', '', `Waterloo removed the ${text} prerequisite starting ${termLabel(change.effectiveTerm)}. `);
+    history.append(link);
+    note.append(history);
   }
   if (course.manualReview) note.append(element('p', '', 'Confirm any additional conditions in the applicable calendar.'));
   const graph = byId('detail-graph');
@@ -1060,7 +1077,7 @@ function termCourse(code, term, groups) {
   card.append(withFavorite(open, code), name);
   const offering = !outcomes[code] && offeringWarning(code, term.id);
   if (offering || groups.length) card.append(warningBadge(code, term, groups, offering));
-  if (prerequisiteOverrides[code]?.length) {
+  if (course.groups?.some((group) => isPrerequisiteOverridden(prerequisiteOverrides, code, group))) {
     const override = makeButton('prerequisite-action card-override', `Review prerequisite overrides for ${code}`, 'Prereq override');
     override.addEventListener('click', () => showCourse(code, override));
     card.append(override);

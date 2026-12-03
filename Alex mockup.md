@@ -16,7 +16,8 @@ This is the feature record for the Software Engineering course planner on `alex-
 
 ## Missing prerequisites and the course graph
 
-- Show a warning on a scheduled course when its modeled prerequisites need attention. Explain what is missing or which course needs an earlier term in the warning’s hover or focus text.
+- Show a warning when a required prerequisite is missing, in the same term, or in a later term. Name the prerequisite and its scheduled term. Automatic planning flags the conflict and **Go** rejects a requested course whose prerequisite cannot be placed earlier.
+- Apply course requisite changes by effective term. ECE 409 requires ECE 358 before Fall 2025. From Fall 2025 onward, show the Waterloo change in course details.
 - Group the sidebar’s missing prerequisites by the course that needs them. Display a named course as a direct requirement and alternatives as a choice such as **Choose 1 of 3**. Show outstanding choices and let users drag them into the schedule.
 - Let students mark an unmet group fulfilled for one dependent course. Show the override in the graph, allow removing it, and have both solvers use the exception without awarding course credit.
 - Keep the sidebar one prerequisite level deep for each scheduled course. If adding a course creates its own missing prerequisites, create a bucket for that course. Hide the entire sidebar section when there are zero buckets.

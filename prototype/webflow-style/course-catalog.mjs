@@ -1,5 +1,5 @@
 import { sampleCatalog } from './calendar.mjs';
-import { parseCoursePrerequisites } from './model.mjs';
+import { parseCoursePrerequisites, prerequisiteChanges } from './model.mjs';
 import snapshot from './uwflow-courses.json' with { type: 'json' };
 
 export const catalogDate = snapshot.asOf;
@@ -24,7 +24,7 @@ export function calendarWithAliases(calendar) {
 function dumpPrerequisites(code, record, known) {
   const { prereqs, prereqCodes = [] } = record;
   const parsed = parseCoursePrerequisites(prereqs);
-  const [head, ...conditions] = prereqs?.split(';') ?? [];
+  const [head, ...conditions] = prereqs?.split(/;|,\s*(?=level at least\b)/i) ?? [];
   // A separate restriction can qualify an otherwise complete course expression.
   const independentConditions = conditions.length && conditions.every((condition) =>
     !/^\s*(?:or|and|either)\b/i.test(condition) && !parseCoursePrerequisites(condition).references.length);
@@ -65,11 +65,14 @@ export function createCourseCatalog(archive, additionalCourses = {}, calendarRec
     const record = snapshot.courses[canonical];
     const sample = sampleCatalog.get(code);
     const calendar = calendarRecords[code];
+    const change = prerequisiteChanges[canonical];
     const course = {
       code, name: archive[code]?.[0] ?? record?.name ?? additionalCourses[code]?.[0] ?? sample?.name ?? code,
       record, calendar, aliases: aliasesByCourse.get(canonical) ?? [],
     };
-    if (calendar) Object.assign(course, calendarPrerequisites(code, calendar.prerequisites));
+    // The dump still links ECE 358 after Waterloo removed it from ECE 409.
+    if (change) Object.assign(course, { groups: change.currentGroups, manualPrerequisites: true });
+    else if (calendar) Object.assign(course, calendarPrerequisites(code, calendar.prerequisites));
     else if (record) {
       Object.assign(course, dumpPrerequisites(canonical, record, codes));
       if (record.prereqs === undefined && !course.references.length) course.groups ??= sample?.groups;

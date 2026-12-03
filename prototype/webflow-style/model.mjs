@@ -153,6 +153,20 @@ export function courseStatus(code, target, scheduled) {
   return 'planned';
 }
 
+export const prerequisiteChanges = {
+  'ECE 409': {
+    effectiveTerm: '2025-fall',
+    priorGroups: [{ count: 1, options: ['ECE 358'] }],
+    currentGroups: [],
+    source: 'https://uwaterloo.ca/secretariat/sites/default/files/uploads/documents/2025-01-28-senate-undergraduate-meeting-book-website_part2.pdf#page=158',
+  },
+};
+
+export function prerequisiteGroupsAt(code, term, groups) {
+  const change = prerequisiteChanges[code];
+  return change && termOrder(term) < termOrder(change.effectiveTerm) ? change.priorGroups : groups;
+}
+
 export function prerequisiteKey({ count, options }) {
   const sortedOptions = [...options].sort();
   return JSON.stringify([count, ...sortedOptions]);

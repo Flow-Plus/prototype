@@ -1,7 +1,7 @@
 import { courseCredit, termOrder } from './calendar.mjs';
 import { degreeCourseSets, evaluateDegree, planningRules, requiredCodes } from './degree.mjs';
 import { allowsOffering, byRatings, hasOfferingData, offeringWarning, offerings, offeringStatus, ratings } from './ratings.mjs';
-import { isAcademicCourse, maxTermTarget, requiredPrerequisiteGroups } from './model.mjs';
+import { explainMissing, isAcademicCourse, maxTermTarget, prerequisiteGroupsAt, requiredPrerequisiteGroups } from './model.mjs';
 
 export const opinions = {
   required: { symbol: '✓', label: 'Must take', score: 0 },
@@ -65,11 +65,12 @@ function searchPlan({
     return earliest;
   };
   const fulfilled = (state, code, term) => termOrder(position(state, code)) < termOrder(term);
-  const courseGroups = (code) => requiredPrerequisiteGroups(code, groups[code] ?? groups[canonical(code)], prerequisiteOverrides);
+  const courseGroups = (code, term) => requiredPrerequisiteGroups(code,
+    prerequisiteGroupsAt(formerCodes[code] ?? code, term, groups[code] ?? groups[canonical(code)]), prerequisiteOverrides);
+  const unmetPrerequisites = (state, code, term) => courseGroups(code, term).filter(({ options, count }) =>
+    options.filter((option) => fulfilled(state, option, term)).length < count);
   const warnings = (state) => [...state].filter(([code, term]) =>
-    outcomes[code] !== 'passed' && outcomes[code] !== 'failed' && courseGroups(code).some(({ options, count }) =>
-      options.filter((option) => fulfilled(state, option, term)).length < count,
-    ),
+    outcomes[code] !== 'passed' && outcomes[code] !== 'failed' && unmetPrerequisites(state, code, term).length,
   );
   const misses = (state) => requested.filter((code) => !position(state, code));
   const planScore = (state) => [...state.keys()].reduce((sum, code) => sum + score(code), 0);
@@ -93,7 +94,7 @@ function searchPlan({
 
     function withPrerequisites(base, code, term, trail) {
       let result = base;
-      for (const group of courseGroups(code)) {
+      for (const group of courseGroups(code, term)) {
         const options = group.options;
         const earlier = options.filter((option) => fulfilled(result, option, term));
         const satisfied = requestsOnly ? [...new Map(earlier.map((c) => [credit(c), c])).values()] : earlier;
@@ -161,7 +162,7 @@ function searchPlan({
           bestPlacement = result;
           placementRank = rank;
         }
-        if (!courseGroups(code).length || result.size === base.size + 1) break;
+        if (result.size === base.size + 1) break;
       }
       return bestPlacement ?? null;
     }
@@ -315,7 +316,9 @@ function searchPlan({
   }
   for (const [code, term] of warnings(best.state)) {
     const label = timeline.find(({ id }) => id === term)?.label ?? term;
-    issues.push(`${code} needs an earlier prerequisite before ${label}.`);
+    const missing = unmetPrerequisites(best.state, code, term);
+    const placements = new Map(missing.flatMap(({ options }) => options.map((option) => [option, position(best.state, option)])));
+    issues.push(`${code} in ${label}. ${explainMissing(missing, term, placements)}`);
   }
   const unscheduled = {};
   for (const code of misses(best.state)) {
