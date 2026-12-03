@@ -98,6 +98,15 @@ export const planCatalog = [
 export const planInfo = (id) => planCatalog.find((p) => p.id === id);
 export const availableMinors = (id) => registry.minors.filter((m) => m.major !== planInfo(id)?.major);
 export const planLabel = (p) => p.program + ' · ' + p.year + '–' + String(p.year + 1).slice(-2);
+
+export function suggestedDegreePlan({ faculty, program, major }, entryYear) {
+  const matches = planCatalog.filter((plan) => plan.faculty.toLowerCase() === faculty.toLowerCase()
+    && (plan.program.toLowerCase() === program.toLowerCase()
+      || (plan.major === plan.program && major.toLowerCase().includes(plan.major.toLowerCase()))));
+  const chronological = matches.sort((a, b) => a.year - b.year);
+  return chronological.findLast((plan) => plan.year <= entryYear) ?? chronological[0];
+}
+
 const curricula = new Map();
 export function curriculumFor(id) {
   const entry = registry.degrees[id];

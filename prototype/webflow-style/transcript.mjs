@@ -177,7 +177,7 @@ export function startCalendar({ range, entryYear, sequence, targets, records = [
   }
   return {
     setup, yearRange: range, plan: !records.length || curriculum === 'none' ? plan : preloadCore(plan, terms, futureCoreStart(records, currentTerm)), equivalents: curriculumFor(curriculum).equivalents,
-    hideZero: Boolean(curriculumFor(curriculum).regular), targets, outcomes, courses, termDetails: { notes }, autoMode: false,
+    hideZero: Boolean(curriculumFor(curriculum).regular), targets, outcomes, courses, termDetails: { notes },
   };
 }
 

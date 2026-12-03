@@ -1,15 +1,42 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { scheduleRequested } from './auto-plan.mjs';
-import { courseCredit, terms } from './calendar.mjs';
+import { scheduleRequested, solveAuto } from './auto-plan.mjs';
+import { courseCredit, createTerms, isTermLocked, solverLockCutoff, terms } from './calendar.mjs';
 import { calendarWithAliases, createCourseCatalog, formerCodes } from './course-catalog.mjs';
+import { curriculumFor, suggestedDegreePlan } from './curricula.mjs';
 import { offeringStatus, ratingLabel } from './ratings.mjs';
 import calendar from './calendar-courses-2026.json' with { type: 'json' };
 import psychology from './psychology-courses.json' with { type: 'json' };
+import historicalCalendar from './calendar-courses.json' with { type: 'json' };
 
 const archive = calendarWithAliases(calendar);
 const catalog = createCourseCatalog(archive, psychology.courses, psychology.details['2026']);
+
+test('a blank Software Engineering calendar can solve from its historical entry term', () => {
+  const profile = { faculty: 'Engineering', major: 'Software Engineering', program: 'Software Engineering, Honours', startTerm: '2023-fall' };
+  const degree = suggestedDegreePlan(profile, 2023);
+  assert.equal(degree.id, 'se-2024');
+  const setup = { curriculum: degree.id, entryYear: 2023, currentTerm: '2026-fall', profile };
+  const timeline = createTerms({ start: 2023, end: 2028 }, setup);
+  const cutoff = solverLockCutoff(setup, new Date(2026, 11, 3));
+  const lockedTerms = timeline.filter(({ id }) => isTermLocked(id, {}, cutoff)).map(({ id }) => id);
+  const historical = calendarWithAliases(historicalCalendar);
+  const courseCatalog = createCourseCatalog(historical, psychology.courses, psychology.details['2024']);
+  const requirements = curriculumFor(degree.id);
+  const result = solveAuto({
+    timeline, lockedTerms, activeTerms: timeline.map(({ id }) => id),
+    targets: Object.fromEntries(timeline.map(({ id, target }) => [id, target])),
+    plan: Object.fromEntries(timeline.map(({ id }) => [id, []])),
+    requirements, archive: historical, formerCodes, equivalents: { ...formerCodes, ...requirements.equivalents },
+    groups: Object.fromEntries([...courseCatalog].filter(([, course]) => course.groups).map(([code, course]) => [code, course.groups])),
+    disabled: ['demo-course'], preferences: { 'ENGL 109': 'required' },
+  });
+  assert.deepEqual(result.unmet, []);
+  assert.equal(result.fits, true);
+  assert.equal(result.suggestions.find(([code]) => code === 'CS 137')?.[1], '2023-fall');
+  assert.ok(result.suggestions.some(([code]) => code === 'ENGL 109'));
+});
 
 test('renamed courses share rating evidence and use the same calendar credit', () => {
   const course = catalog.get('MSE 343');

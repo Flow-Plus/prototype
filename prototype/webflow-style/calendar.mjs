@@ -44,6 +44,7 @@ export function currentTermId(date = new Date()) {
 }
 
 export function solverLockCutoff(setup, date = new Date()) {
+  if (!setup?.imported) return -Infinity;
   return Math.max(termOrder(currentTermId(date)), setup?.solveFrom ?? -Infinity, termOrder(setup?.currentTerm) ?? -Infinity);
 }
 

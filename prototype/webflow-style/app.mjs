@@ -1,10 +1,9 @@
 import { searchable } from './picker.mjs';
-import { scheduleRequested } from './auto-plan.mjs';
 import { attachComparison } from './compare.mjs';
 import psychologyCourses from './psychology-courses.json' with { type: 'json' };
-import { courseCredit, createTerms, currentTermId, firstPlanYear, initialPlan, isTermLocked, lastPlanYear, preloadCore, sampleCatalog, solverLockCutoff, termLabel, termOrder, termYear } from './calendar.mjs';
+import { courseCredit, createTerms, currentTermId, initialPlan, isTermLocked, preloadCore, sampleCatalog, solverLockCutoff, termLabel, termOrder, termYear } from './calendar.mjs';
 import {
-  countableSchedule, courseStatus, explainMissing, groupProgress, indexPlan, isAcademicCourse, isPinned,
+  clearedPlan, countableSchedule, courseStatus, explainMissing, groupProgress, indexPlan, isAcademicCourse, isPinned,
   maxTermTarget, missingGroups, outcomeLabels,
   placeCourse, planWithLockedSuggestions, profileThroughLevel, readOutcomes, readPlan, readTermDetails, readTermTargets, readYearRange, removeCourse,
 } from './model.mjs';
@@ -60,7 +59,7 @@ const requirements = addMinor({ ...programRequirements, equivalents,
   program: setup?.curriculum === 'none' ? setup.profile.program : programRequirements.program,
   calendar: setup?.curriculum === 'none' ? 'Course history' : programRequirements.calendar,
   manualReview: setup?.curriculum === 'none' ? [] : programRequirements.manualReview, rules: programRequirements.rules.filter((rule) =>
-  setup?.curriculum !== 'none' && (!setup?.curriculum || rule.id !== 'demo-course')) }, archive, minor);
+    setup?.curriculum !== 'none' && rule.id !== 'demo-course') }, archive, minor);
 const pageSize = 30;
 const byId = (id) => document.getElementById(id);
 const dialog = byId('course-dialog');
@@ -69,15 +68,12 @@ const outcomeDialog = byId('outcome-dialog');
 const termEditor = byId('term-editor');
 const entryTitle = byId('term-entry-title');
 const entryBody = byId('term-entry-body');
-const startYear = byId('start-year');
-const endYear = byId('end-year');
 const degreeButton = byId('open-degree-check');
 const search = byId('course-search');
 search.value = view.search ?? '';
 const courseList = byId('catalog-list');
 const favoritesList = byId('favorites-list');
 const board = byId('term-board');
-const autoSwitch = byId('auto-mode');
 const opinionsDialog = byId('opinions-dialog');
 const termsById = new Map();
 const statusText = { planned: 'In plan', missing: 'Unscheduled', late: 'Needs an earlier term', failed: 'Failed' };
@@ -119,10 +115,14 @@ const searchRows = [...catalog.values()].map((course) => {
 });
 
 let yearRange = readYearRange(saved?.yearRange);
-for (const id of Object.keys({ ...profile?.plan, ...saved?.plan, ...saved?.targets })) {
-  const year = termYear(id);
-  if (year !== undefined && !termsById.has(id)) registerTerms({ start: year, end: year });
+function includeCalendarYears(ids) {
+  const years = ids.map(termYear).filter((year) => year !== undefined);
+  yearRange = {
+    start: Math.min(yearRange.start, ...years),
+    end: Math.max(yearRange.end, ...years),
+  };
 }
+includeCalendarYears([...Object.keys({ ...profile?.plan, ...saved?.plan, ...saved?.targets, ...setup?.levels }), setup?.profile?.startTerm]);
 registerTerms(yearRange);
 let plan = saved?.plan ? readPlan(readImportedPlan(saved, setup), timeline()) : startingPlan();
 let termLocks = saved?.termLocks ?? {};
@@ -139,8 +139,6 @@ let disabledRules = new Set(requirements.rules.filter(({ id, replaces }) =>
 ).map(({ id }) => id));
 let preferences = readOpinions(saved?.preferences);
 let requestPrerequisites = new Set(saved?.requestPrerequisites ?? []);
-let appliedRequests = new Set(saved?.appliedRequests ?? Object.keys(saved?.preferences ?? {}).filter((c) => saved.preferences[c] === 'required'));
-let autoMode = saved?.autoMode === true;
 let autoSeed = Number.isSafeInteger(saved?.autoSeed) ? saved.autoSeed : 0;
 const historyEntries = Array.isArray(saved?.history) ? saved.history : [];
 let historyPoint = Number.isInteger(saved?.historyPoint) ? saved.historyPoint : -1;
@@ -235,26 +233,21 @@ function plannerTargets(raw, resetOpenTerms) {
   return values;
 }
 
-function inYearRange(year) {
-  return year >= yearRange.start && year <= yearRange.end;
-}
-
-function placementOptions(label, required, currentTerm) {
-  const choices = timeline().filter((term) => inYearRange(term.year) || term.id === currentTerm);
-  return termOptions(choices, label, required);
+function placementOptions(label, required) {
+  return termOptions(timeline(), label, required);
 }
 
 function solveInputs() {
   return { plan, targets, outcomes, yearRange, termDetails: { titles: termTitles, notes: termNotes },
-    disabledRules: [...disabledRules], minor, autoSeed, preferences, appliedRequests: [...appliedRequests], requestPrerequisites: [...requestPrerequisites], termLocks, equivalents,
-    catalogRevision: catalogDate, offeringRevision: offeringHistory.retrieved };
+    disabledRules: [...disabledRules], minor, autoSeed, preferences, requestPrerequisites: [...requestPrerequisites], termLocks, equivalents,
+    catalogRevision: catalogDate, offeringRevision: offeringHistory.retrieved, automatic: true };
 }
 
 function calendarSnapshot() {
   const courses = [...indexPlan(planWithLockedSuggestions(plan, termLocks)).keys()]
     .filter((code) => getCourse(code).name !== sampleCatalog.get(code)?.name)
     .map((code) => ({ code, name: getCourse(code).name }));
-  return { ...solveInputs(), setup, minor, courses, autoMode, hideZero, history: historyEntries,
+  return { ...solveInputs(), setup, minor, courses, hideZero, history: historyEntries,
     historyPoint, profileRevision: profile?.revision };
 }
 
@@ -435,8 +428,6 @@ function requestCourseButton(code) {
 }
 
 function setOpinion(code, value) {
-  const wasRequested = preferences[code] === 'required';
-  if (value !== 'required') appliedRequests.delete(code);
   if (value === 'neutral') delete preferences[code];
   else preferences[code] = value;
   for (const button of document.querySelectorAll(`[data-opinion-code="${CSS.escape(code)}"]`)) {
@@ -446,10 +437,7 @@ function setOpinion(code, value) {
     button.setAttribute('aria-pressed', String(value === 'required'));
     button.textContent = value === 'required' ? '✓' : '+';
   }
-  savePlan();
-  byId('request-feedback').hidden = true;
-  if (autoMode && value !== 'required' && !wasRequested) scheduleAuto();
-  else renderRequests();
+  saveEdit();
   if (opinionsDialog.open && !dialog.open) showOpinionList();
 }
 
@@ -457,13 +445,12 @@ function renderRequests() {
   if (drag?.source?.id === 'requests-section') return;
   const codes = Object.keys(preferences).filter((code) => preferences[code] === 'required');
   byId('request-count').textContent = codes.length;
-  byId('request-go').disabled = !codes.length;
   const manual = indexPlan(plan);
   const added = [...requestPrerequisites].filter((code) => !codes.includes(code) && manual.has(code));
   const items = [...codes, ...added].map((code) => {
     const prerequisite = added.includes(code);
     const term = termsById.get(scheduled.get(actualCode(code)));
-    const failure = autoSolving || !appliedRequests.has(code) ? null : autoResult?.unscheduled[code];
+    const failure = autoSolving ? null : autoResult?.unscheduled[code];
     const item = element('div', `request-item${prerequisite ? ' added-prerequisite' : failure ? ' unplaced' : ''}`);
     makeDraggable(item, code);
     const grip = element('span', 'drag-handle');
@@ -474,45 +461,12 @@ function renderRequests() {
     remove.addEventListener('click', () => setOpinion(code, 'neutral'));
     item.append(grip, open);
     if (!prerequisite) item.append(remove);
-    item.append(element('span', 'request-status', prerequisite ? 'Added prerequisite · ' + term?.label : failure ?? term?.label ?? 'Ready to schedule'));
+    item.append(element('span', 'request-status', prerequisite ? 'Added prerequisite · ' + term?.label
+      : failure ?? term?.label ?? (autoSolving ? 'Finding a term…' : 'Waiting for a complete plan')));
     return item;
   });
   byId('request-list').replaceChildren(...(items.length ? items : [element('p', 'quiet-message', 'Drop a must-take course here to let the solver choose its term.')]));
 }
-
-byId('request-go').onclick = () => {
-  const feedback = byId('request-feedback');
-  feedback.hidden = false;
-  try {
-    refreshLockDate();
-    const requested = Object.keys(preferences).filter((code) => preferences[code] === 'required');
-    if (!requested.length) { feedback.textContent = 'Choose a course to schedule.'; return; }
-    const result = scheduleRequested({ ...solverData(), requirements, archive, preferences });
-    if (result.missing.length) {
-      feedback.textContent = 'Could not fit ' + result.missing.join(', ') + ' with its prerequisites. Check open term targets, offerings, and earlier placements.';
-      return;
-    }
-    for (const [code, id] of result.placements) {
-      plan = placeCourse(plan, code, id);
-      if (preferences[code] !== 'required') requestPrerequisites.add(code);
-    }
-    appliedRequests = new Set(Object.keys(preferences).filter((c) => preferences[c] === 'required'));
-    const added = result.placements.length;
-    feedback.textContent = added ? `Added ${added} course ${added === 1 ? 'placement' : 'placements'}.`
-      : 'The requested courses and their known prerequisites are already scheduled.';
-    const manual = [...new Set([...requested, ...result.placements.map(([code]) => code)])]
-      .filter((code) => getCourse(code).manualReview !== false);
-    if (manual.length) feedback.textContent += ' Review calendar conditions for ' + manual.join(', ') + '.';
-    const unknown = result.placements.filter(([code, term]) => offeringStatus(code, term) === 'unknown')
-      .map(([code]) => code);
-    if (unknown.length) feedback.textContent += ' Confirm offerings for ' + unknown.join(', ') + '.';
-    saveEdit();
-  } catch {
-    feedback.textContent = 'Scheduling could not finish. Try again.';
-  } finally {
-    renderRequests();
-  }
-};
 
 function moveToRequests(code, fromTerm) {
   code = actualCode(code);
@@ -529,7 +483,6 @@ function moveToRequests(code, fromTerm) {
     plan = removeCourse(plan, code, outcomes);
   }
   setOpinion(code, 'required');
-  renderPlan();
   announce(`${code} moved to Schedule for Me.`);
 }
 
@@ -561,19 +514,23 @@ function renderSolverOfferings() {
 }
 
 function renderAutoStatus() {
-  byId('auto-toolbar').hidden = !autoMode;
   byId('auto-progress').hidden = !autoSolving;
   byId('solver-seed').value = autoSeed;
   byId('prev-seed').disabled = autoSeed <= 0;
   byId('next-seed').disabled = autoSeed >= 2147483647;
   byId('auto-status').textContent = autoSolving ? 'Solving your plan…' : autoError ? 'Could not complete this solve. Try another seed.'
-    : autoResult?.fits ? `Plan ready · ${autoResult.met} of ${autoResult.total} rules met`
+    : autoResult?.fits ? (autoResult.total ? `Plan ready · ${autoResult.met} of ${autoResult.total} rules met` : 'Plan ready')
       : autoResult ? "Can't fit within target." : 'Ready to solve';
   const list = element('ul');
   if (!autoSolving && autoResult && !autoResult.fits) {
     for (const [code, reason] of Object.entries(autoResult.unscheduled)) list.append(element('li', '', `${code} · ${reason}`));
     for (const issue of autoResult.issues) list.append(element('li', '', issue));
-    if (autoResult.unmet.length) list.append(element('li', '', `Unmet requirements: ${autoResult.unmet.join(', ')}.`));
+    if (autoResult.unmet.length) {
+      list.append(element('li', '', 'Unmet requirements · ' + autoResult.unmet.join(', ')));
+      const levels = new Set(requirements.rules.filter(({ title }) => autoResult.unmet.includes(title)).map(({ level }) => level));
+      const blocked = timeline().filter(({ id, level }) => level && levels.has(level) && locked(id));
+      if (blocked.length) list.append(element('li', '', `Locked terms with unmet requirements · ${blocked.map(({ label }) => label).join(', ')}`));
+    }
     for (const changes of autoResult.alternatives) {
       const settings = Object.entries(changes).map(([id, count]) => `${termLabel(id)} to ${count}`);
       list.append(element('li', 'target-advice', `A plan fits if you change ${settings.join(' and ')}.`));
@@ -590,8 +547,10 @@ function renderAutoStatus() {
     }
   }
   renderHistory(byId('solve-history'), historyEntries, historyPoint, restoreHistory);
-  if (autoMode) renderSolverOfferings();
-  byId('auto-issues').replaceChildren(...(list.childElementCount ? [list] : []));
+  renderSolverOfferings();
+  const issues = byId('auto-issues');
+  issues.dataset.state = autoResult?.fits ? 'review' : 'error';
+  issues.replaceChildren(...(list.childElementCount ? [list] : []));
 }
 
 function holdSuggestion(code, id) {
@@ -620,7 +579,7 @@ function toggleTermLock(id) {
 
 function updateLockCutoff() {
   const previous = lockCutoff;
-  lockCutoff = solverLockCutoff(setup);
+  lockCutoff = solverLockCutoff(setup ?? (profile && { imported: true }));
   for (const [id, lock] of Object.entries(termLocks)) {
     if (lock.locked === undefined && !locked(id)) delete termLocks[id];
   }
@@ -637,28 +596,26 @@ function refreshLockDate() {
 
 function saveEdit() {
   savePlan();
-  if (autoMode) scheduleAuto();
-  else renderPlan();
+  scheduleAuto();
 }
 
 function solverData() {
   const terms = timeline();
   return {
     plan: planWithLockedSuggestions(plan, termLocks), timeline: terms, lockedTerms: lockedTermIds(),
-    activeTerms: terms.filter((term) => inYearRange(term.year)).map(({ id }) => id),
+    activeTerms: terms.map(({ id }) => id),
     targets, notes: Object.fromEntries(Object.entries(termNotes).map(([id, notes]) => [id, notes.length])),
-    outcomes, preferences: Object.fromEntries(Object.entries(preferences).filter(([c, v]) => v !== 'required' || appliedRequests.has(c))), disabled: [...disabledRules], equivalents, seed: autoSeed,
+    outcomes, preferences, disabled: [...disabledRules], equivalents, seed: autoSeed,
     groups: solverGroups, formerCodes,
   };
 }
 
 function scheduleAuto() {
-  if (!autoMode) return;
   refreshLockDate();
   autoResult = undefined;
   autoSolving = true;
-  renderPlan();
   autoError = false;
+  renderPlan();
   renderAutoStatus();
   byId('auto-progress').value = 0;
   autoRunner.run(solverData(), (progress) => { byId('auto-progress').value = progress; }, (result) => {
@@ -714,9 +671,6 @@ function findPlacement(code) {
 function locateCourse(code) {
   const placement = findPlacement(code);
   if (!placement) return;
-  if (!inYearRange(placement.term.year)) {
-    showYears(Math.min(yearRange.start, placement.term.year), Math.max(yearRange.end, placement.term.year));
-  }
   if (hideZero && !board.querySelector(`[data-term="${placement.term.id}"]`)) {
     hideZero = false;
     byId('hide-zero').checked = false;
@@ -916,7 +870,7 @@ function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
 function addOrMove(code, target) {
   code = actualCode(code);
   const fixed = planWithLockedSuggestions(plan, termLocks);
-  if (autoMode && isAcademicCourse(code) && !fixed[target]?.includes(code)
+  if (isAcademicCourse(code) && !fixed[target]?.includes(code)
       && fixed[target]?.filter(isAcademicCourse).length + (termNotes[target]?.length ?? 0) >= targets[target]) {
     announce(`${termsById.get(target).label} has no room for another pinned course.`);
     return;
@@ -937,14 +891,13 @@ function removeFromPlan(code) {
   const next = removeCourse(plan, code, outcomes);
   const released = releaseSuggestion(code);
   if (next === plan && !released) {
-    if (autoMode && scheduled.has(code) && !pinned(code)) setOpinion(code, 'banned');
+    if (scheduled.has(code) && !pinned(code)) setOpinion(code, 'banned');
     return;
   }
   plan = next;
-  requestPrerequisites.delete(code); appliedRequests.delete(code);
+  requestPrerequisites.delete(code);
   delete outcomes[code];
-  if (autoMode && isAcademicCourse(code)) preferences[code] = 'banned';
-  else if (preferences[code] === 'required') delete preferences[code];
+  if (isAcademicCourse(code)) preferences[code] = 'banned';
   saveEdit();
   announce(`${code} removed from the plan.`);
 }
@@ -1000,7 +953,7 @@ function termCourse(code, term, groups) {
   const course = getCourse(code);
   const card = element('div', 'term-course');
   const manual = plan[term.id].includes(code);
-  if (autoMode && !manual) card.classList.add('auto-suggestion');
+  if (!manual && !locked(term.id)) card.classList.add('auto-suggestion');
   makeDraggable(card, code);
   const grip = element('span', 'drag-handle');
   grip.setAttribute('aria-hidden', 'true');
@@ -1027,17 +980,15 @@ function termCourse(code, term, groups) {
     expected.title = 'Required by the degree calendar. This placement has no recorded outcome.';
     card.append(expected);
   }
-  if (autoMode) {
-    const pin = makeButton('term-pin', pinned(code) ? `${code} is locked` : `${manual ? 'Unpin' : 'Pin'} ${code}`, '📌');
-    pin.setAttribute('aria-pressed', String(manual));
-    pin.title = outcome ? 'Recorded placement' : manual ? 'Move to Schedule for Me' : 'Pin to this term';
-    pin.disabled = Boolean(outcome);
-    pin.addEventListener('click', () => {
-      if (manual) moveToRequests(code, true);
-      else addOrMove(code, term.id);
-    });
-    card.append(pin);
-  }
+  const pin = makeButton('term-pin', pinned(code) ? `${code} is locked` : `${manual ? 'Unpin' : 'Pin'} ${code}`, '📌');
+  pin.setAttribute('aria-pressed', String(manual));
+  pin.title = outcome ? 'Recorded placement' : manual ? 'Move to Schedule for Me' : 'Pin to this term';
+  pin.disabled = Boolean(outcome);
+  pin.addEventListener('click', () => {
+    if (manual) moveToRequests(code, true);
+    else addOrMove(code, term.id);
+  });
+  card.append(pin);
   const menu = makeButton('course-outcome-menu', `Change status for ${code} in ${term.label}`, '⋯');
   menu.setAttribute('aria-haspopup', 'dialog');
   menu.addEventListener('click', () => showOutcomeMenu(code));
@@ -1129,7 +1080,7 @@ function saveTermEdit(remove = false) {
   }
   termEditor.close();
   savePlan();
-  if (autoMode && kind === 'note') scheduleAuto();
+  if (kind === 'note') scheduleAuto();
   else renderBoard();
   const cell = board.querySelector(`[data-term="${term.id}"]`);
   (cell.querySelector(focus) ?? cell.querySelector('.term-title')).focus({ preventScroll: true });
@@ -1147,7 +1098,7 @@ function renderSlotResults() {
     button.append(element('strong', '', code), element('span', '', name));
     button.onclick = () => {
       const id = slotTerm.id;
-      if (autoMode && targets[id] === 0 && isAcademicCourse(code)) {
+      if (targets[id] === 0 && isAcademicCourse(code)) {
         const pinnedCourses = planWithLockedSuggestions(plan, termLocks)[id].filter(isAcademicCourse).length;
         targets[id] = pinnedCourses + (termNotes[id]?.length ?? 0) + 1;
       }
@@ -1171,7 +1122,7 @@ function courseSlot(term, slot, zero) {
     `Add course in ${term.label}${zero ? '' : `, slot ${slot + 1}`}`);
   const plus = element('span', zero ? 'empty-plus' : '', '+');
   plus.setAttribute('aria-hidden', 'true');
-  item.append(plus, element('span', '', zero && autoMode ? 'Add course and increase target' : 'Add course'));
+  item.append(plus, element('span', '', zero ? 'Add course and increase target' : 'Add course'));
   item.onclick = () => {
     slotTerm = term;
     byId('slot-title').textContent = `Add a course to ${term.label}`;
@@ -1286,11 +1237,11 @@ function renderBoard() {
   const grid = document.createDocumentFragment();
   const terms = timeline();
   const firstTerm = setup?.records?.[0]?.id ?? setup?.profile?.startTerm ?? terms.find((term) => term.level)?.id;
-  const visible = terms.filter((term) => inYearRange(term.year)
-    && (termOrder(term.id) >= (termOrder(firstTerm) ?? -Infinity) || displayPlan[term.id].length || termNotes[term.id]?.length)
-    && (!hideZero || term.level || term.id === (setup?.currentTerm ?? currentTermId())));
+  const visible = terms.filter((term) => displayPlan[term.id].length || termNotes[term.id]?.length
+    || (termOrder(term.id) >= (termOrder(firstTerm) ?? -Infinity)
+      && (!hideZero || term.level || term.id === (setup?.currentTerm ?? currentTermId()))));
   for (const term of visible) grid.append(renderTerm(term));
-  if (!visible.length) grid.append(element('p', 'quiet-message', 'No terms are visible in these years. Adjust the year range or show non-study terms.'));
+  if (!visible.length) grid.append(element('p', 'quiet-message', 'Show non-study terms to see more of the calendar.'));
   const years = [...new Set(visible.map((term) => term.year))];
   byId('jump-year').replaceChildren(...years.map((year) => new Option(year, year)));
   board.replaceChildren(grid);
@@ -1457,10 +1408,10 @@ function renderPlan() {
   const focusTerm = focused.closest('[data-term]')?.dataset.term;
   displayPlan = planWithLockedSuggestions(plan, termLocks);
   const fixed = indexPlan(displayPlan);
-  if (autoMode && autoResult) {
+  if (autoResult) {
     for (const [code, term] of autoResult.suggestions) {
       const limit = targets[term] - (termNotes[term]?.length ?? 0);
-      if (!locked(term) && !fixed.has(code) && preferences[code] !== 'banned' && inYearRange(termsById.get(term).year)
+      if (!locked(term) && !fixed.has(code) && preferences[code] !== 'banned'
           && displayPlan[term].filter(isAcademicCourse).length < limit) displayPlan[term].push(code);
     }
   }
@@ -1489,35 +1440,6 @@ function renderPlan() {
     .querySelector(`[data-term="${CSS.escape(focusTerm)}"] [aria-label="${CSS.escape(focusLabel)}"]`)?.focus({ preventScroll: true });
 }
 
-function showYears(start, end) {
-  yearRange = { start, end };
-  startYear.value = start;
-  endYear.value = end;
-  for (const { id, target } of registerTerms(yearRange)) {
-    plan[id] = [];
-    targets[id] = target;
-  }
-  saveEdit();
-}
-
-for (const input of [startYear, endYear]) {
-  input.min = firstPlanYear;
-  input.max = lastPlanYear;
-  input.addEventListener('input', () => endYear.setCustomValidity(''));
-}
-startYear.value = yearRange.start;
-endYear.value = yearRange.end;
-byId('year-range').addEventListener('submit', (event) => {
-  event.preventDefault();
-  if (startYear.valueAsNumber > endYear.valueAsNumber) {
-    endYear.setCustomValidity('Enter an end year on or after the start year.');
-    endYear.reportValidity();
-    return;
-  }
-  showYears(startYear.valueAsNumber, endYear.valueAsNumber);
-  announce(`Showing ${yearRange.start} through ${yearRange.end}.`);
-});
-
 entryTitle.addEventListener('input', () => entryTitle.setCustomValidity(''));
 byId('close-term-editor').addEventListener('click', () => termEditor.close());
 byId('remove-term-note').addEventListener('click', () => saveTermEdit(true));
@@ -1538,28 +1460,62 @@ byId('warning-summary').addEventListener('click', () => {
   first?.scrollIntoView({ block: 'center', inline: 'center' });
   first?.focus({ preventScroll: true });
 });
-function replacePlan(next, message, nextOutcomes = {}) {
-  termLocks = {};
-  plan = next;
-  requestPrerequisites.clear(); appliedRequests.clear();
-  autoResult = undefined;
-  targets = plannerTargets(profile?.targets, true);
-  outcomes = readOutcomes(nextOutcomes, indexPlan(plan));
-  termNotes = {};
-  saveEdit();
-  announce(message);
+
+const clearDialog = byId('clear-dialog');
+const clearScope = byId('clear-scope');
+const clearTerm = byId('clear-term');
+const clearForm = byId('clear-form');
+
+function termsToClear() {
+  const cutoff = termOrder(clearTerm.value);
+  return new Set(timeline().filter(({ id }) =>
+    clearScope.value === 'all' || (clearScope.value === 'through' ? termOrder(id) <= cutoff : termOrder(id) > cutoff),
+  ).map(({ id }) => id));
 }
-byId('reset-plan').addEventListener('click', () => {
-  if (personal) {
-    if (profile && window.confirm('Replace your edits with the imported course plan?')) {
-      termTitles = {};
-      replacePlan(startingPlan(), 'Imported plan restored.', profile.outcomes);
+
+function updateClearScope() {
+  const all = clearScope.value === 'all';
+  byId('clear-term-field').hidden = all;
+  clearTerm.disabled = all;
+  clearForm.querySelector('button[type="submit"]').disabled = !termsToClear().size;
+  byId('clear-impact').textContent = all ? 'Course preferences and term locks will reset. The planner will solve again automatically.'
+    : 'Placements in other terms stay fixed. The planner will solve again automatically.';
+}
+
+byId('clear-plan').onclick = () => {
+  const firstTerm = setup?.records?.[0]?.id ?? setup?.profile?.startTerm ?? timeline().find(({ level }) => level)?.id;
+  const options = timeline().filter(({ id }) => termOrder(id) >= (termOrder(firstTerm) ?? -Infinity));
+  clearTerm.replaceChildren(...options.map(({ id, label, level }) => new Option([label, level].filter(Boolean).join(' · '), id)));
+  if (options.some(({ id }) => id === setup?.currentTerm)) clearTerm.value = setup.currentTerm;
+  clearScope.value = 'all';
+  updateClearScope();
+  clearDialog.showModal();
+};
+clearScope.onchange = clearTerm.onchange = updateClearScope;
+byId('cancel-clear').onclick = () => clearDialog.close();
+clearDialog.onclose = () => byId('clear-plan').focus({ preventScroll: true });
+clearForm.onsubmit = (event) => {
+  event.preventDefault();
+  const cleared = termsToClear();
+  if (!cleared.size) return;
+  const reset = clearedPlan({ plan, displayed: displayPlan, termLocks, targets, outcomes, timeline: timeline(), cleared, notes: termNotes });
+  plan = reset.plan;
+  termLocks = reset.locks;
+  targets = reset.targets;
+  if (clearScope.value === 'all') {
+    preferences = {};
+    requestPrerequisites.clear();
+  } else {
+    for (const code of reset.removed) {
+      delete preferences[code];
+      requestPrerequisites.delete(code);
     }
-  } else if (window.confirm('Replace your edits with the sample plan?')) {
-    termTitles = {};
-    replacePlan(initialPlan(timeline()), 'Sample plan restored.');
   }
-});
+  clearDialog.close();
+  saveEdit();
+  announce('Planned courses cleared. Replanning the selected terms.');
+};
+
 function showDegreeRule(id) {
   const report = byId('degree-report');
   dialogTrigger = null;
@@ -1637,7 +1593,7 @@ const degreeActions = {
   records: setup?.records,
   favoriteStar, getCourse, findPlacement, locateCourse, makeDraggable, showCourse, showDegreeRule, setRuleEnabled,
   ruleView: (id) => ruleViews[id] ??= {},
-  requestCourseButton, isAutoMode: () => autoMode, getPlan: () => displayPlan,
+  requestCourseButton, getPlan: () => displayPlan,
 };
 const updateDegreeSidebar = renderDegreeSidebar(byId('degree-course-list'), requirements, archive, degreeActions);
 const profileThrough = byId('personal-plan-through');
@@ -1658,8 +1614,6 @@ if (personal && !setup) {
   const name = throughLevel ? `Alex’s plan through ${throughLevel}` : 'Alex’s course plan';
   byId('planner-title').textContent = profile ? name : 'Personal plan unavailable';
   byId('open-sample-plan').hidden = false;
-  byId('reset-plan').textContent = 'Restore Alex’s plan';
-  byId('reset-plan').hidden = !profile;
   profileControls.hidden = !profile;
 }
 const onboarding = attachOnboarding((name, data) => switchCalendar(() => calendars.create(name, data, data.setup.imported ? { focusCurrentTerm: true } : undefined)), rememberView);
@@ -1701,25 +1655,20 @@ function restoreHistory(index) {
   if (!entry) return;
   autoRunner.cancel();
   const inputs = structuredClone(entry.inputs);
-  plan = readImportedPlan(inputs, setup);
+  yearRange = readYearRange(inputs.yearRange);
+  includeCalendarYears([...Object.keys({ ...inputs.plan, ...setup?.levels }), setup?.profile?.startTerm]);
+  termsById.clear();
+  registerTerms(yearRange);
+  plan = readPlan(readImportedPlan(inputs, setup), timeline());
   termLocks = inputs.termLocks ?? {};
-  targets = inputs.targets;
+  targets = plannerTargets(inputs.targets);
   outcomes = inputs.outcomes;
   preferences = inputs.preferences;
-  appliedRequests = new Set(inputs.appliedRequests ?? Object.keys(preferences).filter((c) => preferences[c] === 'required'));
   requestPrerequisites = new Set(inputs.requestPrerequisites ?? []);
   disabledRules = new Set(inputs.disabledRules);
   termTitles = inputs.termDetails.titles;
   termNotes = inputs.termDetails.notes;
-  yearRange = inputs.yearRange;
-  startYear.value = yearRange.start;
-  endYear.value = yearRange.end;
-  termsById.clear();
-  for (const id of Object.keys(plan)) {
-    if (!termsById.has(id)) registerTerms({ start: termYear(id), end: termYear(id) });
-  }
   autoSeed = inputs.autoSeed;
-  autoMode = autoSwitch.checked = true;
   autoError = autoSolving = false;
   historyPoint = index;
   showCachedSolve(entry);
@@ -1737,9 +1686,7 @@ if (setup) {
   if (setup.curriculum === 'none') {
     byId('calendar-link').hidden = true;
     degreeButton.hidden = !minor;
-    autoSwitch.disabled = true;
   }
-  byId('reset-plan').hidden = true;
 }
 attachComparison(setup?.curriculum ?? 'se-2024');
 
@@ -1821,15 +1768,6 @@ byId('previous-year').onclick = () => stepYear(-1);
 byId('next-year').onclick = () => stepYear(1);
 new ResizeObserver(syncYearNavigation).observe(board.parentElement);
 renderPlan();
-autoSwitch.checked = autoMode;
-autoSwitch.addEventListener('change', () => {
-  autoMode = autoSwitch.checked;
-  autoRunner.cancel();
-  autoSolving = false;
-  autoResult = undefined;
-  renderAutoStatus();
-  saveEdit();
-});
 function changeSeed(seed) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 2147483647) return;
   autoSeed = seed;
@@ -1884,8 +1822,6 @@ function currentView() {
   return {
     search: search.value, resultLimit, opinionCategory: opinionCategory.value, opinionLimit,
     profileThrough: profileThrough.value, rules: ruleViews, scroll: scrollPositions(),
-    startYear: startYear.valueAsNumber === yearRange.start ? undefined : startYear.value,
-    endYear: endYear.valueAsNumber === yearRange.end ? undefined : endYear.value,
     seedInput: byId('solver-seed').valueAsNumber === autoSeed ? undefined : byId('solver-seed').value,
     solverOfferingsOpen: byId('solver-offerings').open,
     enhancedCoursesOpen: byId('enhanced-courses').open,
@@ -1913,10 +1849,8 @@ function rememberView() {
 function restoreView() {
   byId('solver-offerings').open = Boolean(view.solverOfferingsOpen);
   byId('enhanced-courses').open = Boolean(view.enhancedCoursesOpen);
-  startYear.value = view.startYear ?? yearRange.start;
-  endYear.value = view.endYear ?? yearRange.end;
   if (view.seedInput !== undefined) byId('solver-seed').value = view.seedInput;
-  if (view.opinionsOpen && autoMode) {
+  if (view.opinionsOpen) {
     showOpinionList();
     opinionsDialog.showModal();
   }
@@ -1962,7 +1896,7 @@ function showCachedSolve(entry) {
   if (JSON.stringify(entry.result.lockedTerms ?? []) !== JSON.stringify(ids)) {
     for (const [code, id] of entry.result.suggestions) if (locked(id) && allowsOffering(code, id)) holdSuggestion(code, id);
     saveEdit();
-  } else if ((entry.inputs.minor ?? '') !== minor || entry.inputs.offeringRevision !== offeringHistory.retrieved || entry.inputs.catalogRevision !== catalogDate
+  } else if (!entry.inputs.automatic || (entry.inputs.minor ?? '') !== minor || entry.inputs.offeringRevision !== offeringHistory.retrieved || entry.inputs.catalogRevision !== catalogDate
       || JSON.stringify(entry.inputs.equivalents ?? {}) !== JSON.stringify(equivalents)) {
     scheduleAuto();
   } else {
@@ -1987,9 +1921,9 @@ checkAtMidnight();
 const restoredSolve = historyEntries[historyPoint];
 const savedInputs = restoredSolve && { ...restoredSolve.inputs, plan: readImportedPlan(restoredSolve.inputs, setup),
   termLocks: restoredSolve.inputs.termLocks ?? {}, equivalents };
-if (autoMode && restoredSolve && JSON.stringify(savedInputs) === JSON.stringify(solveInputs())) {
+if (restoredSolve && JSON.stringify(savedInputs) === JSON.stringify(solveInputs())) {
   showCachedSolve(restoredSolve);
-} else scheduleAuto();
+} else if (saved || personal) scheduleAuto();
 renderAutoStatus();
 restoreView();
 if (applyProfileUpdate || (saved && !saved.yearRange) || (setup?.imported && !saved.equivalents)) savePlan();

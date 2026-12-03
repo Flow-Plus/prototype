@@ -116,6 +116,28 @@ export function planWithLockedSuggestions(plan, termLocks = {}) {
   return fixed;
 }
 
+export function clearedPlan({ plan, displayed, termLocks, targets, outcomes, timeline, cleared, notes }) {
+  const nextPlan = { ...plan };
+  const nextLocks = { ...termLocks };
+  const nextTargets = { ...targets };
+  const removed = new Set();
+  for (const { id, target } of timeline) {
+    const fixed = plan[id];
+    if (!cleared.has(id)) {
+      const suggestions = displayed[id].filter((code) => !fixed.includes(code));
+      if (suggestions.length) nextLocks[id] = { locked: true, suggestions };
+      continue;
+    }
+
+    nextPlan[id] = fixed.filter((code) => outcomes[code]);
+    for (const code of displayed[id]) if (!outcomes[code]) removed.add(code);
+    if (termLocks[id]?.locked !== undefined || termLocks[id]?.suggestions?.length) delete nextLocks[id];
+    const recorded = nextPlan[id].filter(isAcademicCourse).length;
+    nextTargets[id] = Math.min(maxTermTarget, Math.max(target, recorded) + (target || recorded ? notes[id]?.length ?? 0 : 0));
+  }
+  return { plan: nextPlan, locks: nextLocks, targets: nextTargets, removed };
+}
+
 export function indexPlan(plan) {
   return new Map(Object.entries(plan).flatMap(([id, codes]) => codes.map((code) => [code, id])));
 }

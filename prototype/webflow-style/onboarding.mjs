@@ -1,5 +1,5 @@
 import { searchable } from './picker.mjs';
-import { availableMinors, curriculumFor, planCatalog, planInfo, planLabel } from './curricula.mjs';
+import { availableMinors, curriculumFor, planCatalog, planInfo, planLabel, suggestedDegreePlan } from './curricula.mjs';
 import { createTerms, currentTermId, firstPlanYear, lastPlanYear, preloadCore, programStreams, termOrder } from './calendar.mjs';
 import { element } from './graph.mjs';
 import { maxTermTarget, outcomeLabels } from './model.mjs';
@@ -10,8 +10,6 @@ export function attachOnboarding(createCalendar, rememberView) {
   const dialog = byId('onboarding');
   const form = byId('setup-form');
   const file = byId('transcript-file');
-  const start = byId('setup-start');
-  const end = byId('setup-end');
   const current = byId('setup-current');
   const error = byId('setup-error');
   let records = [];
@@ -26,6 +24,8 @@ export function attachOnboarding(createCalendar, rememberView) {
   const curriculum = field('curriculum');
   const syncDegree = searchable(curriculum, 'Search degree plans');
   const syncMinor = searchable(field('minor'), 'Search minors', true);
+  field('entry').min = firstPlanYear;
+  field('entry').max = lastPlanYear;
   function academicProfile() {
     return {
       faculty: field('faculty').value.trim(), program: field('program').value.trim(),
@@ -34,13 +34,11 @@ export function attachOnboarding(createCalendar, rememberView) {
   }
 
   function curriculumOptions(previous) {
-    const { program, faculty, major, startTerm } = academicProfile();
-    const year = entryCalendarYear(startTerm);
+    const profile = academicProfile();
     const options = [new Option('Choose a degree plan', ''), ...planCatalog.map((p) =>
       new Option(planLabel(p), p.id)), new Option('Plan courses without degree rules', 'none')];
     curriculum.replaceChildren(...options);
-    const match = planCatalog.find((p) => p.year === year && (p.faculty.toLowerCase() === faculty.toLowerCase()) &&
-      (p.program.toLowerCase() === program.toLowerCase() || (p.major === p.program && major.toLowerCase().includes(p.major.toLowerCase()))));
+    const match = suggestedDegreePlan(profile, entryCalendarYear(profile.startTerm));
     curriculum.value = options.some((o) => o.value === previous) ? previous : match?.id ?? '';
     syncDegree();
 
@@ -54,7 +52,7 @@ export function attachOnboarding(createCalendar, rememberView) {
     field('stream').required = Boolean(streams.length);
     if (!streams.length) return;
     const levelsByOffset = records.filter((term) => !term.work && levels.includes(term.level))
-      .map((term) => [levels.indexOf(term.level), termOrder(term.id) - termOrder(`${start.value}-fall`)]);
+      .map((term) => [levels.indexOf(term.level), termOrder(term.id) - termOrder(academicProfile().startTerm)]);
     const score = (offsets) => levelsByOffset.filter(([level, offset]) => offsets[level] === offset).length;
     const best = streams.sort((a, b) => score(b[1]) - score(a[1]))[0][0];
     field('stream').value = streams.some(([name]) => name === previous) ? previous : levelsByOffset.length ? best : '';
@@ -108,7 +106,7 @@ export function attachOnboarding(createCalendar, rememberView) {
       level.value = term.level ?? '';
       level.onchange = () => {
         sequence[term.id] = level.value;
-        const defaults = sequenceTargets(createTerms(range, { entryYear, levels: sequence, records, excludedTerms, profile: academicProfile(), curriculum: curriculum.value }), records);
+        const defaults = sequenceTargets(createTerms(range, { entryYear, levels: sequence, records, excludedTerms, profile: academicProfile(), curriculum: curriculum.value, stream: field('stream').value }), records);
         targets[term.id] = defaults[term.id];
         renderTerms();
       };
@@ -128,40 +126,36 @@ export function attachOnboarding(createCalendar, rememberView) {
     byId('setup-terms').replaceChildren(...rows);
   }
 
-  function updateRange(reset) {
-    const first = academicProfile().startTerm;
+  function updateRange(draft) {
+    const profile = academicProfile();
+    const first = profile.startTerm;
     const year = entryCalendarYear(first);
-    field('calendar-note').textContent = first ? `Entry calendar ${year}–${year + 1}. Select your entry requirements or an approved alternative.` : '';
-    if (!curriculum.value || !first || !start.validity.valid || !end.validity.valid) {
+    const degree = planInfo(curriculum.value);
+    field('calendar-note').textContent = !first ? '' : degree && degree.year !== year
+      ? `Entry calendar ${year}–${year + 1}. This plan models ${degree.year}–${degree.year + 1} requirements. Confirm that they apply to you.`
+      : `Entry calendar ${year}–${year + 1}.`;
+    if (!curriculum.value || !first || !field('entry').validity.valid) {
       range = undefined; sequence = {}; targets = {};
-      current.replaceChildren(); byId('setup-terms').replaceChildren(); return false;
+      current.replaceChildren(); byId('setup-terms').replaceChildren(); return;
     }
-    const next = { start: start.valueAsNumber, end: end.valueAsNumber };
-    if (next.start > next.end || next.end < Number(field('entry').value) || records.some(({ id }) => Number(id.slice(0, 4)) < next.start || Number(id.slice(0, 4)) > next.end)) {
-      error.textContent = 'Choose a planning range that reaches your first enrolment and includes all retained terms.';
-      return false;
-    }
-    if (!reset && next.start === range?.start && next.end === range.end) return true;
-    entryYear = next.start;
-    const inferred = (curriculum.value && curriculum.value !== 'none') ? inferSequence(next, entryYear, records, excludedTerms, curriculum.value, field('stream').value, academicProfile())
+    entryYear = records.length ? inferRange(records).start : Number(first.slice(0, 4));
+    const stream = field('stream').value;
+    const hasWork = Boolean(curriculumFor(curriculum.value).streams?.[stream]?.work?.length);
+    const inferredEnd = records.length ? inferRange(records).end : entryYear;
+    const end = Math.max(inferredEnd, entryYear + (degree?.years ?? 1) + Number(hasWork));
+    range = { start: Math.min(entryYear, Number(first.slice(0, 4))), end: Math.min(end, lastPlanYear) };
+    const inferred = curriculum.value !== 'none' ? inferSequence(range, entryYear, records, excludedTerms, curriculum.value, stream, profile)
       : Object.fromEntries(records.filter((term) => term.level && !term.work).map((term) => [term.id, term.level]));
-    const keep = !reset && next.start === range?.start;
-    sequence = keep ? { ...inferred, ...sequence } : inferred;
-    range = next;
-    const defaults = sequenceTargets(createTerms(range, { entryYear, levels: sequence, records, excludedTerms, profile: academicProfile(), curriculum: curriculum.value }), records);
-    targets = keep ? Object.fromEntries(Object.entries(defaults).map(([id, value]) => [id, targets[id] ?? value])) : defaults;
+    sequence = draft?.sequence ?? inferred;
+    const defaults = sequenceTargets(createTerms(range, { entryYear, levels: sequence, records, excludedTerms, profile, curriculum: curriculum.value, stream }), records);
+    targets = Object.fromEntries(Object.entries(defaults).map(([id, value]) => [id, draft?.targets?.[id] ?? value]));
     error.textContent = '';
     renderTerms();
-    return true;
   }
 
   function review({ records: transcriptTerms = [], program = '', ...draft } = {}) {
     records = transcriptTerms;
     excludedTerms = draft.excludedTerms ?? [];
-    const inferred = draft.range ?? (records.length ? inferRange(records) : {});
-    start.value = draft.start ?? inferred.start ?? '';
-    end.value = draft.end ?? inferred.end ?? '';
-
     const first = draft.startTerm || transcriptTerms[0]?.id;
     field('entry').value = draft.entry ?? first?.slice(0, 4) ?? '';
     field('season').value = draft.season ?? (first ? first[5].toUpperCase() + first.slice(6) : '');
@@ -180,37 +174,15 @@ export function attachOnboarding(createCalendar, rememberView) {
     byId('setup-record').textContent = summary.join(' ');
     current.replaceChildren();
     step(true);
-    if (draft.range) {
-      range = inferred;
-      entryYear = range.start;
-      sequence = draft.sequence;
-      targets = draft.targets;
-      renderTerms();
+    updateRange(draft);
+    if (range && draft.current) {
       current.value = draft.current;
       renderTerms();
-      start.value = draft.start;
-      end.value = draft.end;
       const details = byId('setup-terms').querySelectorAll('details');
       for (const i of draft.expanded ?? []) if (details[i]) details[i].open = true;
-    } else updateRange(true);
+    }
     (form.querySelector('input:invalid, select:invalid') ?? field('name')).focus();
     rememberView();
-  }
-  for (const input of [start, end]) {
-    input.min = firstPlanYear; input.max = lastPlanYear;
-    input.onchange = () => {
-      if (input === start && !records.length) {
-        if (!field('entry').value) field('entry').value = start.value;
-        deriveEnd();
-      }
-      updateRange(false);
-    };
-  }
-  function deriveEnd() {
-    if (records.length) return;
-    const plan = planInfo(curriculum.value);
-    const stream = curriculumFor(curriculum.value).streams?.[field('stream').value];
-    end.value = start.value && plan ? Number(start.value) + plan.years + Number(Boolean(stream?.work?.length)) : '';
   }
   function refreshPlanControls(minor = field('minor').value) {
     const minors = availableMinors(curriculum.value);
@@ -221,19 +193,16 @@ export function attachOnboarding(createCalendar, rememberView) {
     syncMinor();
     field('sample').parentElement.hidden = !curriculumFor(curriculum.value).sample || Boolean(records.length);
   }
-  field('entry').oninput = () => {
-    if (!records.length) { start.value = field('entry').value; deriveEnd(); }
-    updateRange(true);
-  };
-  field('season').onchange = () => updateRange(true);
+  field('entry').oninput = () => updateRange();
+  field('season').onchange = () => updateRange();
   curriculum.onchange = () => {
     const plan = planInfo(curriculum.value);
     for (const key of ['faculty', 'program', 'major']) {
       if (plan || !records.length) field(key).value = plan?.[key] ?? '';
     }
-    streamOptions(); deriveEnd(); refreshPlanControls(); updateRange(true);
+    streamOptions(); refreshPlanControls(); updateRange();
   };
-  field('stream').onchange = () => { deriveEnd(); updateRange(true); };
+  field('stream').onchange = () => updateRange();
   current.onchange = renderTerms;
   field('sample').onchange = renderTerms;
   file.onchange = async () => {
@@ -254,7 +223,7 @@ export function attachOnboarding(createCalendar, rememberView) {
   dialog.onclose = () => { generation++; file.value = ''; records = []; };
   form.onsubmit = (event) => {
     event.preventDefault();
-    if (!updateRange(false)) return;
+    if (!range) return;
     const academic = Object.entries(sequence).filter(([id, level]) => level && Object.hasOwn(targets, id)
       && Number(id.slice(0, 4)) >= range.start && Number(id.slice(0, 4)) <= range.end).sort(([a], [b]) => termOrder(a) - termOrder(b));
     const levels = Object.keys(curriculumFor(curriculum.value).coreByLevel);
@@ -275,7 +244,7 @@ export function attachOnboarding(createCalendar, rememberView) {
       if (form.hidden) return {};
       return {
         review: true, entry: field('entry').value, season: field('season').value, sample: field('sample').checked, records, ...academicProfile(), excludedTerms, curriculum: curriculum.value, stream: field('stream').value, name: byId('setup-name').value,
-        range, sequence, targets, current: current.value, start: start.value, end: end.value,
+        range, sequence, targets, current: current.value,
         expanded: [...byId('setup-terms').querySelectorAll('details')].flatMap((node, i) => node.open ? [i] : []),
       };
     },

@@ -35,11 +35,6 @@
           <button class="button subtle" id="copy-calendar" type="button">Copy</button>
           <button class="button primary" id="new-calendar" type="button">New calendar</button>
         </div>
-        <form class="year-range" id="year-range" aria-label="Schedule years">
-          <label>First planning year <input id="start-year" type="number" step="1" required></label>
-          <label>End year <input id="end-year" type="number" step="1" required></label>
-          <button class="button subtle" type="submit">Apply years</button>
-        </form>
         <div class="plan-actions">
           <div class="personal-plan-controls" id="personal-plan-controls" hidden>
             <label>Load through <select id="personal-plan-through"><option value="">All terms</option></select></label>
@@ -47,7 +42,7 @@
           </div>
           <a class="button subtle" id="open-sample-plan" href="./" hidden>Sample planner</a>
           <button class="button subtle" data-compare type="button">Compare degree plans</button>
-          <button class="button subtle" id="reset-plan" type="button"><span class="reset-icon" aria-hidden="true">↺</span> Reset sample plan</button>
+          <button class="button subtle" id="clear-plan" type="button" aria-haspopup="dialog">Clear plan</button>
         </div>
       </div>
     </header>
@@ -115,10 +110,8 @@
             </div>
           </header>
           <section class="solver-panel" aria-labelledby="solver-title">
-            <header><h2 id="solver-title">Plan solver</h2>
-              <label class="auto-mode-control"><input id="auto-mode" class="degree-rule-toggle" type="checkbox" role="switch"> Auto plan</label>
-            </header>
-            <div id="auto-toolbar" hidden>
+            <header><h2 id="solver-title">Automatic planning</h2></header>
+            <div id="auto-toolbar">
               <div class="seed-controls">
                 <button class="button subtle" id="prev-seed" type="button" aria-label="Previous seed">−</button>
                 <label>Seed <input type="number" id="solver-seed" min="0" max="2147483647" step="1" required></label>
@@ -137,8 +130,7 @@
             <details class="solver-history"><summary>Solve history</summary><div id="solve-history"></div></details>
           </section>
           <section class="requests-section" id="requests-section" aria-labelledby="requests-title">
-            <div class="section-heading"><h3 id="requests-title">Schedule for Me</h3><span class="count" id="request-count"></span><button type="button" class="button primary" id="request-go">Go</button></div>
-            <p id="request-feedback" role="status" hidden></p>
+            <div class="section-heading"><h3 id="requests-title">Schedule for Me</h3><span class="count" id="request-count"></span></div>
             <div id="request-list" class="request-list"></div>
           </section>
         </div>
@@ -194,8 +186,6 @@
           <label>First enrolment year <input type="number" id="setup-entry" min="1900" max="2100" required></label>
           <label id="stream-field" hidden>Study stream <select id="setup-stream"></select></label>
           <label>Calendar name <input id="setup-name" maxlength="60"></label>
-          <label>First planning year <input type="number" id="setup-start" required></label>
-          <label>End year <input type="number" id="setup-end" required></label>
           <label>Current term <select id="setup-current" required></select></label>
         </div>
         <label hidden><input type="checkbox" id="setup-sample"> Start with an editable example schedule</label>
@@ -206,6 +196,27 @@
       </form>
       <p id="setup-error" role="status"></p>
     </div>
+  </dialog>
+
+  <dialog class="details clear-dialog" id="clear-dialog" aria-labelledby="clear-title">
+    <header class="detail-header">
+      <h2 id="clear-title">Clear plan</h2>
+      <form method="dialog"><button class="icon-button close-dialog" aria-label="Close clear plan">×</button></form>
+    </header>
+    <form id="clear-form" class="detail-body">
+      <p>Remove planned courses and restore the default course targets in the selected terms. Recorded courses and notes stay in place.</p>
+      <label>Clear courses in <select id="clear-scope">
+        <option value="all">All terms</option>
+        <option value="through">Through a selected term</option>
+        <option value="after">After a selected term</option>
+      </select></label>
+      <label id="clear-term-field" hidden>Cutoff term <select id="clear-term" disabled required></select></label>
+      <p class="quiet-message" id="clear-impact"></p>
+      <div class="clear-actions">
+        <button type="button" class="button subtle" id="cancel-clear" autofocus>Cancel</button>
+        <button type="submit" class="button primary">Clear and replan</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog class="details slot-dialog" id="slot-picker" aria-labelledby="slot-title">

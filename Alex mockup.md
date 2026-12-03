@@ -4,12 +4,12 @@ This is the feature record for the Software Engineering course planner on `alex-
 
 ## Schedule and course discovery
 
-- Show one chronological column per term. Scroll horizontally or jump to a year. Use **Start year** and **End year** to choose the visible years. Keep courses and notes outside that range in the saved plan.
+- Show one chronological column per term. Scroll horizontally or jump to a year. Derive the calendar years from the entry term, study sequence, and transcript.
 - Label academic terms by study level. Hide zero-target terms by default unless they contain an academic course. Click the title area on any term to give it a custom title, such as a company name. Use imported company names as the initial titles in Alex’s plan.
 - Let users search by course code or name and drag cards from the sidebar into terms. Move an editable course between terms or drop it outside a term to remove it.
 - Give each term an editable class target and show remaining capacity as **Empty slots**. Seed study-term targets from the calendar curriculum. Co-op terms and the two trailing open terms start at zero and use a grey striped background. Existing co-op and PD records stay on the board outside the class count.
 - Click the plus in an empty slot to add a note card with a title and optional details, such as an exchange placeholder. Notes use a slot in terms with a positive target. Zero-target terms also accept notes. Click a note to edit or remove it. Keep notes outside degree validation.
-- Open **New calendar** to import a transcript locally or begin with the SE requirements. Confirm the inferred degree, current term, years, sequence, and targets. Preload fixed requirements once. Use **Copy** to explore an independent calendar.
+- Open **New calendar** to import a transcript locally or begin with the SE requirements. Confirm the suggested degree, current term, sequence, and targets. Use **Copy** to explore an independent calendar.
 - Organize the sidebar in this order: **Degree requirements**, **Missing prerequisites**, **Favorites**, and **Find courses**. The recommendation tabs from the early sketch were left out of the design.
 - Show a general course catalog under **Find courses** and remove courses from those results once they are scheduled. Apply required-course and elective categories in the degree views.
 - Put a star alongside the course code in the schedule, catalog, prerequisite views, and degree choices. Keep the star inside the course chip where there is one. Give favorites their own sidebar collection for inspection and scheduling. Use CS 448 as the sample favorite.
@@ -26,11 +26,12 @@ This is the feature record for the Software Engineering course planner on `alex-
 
 ## Automatic planning
 
-- Turn on **Auto plan** to generate a Software Engineering schedule using enabled rules, known prerequisites, course requests, pins, and term targets. Plans run in the browser and enforce the selected course target in every term. Aim for five where capacity and requirements allow.
+- Replan automatically using enabled rules, known prerequisites, course requests, pins, and term targets. Plans run in the browser and enforce the selected course target in every term.
 - Show **Schedule for Me** as its own drop zone inside **Academic schedule**, just above the term columns. Drag courses in from the sidebar or move a planned course there to let Auto choose its term. Drag a request back into a term to pin it there. Show unplaced requests in red with the reason. Place earlier prerequisites automatically, choosing shorter valid paths first.
 - Use five course states: **Must take**, **Interested**, **Neutral**, **Prefer to avoid**, and **Ban**. Must-take courses appear in **Schedule for Me** and are required for a successful solve, bans exclude automatic placements, and interest and avoidance break ties between plans with the same number of courses.
-- Lock completed terms by default and let students toggle the solver lock on any term. Freeze its visible placements across solves and exclude its target from capacity advice.
-- Treat manual placements and recorded course outcomes as pins. Show automatic suggestions with dashed borders and a grey pin. A colored pin shows a fixed placement. Turning Auto off hides suggestions in unlocked terms and preserves the manual plan, outcomes, requests, opinions, and seed.
+- Lock completed transcript terms by default. Allow blank calendars to plan across their full timeline. A term lock freezes its visible placements and excludes its target from capacity advice.
+- Treat manual placements and recorded course outcomes as pins. Show automatic suggestions with dashed borders and a grey pin. A colored pin shows a fixed placement.
+- Clear planned courses and restore default targets across all terms, through a cutoff term, or after it. Preserve recorded courses, term notes, and placements outside the cleared selection.
 - Show real progress during the search. Use seed controls to navigate alternatives. Show course additions and removals per term. Restore a solve from history and keep any subsequent branch. On failure, show **Can't fit within target.** and test possible target adjustments without applying them.
 - Use course details to give an opinion, or open **Course preferences** to review categories. Show ten choices without a personal opinion first, then courses with saved opinions. Order elective choices using the bundled UW Flow rating count and liked score.
 - Use the degree checker to verify generated plans. The prototype uses a bounded heuristic search and the bundled prerequisite data. Course availability and prerequisites without a modeled course expression remain manual checks.
@@ -43,7 +44,7 @@ This is the feature record for the Software Engineering course planner on `alex-
 - Show a clickable progress badge in each academic term. Its rules count fixed courses in their calendar term or under an explicit out-of-sequence exception. Use those same rules to place Auto suggestions. Show the calendar’s recommended elective ranges in the term headers.
 - In the sidebar, show incomplete degree categories, their remaining progress, and uncounted course choices. Include communication, technical and science electives, and complementary studies alongside the core curriculum. Let users browse, star, and schedule outstanding choices. Remove each category once it is met and hide the whole section once all rules are met. Keep counted courses and surplus choices in the full report.
 - Open **Course details** by default in the report. Show assigned courses in green under **Counted**, extra scheduled choices under **Additional eligible**, and outstanding fixed courses under **Missing**. Keep the full eligible pool available to browse and star. Show surplus choices even when the rule is already met.
-- Give each rule a switch in the full report. A rule set to **Off** stays visible there for re-enabling and drops out of the validation percentage and outstanding sidebar. Save switches with the plan. Include a fictional **Demo rule · CS 100** that starts on so users can try turning it off.
+- Give each rule a switch in the full report. A rule set to **Off** stays visible there for re-enabling and drops out of the validation percentage and outstanding sidebar. Save switches with the plan.
 - Reserve distinct courses for distinct elective category slots. Count cross-listed equivalents as one choice and a listed lecture–lab pair as one science choice when both are in the plan. Account for term placement when deciding which courses count.
 
 ### Calendar rules tracked

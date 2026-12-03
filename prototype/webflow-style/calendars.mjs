@@ -86,7 +86,7 @@ function changeRow({ code, from, to }) {
 
 export function renderHistory(container, history, selected, restore) {
   if (!history.length) {
-    container.replaceChildren(element('p', 'quiet-message', 'Turn on Auto plan to compare solves here.'));
+    container.replaceChildren(element('p', 'quiet-message', 'Completed solves will appear here.'));
     return;
   }
   const entries = history.map(({ inputs, parent, changes, result }, index) => {

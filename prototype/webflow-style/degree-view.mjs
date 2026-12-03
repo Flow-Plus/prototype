@@ -110,7 +110,7 @@ function coursePicker(requirements, archive, actions, remainingOnly, view) {
   });
 
   function update(rule, countedElsewhere) {
-    const nextSignature = JSON.stringify([rule.id, rule.matched, remainingOnly ? rule.missing : null, countedElsewhere, actions.isAutoMode?.()]);
+    const nextSignature = JSON.stringify([rule.id, rule.matched, remainingOnly ? rule.missing : null, countedElsewhere]);
     const plan = actions.getPlan();
     if (signature === nextSignature && previousPlan === plan) return;
     signature = nextSignature;
@@ -213,7 +213,7 @@ function updateCourseGroups(container, rule, actions) {
     const placement = actions.findPlacement(code);
     return placement && [placement.code, placement.term.id];
   });
-  const signature = JSON.stringify([rule.matched, rule.additional, missing, otherTerms, locations, actions.isAutoMode?.()]);
+  const signature = JSON.stringify([rule.matched, rule.additional, missing, otherTerms, locations]);
   if (container.dataset.courses === signature) return;
   container.dataset.courses = signature;
   const contents = [];

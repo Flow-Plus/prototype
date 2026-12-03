@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { createTerms, initialPlan, isTermLocked, sampleCatalog, solverLockCutoff, termOrder } from './calendar.mjs';
 import {
-  buildGraph, countableSchedule, explainMissing, groupProgress, indexPlan, missingGroups,
+  buildGraph, clearedPlan, countableSchedule, explainMissing, groupProgress, indexPlan, missingGroups,
   isAcademicCourse, parseCoursePrerequisites, placeCourse, planWithLockedSuggestions, profileThroughLevel, readOutcomes, readPlan, readTermDetails,
   readTermTargets, readYearRange, removeCourse,
 } from './model.mjs';
@@ -145,15 +145,33 @@ test('course-only prerequisites keep AND and OR groups separate', () => {
 });
 
 test('term locks follow local term boundaries, completed transcript terms and explicit overrides', () => {
-  const cutoff = (year, month, day) => solverLockCutoff(undefined, new Date(year, month - 1, day));
+  const cutoff = (year, month, day) => solverLockCutoff({ imported: true }, new Date(year, month - 1, day));
   assert.equal(isTermLocked('2026-winter', {}, cutoff(2026, 4, 30)), false);
   assert.equal(isTermLocked('2026-winter', {}, cutoff(2026, 5, 1)), true);
   assert.equal(isTermLocked('2026-spring', {}, cutoff(2026, 9, 1)), true);
   assert.equal(isTermLocked('2026-fall', {}, cutoff(2027, 1, 1)), true);
-  const imported = solverLockCutoff({ solveFrom: termOrder('2027-winter') }, new Date(2026, 10, 25));
+  const imported = solverLockCutoff({ imported: true, solveFrom: termOrder('2027-winter') }, new Date(2026, 10, 25));
   assert.equal(isTermLocked('2026-fall', {}, imported), true);
   assert.equal(isTermLocked('2026-fall', { '2026-fall': { locked: false } }, imported), false);
   assert.equal(isTermLocked('2027-spring', { '2027-spring': { locked: true } }, imported), true);
+});
+
+test('clearing through a term keeps records, resets targets and holds later suggestions', () => {
+  const first = '2026-fall';
+  const next = '2027-winter';
+  const input = {
+    plan: { [first]: ['CS 137', 'CS 138', 'PHYS 121'], [next]: [] },
+    displayed: { [first]: ['CS 137', 'CS 138', 'PHYS 121'], [next]: ['ECE 105'] },
+    termLocks: { [first]: { locked: true } }, targets: { [first]: 0, [next]: 3 },
+    outcomes: { 'CS 137': 'passed', 'CS 138': 'enrolled' },
+    timeline: [{ id: first, target: 4 }, { id: next, target: 5 }],
+    cleared: new Set([first]), notes: { [first]: [{ title: 'Reserved' }] },
+  };
+  const reset = clearedPlan(input);
+  assert.deepEqual(reset.plan, { [first]: ['CS 137', 'CS 138'], [next]: [] });
+  assert.deepEqual(reset.locks, { [next]: { locked: true, suggestions: ['ECE 105'] } });
+  assert.deepEqual(reset.targets, { [first]: 5, [next]: 3 });
+  assert.deepEqual([...reset.removed], ['PHYS 121']);
 });
 
 test('locked suggestions stay with their term until unlocked and respect a later manual placement', () => {

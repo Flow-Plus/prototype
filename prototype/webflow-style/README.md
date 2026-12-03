@@ -11,14 +11,16 @@ Each calendar saves automatically in this browser's local storage. Reloading the
 same address restores the active calendar, solve history, searches, open panels,
 scroll position, and unfinished setup or term notes. A transcript review draft
 stores the extracted terms and course outcomes. The browser releases the PDF
-after reading it. **Reset sample plan** restores the original schedule.
+after reading it.
 On first launch, setup prompts for a Waterloo unofficial undergraduate PDF.
 **New calendar** reopens setup. Confirm the faculty, program, major and first
-enrolment term, and fill any missing fields. The first enrolment term determines
-the suggested entry calendar. The degree picker includes Software Engineering, Computer Engineering, and Psychology.
+enrolment term, and fill any missing fields. Setup derives the planning years
+and suggests a supported edition for your program. It shows the entry edition
+and the selected edition when they differ.
+The degree picker includes Software Engineering, Computer Engineering, and Psychology.
 **Set up without a transcript** lets you choose a plan, review its study terms,
-and create a calendar. Psychology plans offer an editable example schedule.
-Manual setup starts empty. Select the example checkbox to populate the terms. **Compare degree plans**
+and create a calendar. The planner fills the empty terms automatically.
+Psychology plans also offer an editable example schedule. **Compare degree plans**
 shows course choices, faculty requirements, and averages side by side.
 
 Psychology includes the [Honours BA](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog/archive/2024-2025#/programs/SJdgJCRsh),
@@ -47,10 +49,9 @@ list browser and the audit read the same entry. New minors use the `minors`
 array with an ID, display name, excluded major and requirements. Use unique
 rule, list and source keys when composing a minor with a degree.
 
-Queue courses with **+** in the catalog, then select **Go** in **Schedule for Me**.
-Go saves the requested courses and their known prerequisites to available terms.
-Automatically added prerequisites have a purple background and an explicit label.
-A batch that cannot fit stays in the queue for editing.
+Add courses with **+** in the catalog. **Schedule for Me** automatically
+replans with requested courses and their known prerequisites. Requests that
+cannot fit stay in the list with the reason.
 
 The 2026–27 data comes from Waterloo's published [Software Engineering](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog#/programs/H1zle10Cs3),
 [Computer Engineering](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog#/programs/BybwJ10Ri3)
@@ -97,15 +98,16 @@ The sample uses the Fall 2023 timeline with the program rules from
 Scroll horizontally through the term columns or jump to a year. Each term has
 an editable class target. The sample hides non-study terms by default. Clear **Hide non-study terms** to edit their targets. Terms with
 academic courses above target stay visible with a warning. Drop an editable
-course on the sidebar or between columns to remove it. Use
-**Start year** and **End year** to choose the visible years. The saved plan keeps
-courses and notes outside that range. Click a term title to edit it, or use the
+course on the sidebar or between columns to remove it. Use **Clear plan** to
+remove planned courses across all terms, through a term, or after a term.
+Clearing restores the selected terms' default targets and replans. Recorded
+courses, notes, and placements outside the selection are retained.
+Click a term title to edit it, or use the
 plus in an empty slot to search for and add a course.
 The schedule header opens a degree report with per-rule status and progress.
 The badge on each academic term opens its calendar rules. Fixed courses count
 in the listed term, with the calendar’s out-of-sequence exceptions.
-Use a rule’s switch to remove it from the score and outstanding sidebar. The
-fictional CS 100 rule provides an example to turn off.
+Use a rule’s switch to remove it from the score and outstanding sidebar.
 Expand a category in the sidebar to browse and drag outstanding course choices.
 Counted courses and additional eligible choices appear in the full degree report.
 Expand **Eligible courses** within a rule to browse its choices. Use a course
@@ -152,18 +154,17 @@ review rows and comments, and professor records stay outside the assets.
 Any static HTTP server can serve the planner with these files, including its
 prerequisite graphs and solver.
 
-Turn on **Auto plan** above the terms to fill the remaining slots. A
+**Automatic planning** fills the remaining slots when the calendar changes. A
 **Must take** preference adds the course to **Schedule for Me**. Dragging a
 course into that area sets the same preference. Published solves satisfy all
 enabled rules, requests, modeled prerequisites and term limits. If the solver
 cannot find a fit, it shows the unresolved constraints and tries other targets
 separately. Suggested target changes require a complete solve with those limits.
 
-Each term header has a solver lock. Past terms lock when the next Waterloo term
-begins in January, May, or September. Completed transcript terms also start
-locked. You can lock or unlock any term. Locking keeps its displayed courses and
-target fixed across solves. Unlocking releases its automatic suggestions. You
-can still correct a placement manually.
+Each term header has a solver lock. Transcript calendars protect completed
+terms. A calendar created without recorded grades can plan from its first
+study term, including historical terms. Locking a term holds its displayed
+courses and target across solves. Unlocking releases its automatic suggestions.
 
 Use the seed controls to explore alternatives. Each history entry restores the
 manual placements, preferences, limits and result of that solve. Solving from
@@ -187,7 +188,7 @@ course or the solver panel to inspect the evidence. Manual placements outside
 those terms show a warning. Recorded enrollments and results keep their terms.
 The planner also checks the bundled undergraduate Psychology timetable over
 its published window. Courses and terms outside those sources have unknown
-availability. **Schedule for Me** and **Auto plan** flag cases to confirm.
+availability. **Automatic planning** flags cases to confirm.
 
 Run the planner tests from the repository root:
 

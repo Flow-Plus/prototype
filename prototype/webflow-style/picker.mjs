@@ -1,6 +1,7 @@
 // Keep stable catalog IDs in the select and expose its labels through a native searchable input.
 export function searchable(select, placeholder, optional = false) {
   const input = document.createElement('input');
+  input.className = 'picker-search';
   const list = document.createElement('datalist');
   list.id = select.id + '-options';
   input.id = select.id + '-search';
