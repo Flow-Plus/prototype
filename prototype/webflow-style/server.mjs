@@ -12,7 +12,7 @@ const files = new Map([
     `/vendor/pdfmake/${name}.ttf`, [`vendor/pdfmake/${name}.ttf`, 'font/ttf'],
   ]),
   ...['app', 'picker', 'psychology', 'unit-audit', 'compare', 'calendar', 'curricula', 'model', 'graph', 'degree', 'degree-view', 'degree-settings', 'auto-plan', 'auto-controls', 'auto-worker', 'ratings', 'onboarding', 'transcript', 'calendars', 'course-catalog', 'course-plan-pdf',
-    'vendor/pdfjs/pdf.min', 'vendor/pdfjs/pdf.worker.min'].map((name) => [
+    'progress-dashboard', 'vendor/pdfjs/pdf.min', 'vendor/pdfjs/pdf.worker.min'].map((name) => [
     `/${name}.mjs`, [`${name}.mjs`, 'text/javascript'],
   ]),
   ...['degree-plans', 'psychology-programs', 'psychology-courses', 'degree-requirements', 'calendar-courses', 'calendar-courses-2026', 'engineering-2026', 'elective-ratings', 'uwflow-courses', 'uwflow-ratings', 'ofcourse-offerings'].map((name) => [

@@ -39,6 +39,7 @@
           <button class="button primary" id="new-calendar" type="button">New calendar</button>
         </div>
         <div class="plan-actions">
+          <button class="button primary" id="open-degree-dashboard" type="button" aria-haspopup="dialog">Dashboard</button>
           <div class="personal-plan-controls" id="personal-plan-controls" hidden>
             <label>Load through <select id="personal-plan-through"><option value="">All terms</option></select></label>
             <a class="button primary" id="open-personal-plan" href="./personal">Load Alex’s plan</a>
@@ -351,6 +352,20 @@
       <button type="button" class="icon-button close-dialog" id="close-degree-check" aria-label="Close degree requirements" autofocus>×</button>
     </header>
     <div class="detail-body" id="degree-report"></div>
+  </dialog>
+
+  <dialog class="details dashboard-dialog" id="degree-dashboard" aria-labelledby="dashboard-title">
+    <header class="detail-header dashboard-header">
+      <div>
+        <h2 id="dashboard-title">Degree dashboard</h2>
+        <p id="dashboard-calendar"></p>
+      </div>
+      <button type="button" class="icon-button close-dialog" id="close-degree-dashboard" aria-label="Close dashboard" autofocus>×</button>
+    </header>
+    <div class="detail-body dashboard-content" id="dashboard-content"></div>
+    <footer class="detail-footer dashboard-footer">
+      <button type="button" class="button subtle" id="dashboard-detailed-report">Detailed requirements <span aria-hidden="true">→</span></button>
+    </footer>
   </dialog>
 
   <dialog class="details outcome-dialog" id="outcome-dialog" aria-labelledby="outcome-title">

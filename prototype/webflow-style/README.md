@@ -117,6 +117,9 @@ courses, notes, and placements outside the selection are retained.
 Click a term title to edit it, or use the
 plus in an empty slot to search for and add a course.
 The schedule header opens a degree report with per-rule status and progress.
+**Dashboard** shows the courses still needed, progress from passed courses,
+how many requirements the plan is projected to meet, and calendar time elapsed
+from entry through the last study term. Select a requirement to open its details.
 Courses and electives count across terms. The planner checks prerequisites,
 timetable evidence and course targets when placing courses. Check official
 sequencing separately in the academic calendar.

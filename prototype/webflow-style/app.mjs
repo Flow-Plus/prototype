@@ -13,6 +13,7 @@ import { courseOutcomeBadge, element, renderGraph, termOptions } from './graph.m
 import { degreeCourseSets, evaluateDegree, planningRules } from './degree.mjs';
 import { attachDegreeSettings } from './degree-settings.mjs';
 import { renderCourseContributions, renderDegreeReport, renderDegreeSidebar } from './degree-view.mjs';
+import { degreeProgress, renderDegreeDashboard } from './progress-dashboard.mjs';
 import { openCalendars, recordSolve, renderHistory } from './calendars.mjs';
 import { attachOnboarding } from './onboarding.mjs';
 import { readImportedPlan } from './transcript.mjs';
@@ -92,6 +93,8 @@ const termEditor = byId('term-editor');
 const entryTitle = byId('term-entry-title');
 const entryBody = byId('term-entry-body');
 const degreeButton = byId('open-degree-check');
+const dashboardButton = byId('open-degree-dashboard');
+const dashboardDialog = byId('degree-dashboard');
 const exportPlanButton = byId('export-plan-pdf');
 const search = byId('course-search');
 search.value = view.search ?? '';
@@ -210,6 +213,7 @@ let prerequisites;
 let warningList = [];
 let degreeReport;
 let refreshDegreeReport;
+let degreeReportOpener = degreeButton;
 let listedDegreeRules;
 let prerequisiteDependents;
 const leadsToPageSize = 6;
@@ -1521,6 +1525,7 @@ function updateDegree() {
   byId('degree-section').hidden = met || !active;
   updateDegreeSidebar(degreeReport);
   refreshDegreeReport?.(degreeReport);
+  if (dashboardDialog.open) updateDashboard();
 }
 
 function setRuleEnabled(id, enabled) {
@@ -1796,12 +1801,13 @@ clearForm.onsubmit = (event) => {
   announce(automaticPlanning ? 'Planned courses cleared. Replanning the selected terms.' : 'Planned courses cleared.');
 };
 
-function showDegreeRule(id) {
+function showDegreeRule(id, opener = degreeButton) {
   const report = byId('degree-report');
   dialogTrigger = null;
   if (dialog.open) dialog.close();
   if (outcomeDialog.open) outcomeDialog.close();
   if (!degreeDialog.open) {
+    degreeReportOpener = opener;
     refreshDegreeReport = renderDegreeReport(report, degreeReport, requirements, archive, degreeActions);
     report.scrollTop = 0;
     degreeDialog.showModal();
@@ -1814,6 +1820,30 @@ function showDegreeRule(id) {
     rule.querySelector('h3').focus({ preventScroll: true });
   }
 }
+function openDashboardReport(id) {
+  dashboardDialog.close();
+  showDegreeRule(id, dashboardButton);
+}
+
+function updateDashboard() {
+  const progress = degreeProgress({
+    requirements, archive, scheduled, outcomes, disabledRules, timeline: timeline(), targets,
+    entryTerm: setup?.profile?.startTerm, updating: autoSolving, report: degreeReport,
+  });
+  renderDegreeDashboard(byId('dashboard-content'), progress, openDashboardReport);
+}
+
+dashboardButton.addEventListener('click', () => {
+  byId('dashboard-calendar').textContent = `${byId('planner-title').textContent} · ${requirements.calendar}`;
+  byId('dashboard-detailed-report').parentElement.hidden = !requirements.rules.length;
+  updateDashboard();
+  byId('dashboard-content').scrollTop = 0;
+  dashboardDialog.showModal();
+  setHoveredCourse(undefined);
+});
+byId('close-degree-dashboard').addEventListener('click', () => dashboardDialog.close());
+byId('dashboard-detailed-report').addEventListener('click', () => openDashboardReport());
+dashboardDialog.addEventListener('close', () => { if (!degreeDialog.open) dashboardButton.focus({ preventScroll: true }); });
 degreeButton.addEventListener('click', () => showDegreeRule());
 byId('close-degree-check').addEventListener('click', () => degreeDialog.close());
 byId('close-outcome').addEventListener('click', () => outcomeDialog.close());
@@ -1824,7 +1854,7 @@ outcomeDialog.addEventListener('close', () => {
 degreeDialog.addEventListener('close', () => {
   if (degreeDialog.open) return;
   refreshDegreeReport = undefined;
-  if (!board.contains(document.activeElement)) degreeButton.focus({ preventScroll: true });
+  if (!board.contains(document.activeElement)) degreeReportOpener.focus({ preventScroll: true });
 });
 byId('close-dialog').addEventListener('click', () => dialog.close());
 byId('locate-detail-course').addEventListener('click', () => locateCourse(selectedCode));
