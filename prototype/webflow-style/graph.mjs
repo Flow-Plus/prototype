@@ -35,7 +35,7 @@ function graphButton(className, content, control, label) {
 
 export function renderGraph(container, code, getCourse, scheduled, {
   onPlacementChange, onPrerequisiteOverride, view, favoriteStar, prerequisites, prerequisiteOverrides,
-  outcomeFor, placementOptions, requestCourseButton,
+  outcomeFor, placementOptions, coursePreferenceButton,
 }) {
   const { depth, edges, sourceGroups } = buildGraph(code, getCourse);
   if (depth.size === 1) {
@@ -180,8 +180,11 @@ export function renderGraph(container, code, getCourse, scheduled, {
         choice.append(link, star);
         const outcome = outcomeFor(option);
         if (outcome) choice.append(courseOutcomeBadge(outcome));
-        const request = requestCourseButton?.(option);
-        if (request) choice.append(request);
+        const preference = coursePreferenceButton?.(option);
+        if (preference) {
+          preference.dataset.graphControl = `preference:option:${course}:${index}:${option}`;
+          choice.append(preference);
+        }
         options.append(choice);
       }
       item.append(button, options);
@@ -249,8 +252,11 @@ export function renderGraph(container, code, getCourse, scheduled, {
       star.dataset.graphControl = `favorite:course:${course}`;
       button.append(codeLabel);
       heading.append(button, star);
-      const request = requestCourseButton?.(course);
-      if (request) heading.append(request);
+      const preference = coursePreferenceButton?.(course);
+      if (preference) {
+        preference.dataset.graphControl = `preference:course:${course}`;
+        heading.append(preference);
+      }
       const groupCount = getCourse(course)?.groups?.length ?? 0;
       node.style.setProperty('--slot-count', groupCount);
       if (groupCount) {

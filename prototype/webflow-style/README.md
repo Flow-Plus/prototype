@@ -50,8 +50,9 @@ list browser and the audit read the same entry. New minors use the `minors`
 array with an ID, display name, excluded major and requirements. Use unique
 rule, list and source keys when composing a minor with a degree.
 
-Add courses with **+** in the catalog. **Schedule for Me** automatically
-replans with requested courses and their known prerequisites. In **Settings**,
+Hover or activate the preference icon next to a course. Choose **Must take**
+to add the course to **Schedule for Me**. Automatic planning replans with
+requested courses and their known prerequisites. In **Settings**,
 turn off **Automatic planning** to queue requests until you press **Go**.
 Go adds the requested courses and their known prerequisites to the calendar.
 The browser remembers your planning mode across calendars. Automatic

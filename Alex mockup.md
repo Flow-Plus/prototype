@@ -35,7 +35,7 @@ This is the feature record for the Software Engineering course planner on `alex-
 - Treat manual placements and recorded course outcomes as pins. Show automatic suggestions with dashed borders and a grey pin. A colored pin shows a fixed placement.
 - Clear planned courses and restore default targets across all terms, through a cutoff term, or after it. Preserve recorded courses, term notes, and placements outside the cleared selection.
 - Show real progress during the search. Use seed controls to navigate alternatives. Show course additions and removals per term. Restore a solve from history and keep any subsequent branch. If a plan is incomplete, show unmet requirements, placement conflicts, and any verified target adjustments. Let the student apply the suggested targets and replan.
-- Use course details to give an opinion, or open **Course preferences** to review categories. Show ten choices without a personal opinion first, then courses with saved opinions. Order elective choices using the bundled UW Flow rating count and liked score.
+- Show a scheduling preference icon next to academic courses in the planner. Hover or activate the icon to choose a preference. Open **Course preferences** to review categories. Show ten choices without a personal opinion first, then courses with saved opinions. Order elective choices using the bundled UW Flow rating count and liked score.
 - Use the degree checker to verify generated plans. The prototype uses a bounded heuristic search and the bundled prerequisite data. Course availability and prerequisites without a modeled course expression remain manual checks.
 
 ## Degree requirements and progress

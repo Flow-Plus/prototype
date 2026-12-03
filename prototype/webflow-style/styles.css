@@ -232,7 +232,7 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 .catalog-card {
   display: grid;
   align-items: center;
-  grid-template-columns: 10px minmax(0, 1fr) 29px;
+  grid-template-columns: 10px minmax(0, 1fr);
   gap: 7px;
   padding: 6px 7px 6px 9px;
   margin-bottom: 6px;
@@ -241,8 +241,10 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
   background: var(--surface);
   cursor: grab;
 }
+.catalog-card:has(> .catalog-add) { grid-template-columns: 10px minmax(0, 1fr) 29px; }
 .catalog-card:hover { border-color: #cbd4f5; background: #fafbff; }
 .catalog-info { min-width: 0; }
+.catalog-info > .course-with-star { flex-wrap: wrap; }
 .catalog-course-status { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 4px; color: var(--muted); font-size: .75rem; }
 .catalog-card:is(.outcome-passed, .outcome-failed) { cursor: default; }
 .drag-handle { width: 10px; height: 16px; background: radial-gradient(circle, #93a1bc 1px, transparent 1.3px) 0 0 / 5px 5px; touch-action: none; }
@@ -626,11 +628,10 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 .request-item.unplaced .request-course, .request-item.unplaced .request-status { color: #8b3445; }
 .request-status { color: var(--muted); font-size: .75rem; grid-column: 1 / -1; }
 .term-course.auto-suggestion { border-style: dashed; border-left-width: 2px; border-color: #9eadd9; background: #f7f9ff; }
-.term-pin, .auto-request { min-width: 24px; min-height: 26px; padding: 1px 4px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #35558c; font-size: .875rem; font-weight: 760; }
-.term-pin:hover, .auto-request:hover { border-color: #c7d6ef; background: var(--blue-soft); }
+.term-pin { min-width: 24px; min-height: 26px; padding: 1px 4px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #35558c; font-size: .875rem; font-weight: 760; }
+.term-pin:hover { border-color: #c7d6ef; background: var(--blue-soft); }
 .term-pin[aria-pressed="false"] { filter: grayscale(1); opacity: .6; }
 .term-pin:disabled { opacity: 1; color: #435577; cursor: default; }
-.auto-request[aria-pressed="true"] { border-color: #286048; background: #286048; color: white; }
 .opinions-dialog { width: min(740px, calc(100% - 24px)); }
 .opinion-body { display: grid; gap: 12px; }
 .opinion-category { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .875rem; font-weight: 650; }
@@ -646,6 +647,13 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 .opinion-banned { background: #ad3e53; color: white; }
 .opinion-button:not([aria-pressed="true"]) { opacity: .7; }
 .opinion-button:hover { opacity: 1; }
+.course-preference, .course-preference-symbol { display: inline-grid; place-items: center; flex: 0 0 auto; width: 24px; height: 24px; padding: 0; border: 1px solid transparent; border-radius: 5px; font-size: .875rem; font-weight: 760; line-height: 1; }
+.course-preference:is(:hover, [aria-expanded="true"]) { border-color: currentColor; }
+.course-preference-menu { position: fixed; inset: auto; margin: 0; min-width: 174px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 4px 18px #172b4d25; }
+.course-preference-menu:popover-open { display: grid; gap: 2px; }
+.course-preference-option { display: flex; align-items: center; gap: 8px; min-height: 31px; padding: 3px 6px; border: 0; border-radius: 5px; background: transparent; color: inherit; text-align: left; font-size: .8125rem; }
+.course-preference-option[aria-checked="true"] { background: #f0f3f9; font-weight: 700; }
+.course-preference-option:is(:hover, :focus-visible) { background: var(--blue-soft); }
 .opinion-button[aria-pressed="true"] { outline: 2px solid #566685; outline-offset: 1px; }
 
 .calendar-picker, .calendar-picker label, .board-nav, .board-nav label, .seed-controls, .seed-controls label {
@@ -734,9 +742,10 @@ button:disabled { cursor: default; opacity: .55; }
 .slot-dialog { max-width: min(480px, 95vw); }
 .slot-dialog .detail-body { display: grid; gap: 10px; }
 #slot-results { max-height: 45dvh; overflow-y: auto; }
-.slot-result { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; width: 100%; padding: 10px 8px; border: 0; border-bottom: 1px solid var(--line); background: white; color: var(--ink); text-align: left; }
+.slot-result { display: flex; align-items: center; gap: 8px; padding-right: 8px; border-bottom: 1px solid var(--line); background: white; color: var(--ink); }
+.slot-course { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 3px 12px; padding: 10px 8px; border: 0; background: transparent; color: inherit; text-align: left; }
 .slot-result strong { color: var(--blue); white-space: nowrap; }
-.slot-result:hover, .slot-result:focus-visible { background: var(--blue-soft); }
+.slot-result:hover, .slot-result:focus-within { background: var(--blue-soft); }
 :is(.catalog-card, .slot-result, .degree-code, .graph-node, .detail-status).outcome-passed { background: #f1faf4; border-color: #a4d5c4; color: #236244; }
 :is(.catalog-card, .slot-result, .degree-code, .graph-node, .detail-status).outcome-failed { background: #fff5f6; border-color: #e4afb8; color: #8a3545; }
 

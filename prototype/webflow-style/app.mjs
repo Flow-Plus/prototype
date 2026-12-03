@@ -20,7 +20,7 @@ import {
   allowsOffering, byRatings, hasOfferingData, isPsychologyUndergraduate, odysseyProjectedTerms, offeringHistory,
   offeringProjections, offeringRevision, offerings, offeringStatus, offeringWarning, ratingLabel,
 } from './ratings.mjs';
-import { createAutoRunner, opinionPicker, readOpinions, renderOpinions } from './auto-controls.mjs';
+import { createAutoRunner, createPreferenceButtons, opinionPicker, readOpinions, renderOpinions, updatePreferenceButton } from './auto-controls.mjs';
 import { addMinor, curriculumFor, referenceLists, planCatalog, availableMinors, planInfo } from './curricula.mjs';
 import { calendarWithAliases, catalogDate, createCourseCatalog, formerCodes } from './course-catalog.mjs';
 import archive2026 from './calendar-courses-2026.json' with { type: 'json' };
@@ -319,7 +319,7 @@ function makeDraggable(card, code) {
   card.dataset.course = code;
   card.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || !event.isPrimary || pinned(code) ||
-      event.target.closest('.catalog-add, .warning-trigger, .favorite-star, .course-outcome-menu, .term-pin, .auto-request, .request-remove, .prerequisite-action')) return;
+      event.target.closest('.catalog-add, .warning-trigger, .favorite-star, .course-outcome-menu, .term-pin, .course-preference, .course-preference-menu, .request-remove, .prerequisite-action')) return;
     suppressClick = null;
     const { pointerId, clientX, clientY } = event;
     const source = card.closest('.term-card, #requests-section');
@@ -456,22 +456,22 @@ function favoriteStar(code) {
   return star;
 }
 
-function withFavorite(control, code) {
+function withPreference(control, code) {
   const row = element('span', 'course-with-star');
-  row.append(control, favoriteStar(code));
+  row.append(control);
+  const preference = coursePreferenceButton(code);
+  if (preference) row.append(preference);
   return row;
 }
 
-function requestCourseButton(code) {
-  if (!isAcademicCourse(code) || pinned(code)) return undefined;
-  const requested = preferences[code] === 'required';
-  const button = makeButton('auto-request', `Schedule ${code} for me`, requested ? '✓' : '+');
-  button.title = 'Schedule for Me';
-  button.dataset.requestCode = code;
-  button.setAttribute('aria-pressed', String(requested));
-  button.addEventListener('click', () => setOpinion(code, preferences[code] === 'required' ? 'neutral' : 'required'));
-  return button;
+function withFavorite(control, code) {
+  const row = withPreference(control, code);
+  control.after(favoriteStar(code));
+  return row;
 }
+
+const makePreferenceButton = createPreferenceButtons((code) => preferences[code], setOpinion);
+const coursePreferenceButton = (code) => isAcademicCourse(code) ? makePreferenceButton(actualCode(code)) : undefined;
 
 function setOpinion(code, value) {
   if (value === 'neutral') delete preferences[code];
@@ -479,10 +479,7 @@ function setOpinion(code, value) {
   for (const button of document.querySelectorAll(`[data-opinion-code="${CSS.escape(code)}"]`)) {
     button.setAttribute('aria-pressed', String(button.dataset.opinion === value));
   }
-  for (const button of document.querySelectorAll(`[data-request-code="${CSS.escape(code)}"]`)) {
-    button.setAttribute('aria-pressed', String(value === 'required'));
-    button.textContent = value === 'required' ? '✓' : '+';
-  }
+  for (const button of document.querySelectorAll(`.course-preference[data-course="${CSS.escape(code)}"]`)) updatePreferenceButton(button, value);
   saveEdit();
   if (opinionsDialog.open && !dialog.open) showOpinionList();
 }
@@ -507,7 +504,7 @@ function renderRequests() {
     open.addEventListener('click', () => showCourse(code, open, true));
     const remove = makeButton('icon-button request-remove', `Remove ${code} from Schedule for Me`, '×');
     remove.addEventListener('click', () => setOpinion(code, 'neutral'));
-    item.append(grip, open);
+    item.append(grip, withPreference(open, code));
     if (!prerequisite) item.append(remove);
     const outcome = outcomeFor(code);
     const status = element('span', 'request-status');
@@ -577,7 +574,7 @@ function renderSolverOfferings() {
     const summary = Object.hasOwn(offeringProjections.courses, code) ? 'Waterloo OfCourse projections'
       : data ? `Last recorded in ${termLabel(data.history.at(-1))} · Projected ${data.expected.join(', ')}`
         : 'Waterloo Psychology timetable snapshot';
-    row.append(open, element('span', '', summary));
+    row.append(withPreference(open, code), element('span', '', summary));
     if (term) {
       const status = offeringStatus(code, term);
       const outcome = outcomes[code];
@@ -728,7 +725,7 @@ function scheduleAuto() {
 }
 
 function showOpinionList() {
-  const { opinionCode, opinion } = document.activeElement.dataset;
+  const activePreference = document.activeElement.closest('.course-preference')?.dataset.course;
   const category = byId('opinion-category').value;
   const suggested = autoResult?.suggestions.map(([code]) => code) ?? [];
   const rule = requirements.rules.find(({ id }) => id === category);
@@ -740,9 +737,9 @@ function showOpinionList() {
   const fresh = codes.filter((code) => !preferences[code]);
   const rated = codes.filter((code) => preferences[code]);
   const shown = [...fresh.slice(0, opinionLimit), ...rated];
-  renderOpinions(byId('opinion-list'), { codes: shown, preferences, getCourse, outcomeFor, openCourse: showCourse, setOpinion });
-  if (opinionCode && opinion) byId('opinion-list').querySelector(
-    `[data-opinion-code="${CSS.escape(opinionCode)}"][data-opinion="${CSS.escape(opinion)}"]`,
+  renderOpinions(byId('opinion-list'), { codes: shown, getCourse, outcomeFor, openCourse: showCourse, coursePreferenceButton });
+  if (activePreference) byId('opinion-list').querySelector(
+    `.course-preference[data-course="${CSS.escape(activePreference)}"]`,
   )?.focus({ preventScroll: true });
   if (!shown.length) byId('opinion-list').append(element('p', 'quiet-message', 'No opinions recorded yet.'));
   byId('more-opinions').hidden = fresh.length <= opinionLimit;
@@ -820,6 +817,8 @@ function showCourse(code, trigger, focusPlacement = false, savedGraph) {
   dialogTrigger = trigger;
   const currentTerm = scheduled.get(code);
   byId('detail-favorite').replaceChildren(favoriteStar(code));
+  const preference = coursePreferenceButton(code);
+  byId('detail-preference').replaceChildren(...(preference ? [preference] : []));
   byId('course-opinion').replaceChildren(opinionPicker(code, preferences[code], setOpinion));
   const select = byId('target-term');
   select.replaceChildren(...placementOptions('Choose a term', true, currentTerm));
@@ -989,7 +988,7 @@ function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
     : null;
   graphCleanup();
   graphCleanup = renderGraph(graph, code, getCourse, withEquivalents(scheduled), {
-    onPlacementChange: changeGraphTerm, view: graphView, favoriteStar, prerequisites, outcomeFor, placementOptions, requestCourseButton,
+    onPlacementChange: changeGraphTerm, view: graphView, favoriteStar, prerequisites, outcomeFor, placementOptions, coursePreferenceButton,
     onPrerequisiteOverride: setPrerequisiteOverride, prerequisiteOverrides,
   });
   graph.dataset.course = code;
@@ -1240,20 +1239,24 @@ let slotTerm;
 function renderSlotResults() {
   const query = slotSearch.value.trim();
   const matches = matchingCourses(query).filter(({ code }) => query || !scheduled.has(actualCode(code)));
-  const buttons = matches.slice(0, pageSize).map(({ code, name }) => {
+  const rows = matches.slice(0, pageSize).map(({ code, name }) => {
     const term = termsById.get(scheduled.get(actualCode(code)));
-    const button = makeButton('slot-result', term ? `Show ${code} in the schedule` : `Add ${code} to ${slotTerm.label}`);
+    const row = element('div', 'slot-result');
+    const button = makeButton('slot-course', term ? `Show ${code} in the schedule` : `Add ${code} to ${slotTerm.label}`);
     button.append(element('strong', '', code), element('span', '', name));
+    row.append(button);
+    const preference = coursePreferenceButton(code);
+    if (preference) row.append(preference);
     if (term) {
       const outcome = outcomeFor(code) ?? 'planned';
-      button.classList.add(`outcome-${outcome}`);
+      row.classList.add(`outcome-${outcome}`);
       button.append(courseOutcomeBadge(outcome));
       button.title = term.label;
       button.onclick = () => {
         slotPicker.close();
         locateCourse(code);
       };
-      return button;
+      return row;
     }
     button.onclick = () => {
       const id = slotTerm.id;
@@ -1268,9 +1271,9 @@ function renderSlotResults() {
       slotPicker.close();
       board.querySelector(`[data-term="${id}"] [data-course="${CSS.escape(code)}"] button`)?.focus();
     };
-    return button;
+    return row;
   });
-  byId('slot-results').replaceChildren(...buttons);
+  byId('slot-results').replaceChildren(...rows);
   byId('slot-feedback').textContent = matches.length ? '' : 'No matching courses.';
 }
 
@@ -1432,8 +1435,6 @@ function renderBuckets() {
         const choice = withFavorite(chip, option);
         const outcome = outcomeFor(option);
         if (outcome) choice.append(courseOutcomeBadge(outcome));
-        const requestButton = requestCourseButton(option);
-        if (requestButton) choice.append(requestButton);
         chips.append(choice);
       }
       const override = makeButton('prerequisite-action', `Mark fulfilled for ${code} (${group.options.join(', ')})`, 'Mark fulfilled');
@@ -1499,14 +1500,13 @@ function catalogCard(course) {
     action = makeButton('icon-button catalog-add', `Show ${code} in the schedule`, '→');
     action.title = `Show in ${term.label}`;
     action.onclick = () => locateCourse(code);
-  } else {
-    action = requestCourseButton(code) ?? makeButton('icon-button catalog-add', `Schedule ${code}`, '+');
-    if (!action.dataset.requestCode) {
-      action.title = `Schedule ${code}`;
-      action.onclick = () => showCourse(code, action, true);
-    }
+  } else if (!isAcademicCourse(code)) {
+    action = makeButton('icon-button catalog-add', `Schedule ${code}`, '+');
+    action.title = `Schedule ${code}`;
+    action.onclick = () => showCourse(code, action, true);
   }
-  card.append(grip, info, action);
+  card.append(grip, info);
+  if (action) card.append(action);
   return card;
 }
 
@@ -1772,7 +1772,7 @@ const degreeActions = {
   records: setup?.records,
   favoriteStar, getCourse, findPlacement, locateCourse, makeDraggable, showCourse, showDegreeRule, setRuleEnabled,
   ruleView: (id) => ruleViews[id] ??= {},
-  requestCourseButton, getPlan: () => displayPlan,
+  coursePreferenceButton, getPlan: () => displayPlan,
 };
 const updateDegreeSidebar = renderDegreeSidebar(byId('degree-course-list'), requirements, archive, degreeActions);
 const profileThrough = byId('personal-plan-through');
@@ -1965,6 +1965,8 @@ function renderCourseList() {
     const item = element('li', '', `${code} · ${listName(code)}`);
     const outcome = outcomeFor(code);
     if (outcome) item.append(' ', courseOutcomeBadge(outcome));
+    const preference = coursePreferenceButton(code);
+    if (preference) item.append(' ', preference);
     return item;
   }));
   byId('list-more').hidden = matches.length <= listLimit;

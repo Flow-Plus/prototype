@@ -39,8 +39,8 @@ function courseReference(code, actions, { counted = false, draggable = false } =
     item.classList.add(`outcome-${placement.outcome}`);
     item.append(courseOutcomeBadge(placement.outcome));
   }
-  const request = actions.requestCourseButton?.(displayCode);
-  if (request) item.append(request);
+  const preference = actions.coursePreferenceButton(displayCode);
+  if (preference) item.append(preference);
   return item;
 }
 
