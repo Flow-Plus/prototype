@@ -1,5 +1,5 @@
 import { searchable } from './picker.mjs';
-import { availableMinors, curriculumFor, planCatalog, planInfo, planLabel, suggestedDegreePlan } from './curricula.mjs';
+import { availableMinors, availableOptions, curriculumFor, planCatalog, planInfo, planLabel, suggestedDegreePlan } from './curricula.mjs';
 import { createTerms, currentTermId, firstPlanYear, lastPlanYear, preloadCore, programStreams, termOrder } from './calendar.mjs';
 import { courseOutcomeBadge, element } from './graph.mjs';
 import { maxTermTarget } from './model.mjs';
@@ -29,7 +29,8 @@ export function attachOnboarding(createCalendar, rememberView, prefillExpected) 
   function academicProfile() {
     return {
       faculty: field('faculty').value.trim(), program: field('program').value.trim(),
-      minor: field('minor').value, major: field('major').value.trim(), startTerm: field('entry').value && field('season').value ? `${field('entry').value}-${field('season').value.toLowerCase()}` : '',
+      minor: field('minor').value, engineeringOption: field('engineering-option').value, major: field('major').value.trim(),
+      startTerm: field('entry').value && field('season').value ? `${field('entry').value}-${field('season').value.toLowerCase()}` : '',
     };
   }
 
@@ -170,7 +171,7 @@ export function attachOnboarding(createCalendar, rememberView, prefillExpected) 
     field('faculty').value = draft.faculty ?? '';
     field('major').value = draft.major ?? '';
     curriculumOptions(draft.curriculum);
-    refreshPlanControls(draft.minor);
+    refreshPlanControls(draft.minor, draft.engineeringOption);
     field('sample').checked = draft.sample ?? false;
     streamOptions(draft.stream);
     byId('setup-name').value = draft.name ?? (records.length ? 'Transcript calendar' : '');
@@ -191,13 +192,18 @@ export function attachOnboarding(createCalendar, rememberView, prefillExpected) 
     (form.querySelector('input:invalid, select:invalid') ?? field('name')).focus();
     rememberView();
   }
-  function refreshPlanControls(minor = field('minor').value) {
+  function refreshPlanControls(minor = field('minor').value, option = field('engineering-option').value) {
     const minors = availableMinors(curriculum.value);
     const picker = field('minor');
     picker.replaceChildren(new Option('', ''), ...minors.map((m) => new Option(m.name, m.id)));
     picker.value = minors.some((m) => m.id === minor) ? minor : '';
     picker.disabled = !minors.length;
     syncMinor();
+    const options = availableOptions(curriculum.value);
+    const optionPicker = field('engineering-option');
+    optionPicker.replaceChildren(new Option('No option', ''), ...options.map(({ name, id }) => new Option(name, id)));
+    optionPicker.value = options.some(({ id }) => id === option) ? option : '';
+    optionPicker.parentElement.hidden = !options.length;
     field('sample').parentElement.hidden = !curriculumFor(curriculum.value).sample || Boolean(records.length);
   }
   field('entry').oninput = () => updateRange();

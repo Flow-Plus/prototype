@@ -277,6 +277,9 @@ function ruleRow(rule, requirements, archive, actions) {
   const tracking = element('div', 'degree-rule-tracking');
   tracking.append(bar, amount);
   row.append(tracking);
+  const checks = element('ul', 'degree-option-checks');
+  checks.hidden = true;
+  if (rule.type === 'engineeringOption') row.append(checks);
 
   const details = element('details', 'degree-rule-details');
   const view = actions.ruleView(rule.id);
@@ -295,10 +298,16 @@ function ruleRow(rule, requirements, archive, actions) {
     status.textContent = next.disabled ? 'Off' : next.met ? 'Met' : 'Incomplete';
     details.hidden = eligible.details.hidden = Boolean(next.disabled);
     tracking.hidden = Boolean(next.disabled) || next.target <= 1;
+    checks.hidden = Boolean(next.disabled) || !next.checks;
     if (next.disabled) return;
     bar.max = next.target;
     bar.value = next.current;
     amount.textContent = `${next.current} / ${next.target}${next.available > next.target ? ` · ${next.available} eligible` : ''}`;
+    if (next.checks) checks.replaceChildren(...next.checks.map(({ title, current, target }) => {
+      const item = element('li');
+      item.append(element('span', '', title), element('strong', current >= target ? 'met' : '', `${current} / ${target}`));
+      return item;
+    }));
     updateCourseGroups(counted, next, actions);
     eligible.update(next);
   }

@@ -549,6 +549,10 @@ button.offering-badge:hover { border-color: currentColor; }
 .rule-status.met { color: #245946; background: #e6f4ed; }
 .rule-status.neutral { color: #42549e; background: #eef1ff; }
 .degree-rule-tracking > span { flex: 0 0 auto; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.degree-option-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 5px 16px; margin: 0; padding: 8px; border-radius: 6px; background: #f5f7fb; list-style: none; font-size: .8125rem; }
+.degree-option-checks li { display: flex; justify-content: space-between; gap: 8px; }
+.degree-option-checks strong { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.degree-option-checks strong.met { color: #235643; }
 .degree-rule-details summary { width: fit-content; cursor: pointer; color: var(--blue); font-weight: 630; }
 .degree-rule-details p, .degree-rule-details a { margin-top: 5px; }
 .degree-counted { margin-top: 5px; }

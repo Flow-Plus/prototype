@@ -25,6 +25,9 @@ function courseSets(requirements, archive, rule, creditFor) {
   if (rule.type === 'academicUnits') {
     return [{ options: Object.keys(archive).filter((code) => academicUnits(archive, code) > 0).map((code) => [code]) }];
   }
+  if (rule.type === 'engineeringOption') {
+    return rule.groups.map(({ title, lists: eligible }) => ({ title, options: eligible.flatMap((id) => lists[id]) }));
+  }
   if (rule.list) return [{ options: lists[rule.list] }];
 
   const approved = new Map();
@@ -54,7 +57,7 @@ export function degreeCourseSets(requirements, archive, rule, { remainingOnly = 
   if (!remainingOnly) return sets;
 
   const missing = rule.missing && new Set(rule.missing);
-  const counted = new Set([...rule.matched, ...countedElsewhere].map(creditFor));
+  const counted = new Set((rule.type === 'engineeringOption' ? rule.matched : [...rule.matched, ...countedElsewhere]).map(creditFor));
   return sets.map((set) => ({
     ...set,
     options: set.options.map((codes) => codes.filter((code) =>
@@ -140,6 +143,55 @@ function minorProgress(requirements, placements, creditFor) {
   }).map(([id, [courses, current]]) => ['psych-' + id, { matched: courses.map((c) => c.actual), additional: [], current }]));
 }
 
+function engineeringOptionProgress(rule, lists, placements, creditFor, fixed) {
+  const eligible = new Map();
+  rule.groups.forEach(({ lists: sourceLists }, index) => {
+    for (const [code] of sourceLists.flatMap((list) => lists[list])) {
+      const credit = creditFor(code);
+      const placement = placements.get(credit)?.[0];
+      if (!placement) continue;
+      if (!eligible.has(credit)) eligible.set(credit, { code: placement.code, slots: new Set(), core: Number(fixed.has(credit)) });
+      eligible.get(credit).slots.add(index);
+    }
+  });
+
+  const empty = { counts: rule.groups.map(() => 0), faculties: 0, core: 0, matched: [], covered: 0 };
+  const states = new Map([['empty', empty]]);
+  let best = empty;
+  for (const { code, slots, core } of eligible.values()) {
+    const subject = code.split(' ')[0];
+    const mask = rule.faculties.reduce((bits, { subjects }, index) => bits | (subjects.includes(subject) ? 1 << index : 0), 0);
+    // Take each credit once, even when it is eligible for more than one list.
+    for (const state of [...states.values()]) {
+      const usedCore = state.core + core;
+      if (usedCore > rule.count - rule.minElectives) continue;
+      const faculties = state.faculties | mask;
+      const covered = rule.faculties.filter((_, index) => faculties & (1 << index)).length;
+      const length = state.matched.length + 1;
+      if (rule.count - length < rule.faculties.length - covered) continue;
+      for (const index of slots) {
+        if (state.counts[index] === rule.groups[index].count) continue;
+        const counts = [...state.counts];
+        counts[index] += 1;
+        const key = `${counts.join(',')}/${faculties}/${usedCore}`;
+        if (states.has(key)) continue;
+        const next = { counts, faculties, core: usedCore, matched: [...state.matched, code], covered };
+        states.set(key, next);
+        if (length > best.matched.length || (length === best.matched.length && covered > best.covered)) best = next;
+      }
+    }
+  }
+  return {
+    current: best.matched.length, target: rule.count, matched: best.matched,
+    additional: [...eligible.values()].map(({ code }) => code).filter((code) => !best.matched.includes(code)),
+    checks: [
+      ...rule.groups.map(({ title, count }, index) => ({ title, current: best.counts[index], target: count })),
+      { title: 'Elective courses', current: best.matched.length - best.core, target: rule.minElectives },
+      ...rule.faculties.map(({ title }, index) => ({ title, current: Number(Boolean(best.faculties & (1 << index))), target: 1 })),
+    ],
+  };
+}
+
 export function evaluateDegree(requirements, archive, scheduled, { equivalents = requirements.equivalents, disabledRules = new Set() } = {}) {
   const creditFor = (code) => courseCredit(archive, code, equivalents);
   const placements = new Map();
@@ -149,7 +201,8 @@ export function evaluateDegree(requirements, archive, scheduled, { equivalents =
     placements.get(credit).push({ code, term });
   }
 
-  const reserved = new Set(fixedCourses(requirements).map(creditFor));
+  const fixed = new Set(fixedCourses(requirements).map(creditFor));
+  const reserved = new Set(fixed);
   const electiveRules = requirements.rules.filter(({ type }) => type === 'elective');
 
   function optionsFor(list) {
@@ -201,6 +254,9 @@ export function evaluateDegree(requirements, archive, scheduled, { equivalents =
     if (disabledRules.has(rule.id)) return { ...rule, disabled: true, matched: [], additional: [] };
     if (units[rule.id]) return { ...rule, ...units[rule.id] };
     if (rule.type === 'minor') return { ...rule, ...minor[rule.id], target: rule.count };
+    if (rule.type === 'engineeringOption') {
+      return { ...rule, ...engineeringOptionProgress(rule, requirements.lists, placements, creditFor, fixed) };
+    }
     if (rule.type === 'required') {
       const codes = requiredCodes(requirements, rule);
       const matched = [];

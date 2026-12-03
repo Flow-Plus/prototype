@@ -75,6 +75,13 @@ The checklist includes legacy core alternatives. The planner assigns each
 distinct credit to one minor slot and allows eligible credits to also satisfy
 major requirements. Confirm the 65% psychology average and residency separately.
 
+Select **Artificial Intelligence (Engineering) · 2023–24** under **Engineering
+option** during setup or in **Edit degree plan**. The option adds six distinct
+course slots to the audit and automatic planner. It checks the three list quotas,
+minimum of five electives, and Mathematics and Engineering coverage. An eligible
+course can fill a degree requirement and an option slot. Grades, declaration and
+exceptions are reviewed separately. [Waterloo’s AI Engineering Option](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/ENG-Artificial-Intelligence-Engineering-Option.html)
+
 Each retained term stores its program header and each attempt's course, attempted
 units, earned units and outcome. A failed academic standing excludes the entire
 term. Co-op and PD courses pass with a CR grade. Other completed courses pass when attempted and earned units match. Rows with

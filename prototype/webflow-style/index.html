@@ -188,6 +188,7 @@
           <label>Faculty <input id="setup-faculty" required></label>
           <label>Program <input id="setup-program" required></label>
           <label>Minor <select id="setup-minor"></select></label>
+          <label hidden>Engineering option <select id="setup-engineering-option"></select></label>
           <label>Major <input id="setup-major" required></label>
           <label>First enrolment season <select id="setup-season" required><option value=""></option><option>Winter</option><option>Spring</option><option>Fall</option></select></label>
           <label>First enrolment year <input type="number" id="setup-entry" min="1900" max="2100" required></label>
@@ -216,6 +217,7 @@
           <label>Degree plan and calendar <select id="edit-degree-curriculum" required></select></label>
           <button class="button subtle" data-compare="edit-degree-curriculum" type="button" aria-haspopup="dialog">Compare degree plans</button>
         </div>
+        <label hidden>Engineering option <select id="edit-engineering-option"></select></label>
         <fieldset>
           <legend>Move a course</legend>
           <label>Course <select id="edit-degree-course"></select></label>

@@ -22,7 +22,7 @@ import {
   offeringEvidence, offeringProjections, offeringRevision, offerings, offeringStatus, ratingLabel,
 } from './ratings.mjs';
 import { createAutoRunner, createPreferenceButtons, opinionPicker, readOpinions, renderOpinions, updatePreferenceButton } from './auto-controls.mjs';
-import { addMinor, curriculumFor, referenceLists, planCatalog, availableMinors, planInfo } from './curricula.mjs';
+import { addEngineeringOption, addMinor, curriculumFor, referenceLists, planCatalog, availableMinors, availableOptions, planInfo } from './curricula.mjs';
 import { calendarWithAliases, catalogDate, createCourseCatalog, formerCodes, indexCourseDependents } from './course-catalog.mjs';
 import archive2026 from './calendar-courses-2026.json' with { type: 'json' };
 import archive2024 from './calendar-courses.json' with { type: 'json' };
@@ -70,8 +70,10 @@ const archive = calendarWithAliases(currentCalendar ? archive2026 : archive2024)
 const courseRecords = psychologyCourses.details[currentCalendar ? '2026' : '2024'];
 const minors = availableMinors(curriculum);
 const minor = minors.find((m) => m.id === (saved?.minor ?? setup?.profile?.minor))?.id ?? '';
+const selectedOption = availableOptions(curriculum).find(({ id }) => id === (saved?.engineeringOption ?? setup?.profile?.engineeringOption));
+const engineeringOption = selectedOption?.id ?? '';
 const equivalents = { ...formerCodes, ...programRequirements.equivalents, ...profile?.equivalents };
-const requirements = addMinor({ ...programRequirements, equivalents,
+const degreeRequirements = addMinor({ ...programRequirements, equivalents,
   program: curriculum === 'none' ? setup?.profile?.program ?? 'Course plan' : programRequirements.program,
   calendar: curriculum === 'none' ? 'Course history' : programRequirements.calendar,
   manualReview: curriculum === 'none' ? [] : [...programRequirements.manualReview, {
@@ -84,6 +86,7 @@ const requirements = addMinor({ ...programRequirements, equivalents,
       description: 'These courses count toward the degree in any term.',
     } : rule),
 }, archive, minor);
+const requirements = addEngineeringOption(degreeRequirements, curriculum, engineeringOption);
 const pageSize = 30;
 const byId = (id) => document.getElementById(id);
 const dialog = byId('course-dialog');
@@ -299,7 +302,7 @@ function placementOptions(label, required, code) {
 
 function solveInputs() {
   return { plan, targets, outcomes, yearRange, termDetails: { titles: termTitles, notes: termNotes },
-    disabledRules: [...disabledRules], minor, autoSeed, preferences, requestPrerequisites: [...requestPrerequisites], termLocks, equivalents,
+    disabledRules: [...disabledRules], minor, engineeringOption, autoSeed, preferences, requestPrerequisites: [...requestPrerequisites], termLocks, equivalents,
     catalogRevision: catalogDate, offeringRevision, automatic: true, planningRevision, degreePlan: curriculum,
     ...(Object.keys(prerequisiteOverrides).length ? { prerequisiteOverrides } : {}) };
 }
@@ -1711,7 +1714,8 @@ search.addEventListener('input', () => {
   renderCatalog();
 });
 byId('calendar-link').href = requirements.sources.program;
-byId('degree-calendar').textContent = [requirements.program, requirements.calendar, minors.find((m) => m.id === minor)?.name].filter(Boolean).join(' · ');
+byId('degree-calendar').textContent = [requirements.program, requirements.calendar, minors.find((m) => m.id === minor)?.name,
+  selectedOption && 'AI Option (2023–24)'].filter(Boolean).join(' · ');
 byId('warning-summary').addEventListener('click', () => {
   const first = board.querySelector('.term-over-target, .warning-trigger, .offering-alert[data-offering="unavailable"]')
     ?? board.querySelector('.offering-alert[data-offering="unknown"]') ?? board.querySelector('.offering-alert');
@@ -1978,12 +1982,13 @@ byId('new-calendar').onclick = () => onboarding.open();
 
 attachDegreeSettings(() => ({
   curriculum: curriculum ?? 'se-2024',
+  engineeringOption,
   terms: timeline().map((term) => ({ ...term, defaultTitle: defaultTermTitle(term) })),
   courses: [...scheduled].filter(([code]) => !outcomes[code]).sort(([a], [b]) => a.localeCompare(b))
     .map(([code, id]) => ({ code, term: termLabel(id) })),
   titles: termTitles,
   targets,
-}), ({ degreePlan, titles, targets: nextTargets, course, destination }) => {
+}), ({ degreePlan, engineeringOption: nextOption, titles, targets: nextTargets, course, destination }) => {
   const nextPlan = course && scheduled.get(course) !== destination ? placeCourse(plan, course, destination, outcomes) : plan;
   const nextLocks = structuredClone(termLocks);
   const nextPreferences = { ...preferences };
@@ -1999,18 +2004,20 @@ attachDegreeSettings(() => ({
     if (nextPreferences[course] === 'banned') delete nextPreferences[course];
   }
   const changedDegree = degreePlan !== (curriculum ?? 'se-2024');
+  const changedRequirements = changedDegree || nextOption !== engineeringOption;
   const nextRange = changedDegree
     ? { ...yearRange, end: Math.max(yearRange.end, Math.min(lastPlanYear, (setup?.entryYear ?? yearRange.start) + (planInfo(degreePlan)?.years ?? 0))) }
     : yearRange;
   try {
     calendars.save({ ...calendarSnapshot(), degreePlan: changedDegree ? degreePlan : curriculum, yearRange: nextRange,
+      engineeringOption: nextOption,
       targets: nextTargets, termDetails: { titles, notes: termNotes }, plan: nextPlan, termLocks: nextLocks, preferences: nextPreferences,
-      historyPoint: changedDegree ? -1 : historyPoint });
+      historyPoint: changedRequirements ? -1 : historyPoint });
     byId('storage-error').hidden = true;
   } catch {
     return 'Your browser could not save these changes. The settings are still open.';
   }
-  if (changedDegree) {
+  if (changedRequirements) {
     leavingCalendar = true;
     autoRunner.cancel();
     location.reload();
@@ -2316,6 +2323,7 @@ function showCachedSolve(entry) {
     for (const [code, id] of entry.result.suggestions) if (locked(id) && allowsOffering(code, id)) holdSuggestion(code, id);
     saveEdit();
   } else if (!entry.inputs.automatic || entry.inputs.planningRevision !== planningRevision || entry.inputs.degreePlan !== curriculum
+      || (entry.inputs.engineeringOption ?? '') !== engineeringOption
       || (entry.inputs.minor ?? '') !== minor || entry.inputs.offeringRevision !== offeringRevision || entry.inputs.catalogRevision !== catalogDate
       || JSON.stringify(entry.inputs.prerequisiteOverrides ?? {}) !== JSON.stringify(prerequisiteOverrides)
       || JSON.stringify(entry.inputs.equivalents ?? {}) !== JSON.stringify(equivalents)) {
@@ -2340,7 +2348,8 @@ function checkAtMidnight() {
 }
 checkAtMidnight();
 const restoredSolve = historyEntries[historyPoint];
-const savedInputs = restoredSolve && { ...restoredSolve.inputs, plan: readImportedPlan(restoredSolve.inputs, setup),
+const savedInputs = restoredSolve && { ...restoredSolve.inputs, engineeringOption: restoredSolve.inputs.engineeringOption ?? '',
+  plan: readImportedPlan(restoredSolve.inputs, setup),
   termLocks: restoredSolve.inputs.termLocks ?? {}, equivalents };
 renderPlanningMode();
 if (automaticPlanning) {

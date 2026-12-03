@@ -268,7 +268,8 @@ function searchPlan({
 
     const orderedIds = requirements.solveOrder ?? ['communication', 'mechanics', 'sustainability', 'science', 'impact', 'humanities',
       'technical-cs', 'technical-ece', 'technical-additional', 'demo-course', 'elective-total', 'academic-units'];
-    const remainingRules = [...new Set([...orderedIds, ...byId.keys()])]
+    const optionIds = rules.filter(({ type }) => type === 'engineeringOption').map(({ id }) => id);
+    const remainingRules = [...new Set([...optionIds, ...orderedIds, ...byId.keys()])]
       .map((id) => byId.get(id)).filter((rule) => rule && rule.type !== 'required' && !rule.core);
     for (let round = 0; round < 2; round += 1) {
       for (const rule of remainingRules) {

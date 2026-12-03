@@ -28,6 +28,61 @@
       "courseLists": "engineering"
     }
   },
+  "options": [
+    {
+      "id": "ai-engineering-2023",
+      "name": "Artificial Intelligence (Engineering) · 2023–24",
+      "faculty": "Engineering",
+      "requirements": {
+        "sources": {
+          "ai-option": "https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/ENG-Artificial-Intelligence-Engineering-Option.html",
+          "engineering-options": "https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/ENG-BASc-and-BSE-Options-Electives-Engineering1.html"
+        },
+        "lists": {
+          "ai-list-1": [["MSCI 442"], ["STV 205"], ["STV 208"], ["STV 210"], ["HIST 212"]],
+          "ai-list-2": [["CS 480"], ["CS 485"], ["CS 486"], ["ECE 457A"], ["ECE 457B"], ["ECE 457C"], ["MSCI 435"], ["MSCI 446"], ["SYDE 522"]],
+          "ai-list-3": [
+            ["BIOL 487"], ["SYDE 552"], ["CHE 521"], ["CHE 522"], ["CHE 524"], ["CO 367"], ["CO 456"], ["CO 463"],
+            ["CO 466"], ["CS 452"], ["CS 479"], ["CS 484"], ["ECE 423"], ["ECE 455"], ["ECE 481"], ["ECE 484"],
+            ["ECE 486"], ["ECE 488"], ["ECE 495"], ["MSCI 546"], ["MTE 544"], ["MTE 546"], ["STAT 341"], ["STAT 440"],
+            ["STAT 441"], ["STAT 444"], ["SYDE 556"], ["SYDE 572"]
+          ]
+        },
+        "rules": [
+          {
+            "id": "ai-option",
+            "type": "engineeringOption",
+            "title": "Artificial Intelligence (Engineering) Option",
+            "description": "Complete one course from List 1, two from List 2 and three more from Lists 2 or 3. Include at least five electives and at least one course from each of Mathematics and Engineering.",
+            "source": "ai-option",
+            "count": 6,
+            "minElectives": 5,
+            "groups": [
+              { "title": "List 1", "count": 1, "lists": ["ai-list-1"] },
+              { "title": "List 2", "count": 2, "lists": ["ai-list-2"] },
+              { "title": "Additional courses from Lists 2 or 3", "count": 3, "lists": ["ai-list-2", "ai-list-3"] }
+            ],
+            "faculties": [
+              { "title": "Mathematics courses", "subjects": ["CO", "CS", "STAT"] },
+              { "title": "Engineering courses", "subjects": ["CHE", "ECE", "MSCI", "MSE", "MTE", "SYDE"] }
+            ]
+          }
+        ],
+        "manualReview": [
+          {
+            "title": "AI Option declaration and grades",
+            "source": "engineering-options",
+            "description": "Submit Waterloo’s Plan Modification Form. Confirm a minimum 60% average and 50% in every option course and seek departmental permission for any extra load."
+          },
+          {
+            "title": "AI Option exceptions and substitutions",
+            "source": "ai-option",
+            "description": "Ask the option coordinator about faculty-mix exceptions. Special topics, independent projects and capstone courses require coordinator and instructor approval."
+          }
+        ]
+      }
+    }
+  ],
   "minors": [
     {
       "id": "psych-checklist",

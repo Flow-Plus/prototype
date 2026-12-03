@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import archive from './calendar-courses.json' with { type: 'json' };
 import requirements from './degree-requirements.json' with { type: 'json' };
 import { initialPlan } from './calendar.mjs';
+import { addEngineeringOption, availableOptions } from './curricula.mjs';
 import { degreeCourseSets, evaluateDegree } from './degree.mjs';
 import { indexPlan, placeCourse, readPlan, removeCourse } from './model.mjs';
 
@@ -10,6 +11,34 @@ const report = (plan) => evaluateDegree(requirements, archive, indexPlan(plan));
 const check = (result, id) => result.rules.find((rule) => rule.id === id);
 const add = (plan, codes, term) => codes.reduce((current, code) => placeCourse(current, code, term), plan);
 const blank = () => Object.fromEntries(Object.keys(initialPlan()).map((term) => [term, []]));
+
+const aiOption = 'ai-engineering-2023';
+const optionPlan = (requirements, courses) => evaluateDegree(addEngineeringOption(requirements, 'se-2024', aiOption),
+  archive, new Map(courses.map((code) => [code, '2027-spring'])));
+
+test('the AI Option adds to Engineering and assigns distinct credits across its three lists', () => {
+  assert.ok(availableOptions('ce-2026').some(({ id }) => id === aiOption));
+  assert.deepEqual(availableOptions('none'), []);
+  assert.ok(!check(evaluateDegree(addEngineeringOption(requirements, 'none', aiOption), archive, new Map()), 'ai-option'));
+  const courses = ['STV 208', 'CS 485', 'CS 486', 'STAT 441', 'BIOL 487', 'SYDE 552'];
+  assert.equal(check(optionPlan(requirements, courses), 'ai-option').current, 5);
+  const report = optionPlan(requirements, [...courses, 'ECE 457B']);
+  const option = check(report, 'ai-option');
+  assert.ok(option.met);
+  assert.equal(option.matched.length, 6);
+  assert.equal(option.matched.filter((code) => ['BIOL 487', 'SYDE 552'].includes(code)).length, 1);
+  assert.equal(option.checks.find(({ title }) => title.startsWith('Additional')).current, 3);
+  assert.ok(check(report, 'elective-total').matched.includes('STV 208'));
+});
+
+test('the AI Option requires both faculties and can use at most one fixed core course', () => {
+  const mathOnly = ['HIST 212', 'CS 485', 'CS 486', 'STAT 441', 'CS 484', 'CS 480'];
+  assert.equal(check(optionPlan(requirements, mathOnly), 'ai-option').current, 5);
+  const courses = ['STV 208', 'CS 485', 'CS 486', 'STAT 441', 'ECE 457B', 'CS 484'];
+  const core = { ...requirements, rules: [...requirements.rules, { id: 'test-core', type: 'required', codes: ['CS 485', 'ECE 457B'] }] };
+  assert.equal(check(optionPlan(core, courses), 'ai-option').current, 5);
+  assert.ok(check(optionPlan(core, [...courses, 'ECE 457C']), 'ai-option').met);
+});
 
 test('the blank plan has zero rules met and the sample plan meets the core requirements', () => {
   assert.equal(report(blank()).percent, 0);

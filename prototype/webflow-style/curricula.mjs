@@ -97,6 +97,7 @@ export const planCatalog = [
 ];
 export const planInfo = (id) => planCatalog.find((p) => p.id === id);
 export const availableMinors = (id) => registry.minors.filter((m) => m.major !== planInfo(id)?.major);
+export const availableOptions = (id) => registry.options.filter(({ faculty }) => faculty === planInfo(id ?? 'se-2024')?.faculty);
 export const planLabel = (p) => p.program + ' · ' + p.year + '–' + String(p.year + 1).slice(-2);
 
 export function suggestedDegreePlan({ faculty, program, major }, entryYear) {
@@ -145,6 +146,15 @@ export function addMinor(requirements, archive, id) {
   if (!minor) return requirements;
   const data = minor.requirements;
   if (!data) return addPsychologyMinor(requirements, archive, id);
+  return addRequirements(requirements, data);
+}
+
+export function addEngineeringOption(requirements, degreePlan, id) {
+  const option = availableOptions(degreePlan).find((entry) => entry.id === id);
+  return option ? addRequirements(requirements, option.requirements) : requirements;
+}
+
+function addRequirements(requirements, data) {
   return { ...requirements, rules: [...requirements.rules, ...data.rules],
     lists: { ...requirements.lists, ...data.lists }, sources: { ...requirements.sources, ...data.sources },
     manualReview: [...requirements.manualReview, ...(data.manualReview ?? [])] };
