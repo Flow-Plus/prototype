@@ -58,30 +58,30 @@
         <div class="sidebar-heading">
           <h2 id="catalog-title">Courses</h2>
         </div>
-        <section class="degree-section" id="degree-section" aria-labelledby="degree-courses-title" hidden>
-          <div class="section-heading">
-            <h3 id="degree-courses-title">Degree requirements</h3>
+        <details class="sidebar-section degree-section" id="degree-section" open hidden>
+          <summary class="sidebar-toggle">
+            <span>Degree requirements</span>
             <span class="count" id="degree-course-count"></span>
-          </div>
+          </summary>
           <div class="degree-course-list" id="degree-course-list" tabindex="0" role="region" aria-label="Incomplete requirements by category"></div>
-        </section>
-        <section class="prereq-section" id="prereq-section" aria-labelledby="prereq-title" hidden>
-          <div class="section-heading">
-            <h3 id="prereq-title">Missing prerequisites</h3>
+        </details>
+        <details class="sidebar-section prereq-section" id="prereq-section" open hidden>
+          <summary class="sidebar-toggle">
+            <span>Missing prerequisites</span>
             <span class="count" id="bucket-count"></span>
-          </div>
+          </summary>
           <div class="prereq-list" id="prereq-list"></div>
-        </section>
-        <section class="favorites-section" aria-labelledby="favorites-title">
-          <div class="section-heading">
-            <h3 id="favorites-title" tabindex="-1">Favorites</h3>
+        </details>
+        <details class="sidebar-section favorites-section" id="favorites-section" open>
+          <summary class="sidebar-toggle" id="favorites-title">
+            <span>Favorites</span>
             <span class="count" id="favorite-count"></span>
-          </div>
-          <div class="favorites-list" id="favorites-list"></div>
-        </section>
-        <section class="catalog-section" aria-labelledby="find-title">
+          </summary>
+          <div class="favorites-list" id="favorites-list" role="region" aria-label="Favorite courses" tabindex="0"></div>
+        </details>
+        <details class="sidebar-section catalog-section" id="catalog-section" open>
+          <summary class="sidebar-toggle" id="find-title">Find courses</summary>
           <div class="catalog-search">
-            <h3 id="find-title">Find courses</h3>
             <label class="search-field">
               <span class="search-icon" aria-hidden="true"></span>
               <input id="course-search" type="search" aria-label="Search courses by code or name" placeholder="Code or name" autocomplete="off" spellcheck="false">
@@ -92,7 +92,7 @@
             <span class="catalog-source" id="catalog-source">Bundled catalog</span>
           </div>
           <div class="catalog-list" id="catalog-list"></div>
-        </section>
+        </details>
       </aside>
 
       <section class="board" aria-labelledby="board-title">
@@ -104,7 +104,7 @@
             </div>
             <div class="board-summary">
               <span class="course-count" id="planned-count"></span>
-              <button class="warning-summary" id="warning-summary" type="button" hidden></button>
+              <button class="warning-summary" id="warning-summary" type="button" disabled></button>
               <button class="degree-check" id="open-degree-check" type="button" aria-haspopup="dialog">
                 <strong class="degree-percent" id="degree-percent"></strong>
                 <span class="degree-check-copy">
@@ -124,16 +124,18 @@
                 <button class="button subtle" id="next-seed" type="button" aria-label="Next seed">+</button>
               </div>
               <div class="auto-progress"><strong id="auto-status" role="status"></strong>
-                <progress id="auto-progress" max="1" aria-label="Planning progress" hidden></progress>
-                <div id="auto-issues" class="auto-issues"></div>
+                <progress id="auto-progress" max="1" aria-label="Planning progress" aria-hidden="true"></progress>
+                <div id="auto-issues" class="auto-issues" role="region" aria-label="Planning notes" tabindex="0"></div>
               </div>
-              <details class="offering-checks" id="solver-offerings" hidden>
+              <button class="button subtle" type="button" id="open-opinions">Course preferences</button>
+            </div>
+            <div class="solver-links">
+              <details class="offering-checks" id="solver-offerings">
                 <summary id="solver-offerings-title">Course offerings</summary>
                 <ul id="solver-offerings-list"></ul>
               </details>
-              <button class="button subtle" type="button" id="open-opinions">Course preferences</button>
+              <details class="solver-history"><summary>Solve history</summary><div id="solve-history"></div></details>
             </div>
-            <details class="solver-history"><summary>Solve history</summary><div id="solve-history"></div></details>
           </section>
           <section class="requests-section" id="requests-section" aria-labelledby="requests-title">
             <div class="section-heading">

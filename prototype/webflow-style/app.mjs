@@ -98,6 +98,8 @@ const dashboardDialog = byId('degree-dashboard');
 const exportPlanButton = byId('export-plan-pdf');
 const search = byId('course-search');
 search.value = view.search ?? '';
+const sidebarSections = [...document.querySelectorAll('.sidebar-section')];
+const catalogSection = byId('catalog-section');
 const courseList = byId('catalog-list');
 const favoritesList = byId('favorites-list');
 const board = byId('term-board');
@@ -504,7 +506,7 @@ function renderRequests() {
   const items = [...codes, ...added].map((code) => {
     const prerequisite = added.includes(code);
     const term = termsById.get(scheduled.get(actualCode(code)));
-    const failure = autoSolving ? null : autoResult?.unscheduled[code];
+    const failure = autoError ? null : autoResult?.unscheduled[code];
     const item = element('div', `request-item${prerequisite ? ' added-prerequisite' : failure ? ' unplaced' : ''}`);
     makeDraggable(item, code);
     const grip = element('span', 'drag-handle');
@@ -572,9 +574,8 @@ function renderSolverOfferings() {
   for (const [code, term] of autoResult?.suggestions ?? []) placements.set(code, term);
   const courses = new Set([...placements.keys(), ...Object.keys(preferences).filter((code) => preferences[code] === 'required')]);
   const tracked = [...courses].filter(hasOfferingData).sort();
-  byId('solver-offerings').hidden = !tracked.length;
-  byId('solver-offerings-title').textContent = `Course offerings (${tracked.length})`;
-  byId('solver-offerings-list').replaceChildren(...tracked.map((code) => {
+  byId('solver-offerings-title').textContent = tracked.length ? `Course offerings (${tracked.length})` : 'Course offerings';
+  const rows = tracked.map((code) => {
     const data = offerings.get(code);
     const term = placements.get(code);
     const row = element('li');
@@ -593,19 +594,24 @@ function renderSolverOfferings() {
       row.append(element('span', warning ? 'offering-warning' : '', warning || [label, termLabel(term)].filter(Boolean).join(' · ')));
     }
     return row;
-  }));
+  });
+  if (!rows.length) rows.push(element('li', '', 'No offering data for the current plan.'));
+  byId('solver-offerings-list').replaceChildren(...rows);
 }
 
 function renderAutoStatus() {
-  byId('auto-progress').hidden = !autoSolving;
+  byId('auto-progress').setAttribute('aria-hidden', String(!autoSolving));
   byId('solver-seed').value = autoSeed;
   byId('prev-seed').disabled = autoSeed <= 0;
   byId('next-seed').disabled = autoSeed >= 2147483647;
-  byId('auto-status').textContent = autoSolving ? 'Solving your plan…' : autoError ? 'Could not complete this solve. Try another seed.'
+  byId('auto-status').textContent = autoSolving ? 'Solving your plan…' : autoError ? 'Solve failed. Try another seed.'
     : autoResult?.fits ? (autoResult.total ? `Plan ready · ${autoResult.met} of ${autoResult.total} rules met` : 'Plan ready')
       : autoResult ? 'Plan incomplete' : 'Ready to solve';
+  const issues = byId('auto-issues');
+  issues.inert = autoSolving;
+  if (autoSolving) return;
   const list = element('ul');
-  if (!autoSolving && autoResult && !autoResult.fits) {
+  if (!autoError && autoResult && !autoResult.fits) {
     for (const [code, reason] of Object.entries(autoResult.unscheduled)) list.append(element('li', '', `${code} · ${reason}`));
     for (const issue of autoResult.issues) list.append(element('li', '', issue));
     if (autoResult.unmet.length) {
@@ -628,7 +634,7 @@ function renderAutoStatus() {
       list.append(advice);
     }
   }
-  if (!autoSolving && autoResult?.fits) {
+  if (!autoError && autoResult?.fits) {
     const planned = [...indexPlan(planWithLockedSuggestions(plan, termLocks)), ...autoResult.suggestions]
       .filter(([code]) => !outcomes[code]);
     if (planned.some(([code]) => getCourse(code).manualReview !== false)) {
@@ -640,8 +646,8 @@ function renderAutoStatus() {
   }
   renderHistory(byId('solve-history'), historyEntries, historyPoint, restoreHistory);
   renderSolverOfferings();
-  const issues = byId('auto-issues');
   issues.dataset.state = autoResult?.fits ? 'review' : 'error';
+  issues.tabIndex = list.childElementCount ? 0 : -1;
   issues.replaceChildren(...(list.childElementCount ? [list] : []));
 }
 
@@ -706,12 +712,11 @@ function solverData() {
 
 function scheduleAuto() {
   refreshLockDate();
-  autoResult = undefined;
   autoSolving = true;
   autoError = false;
   renderPlan();
-  renderAutoStatus();
   byId('auto-progress').value = 0;
+  renderAutoStatus();
   autoRunner.run(solverData(), (progress) => { byId('auto-progress').value = progress; }, (result) => {
     if (refreshLockDate()) {
       scheduleAuto();
@@ -725,7 +730,6 @@ function scheduleAuto() {
     renderPlan();
     if (dialog.open) updateDetails();
   }, () => {
-    autoResult = undefined;
     autoSolving = false;
     autoError = true;
     renderAutoStatus();
@@ -1459,8 +1463,8 @@ function renderBoard() {
   byId('planned-count').textContent = `${[...scheduled.keys()].filter(isAcademicCourse).length} ${Object.keys(outcomes).length ? 'courses' : 'planned'}`;
   const warning = byId('warning-summary');
   const count = board.querySelectorAll('.warning-trigger, .term-over-target').length;
-  warning.hidden = count === 0;
-  warning.textContent = `${count} ${count === 1 ? 'warning' : 'warnings'}`;
+  warning.disabled = count === 0;
+  warning.textContent = count ? `${count} ${count === 1 ? 'warning' : 'warnings'}` : 'No warnings';
 }
 
 function renderBuckets() {
@@ -1498,7 +1502,7 @@ function renderBuckets() {
       override.addEventListener('click', () => {
         setPrerequisiteOverride(code, group, true);
         const remaining = byId('prereq-list').querySelector('.bucket-course')
-          ?? board.querySelector(`[data-course="${CSS.escape(code)}"] .term-course-open`) ?? search;
+          ?? board.querySelector(`[data-course="${CSS.escape(code)}"] .term-course-open`) ?? catalogFocusTarget();
         remaining.focus({ preventScroll: true });
       });
       options.append(chips, override);
@@ -1515,11 +1519,10 @@ function updateDegree() {
   const active = degreeReport.total > 0;
   const pending = active && autoSolving;
   const met = active && degreeReport.met === degreeReport.total;
-  degreeButton.classList.toggle('met', met && !pending);
-  byId('degree-percent').textContent = active && !pending ? `${degreeReport.percent}%` : '—';
-  byId('degree-status').textContent = pending ? 'Checking degree requirements…'
-    : !active ? 'No active rules' : met ? 'Passes modeled requirements' : 'Degree requirements incomplete';
-  byId('degree-rule-count').textContent = active && !pending ? `${degreeReport.met} of ${degreeReport.total} rules met` : '';
+  degreeButton.classList.toggle('met', met);
+  byId('degree-percent').textContent = active ? `${degreeReport.percent}%` : '—';
+  byId('degree-status').textContent = !active ? 'No active rules' : met ? 'Passes modeled requirements' : 'Degree requirements incomplete';
+  byId('degree-rule-count').textContent = active ? `${degreeReport.met} of ${degreeReport.total} rules met` : '';
   byId('degree-report-pending').hidden = !pending;
   byId('degree-course-count').textContent = `${degreeReport.total - degreeReport.met} rules left`;
   byId('degree-section').hidden = met || !active;
@@ -1619,7 +1622,7 @@ function renderPlan() {
   if (autoResult) {
     for (const [code, term] of autoResult.suggestions) {
       const limit = targets[term] - (termNotes[term]?.length ?? 0);
-      if (!locked(term) && !fixed.has(code) && preferences[code] !== 'banned'
+      if (displayPlan[term] && !locked(term) && !fixed.has(code) && preferences[code] !== 'banned'
           && displayPlan[term].filter(isAcademicCourse).length < limit) displayPlan[term].push(code);
     }
   }
@@ -1797,6 +1800,7 @@ clearForm.onsubmit = (event) => {
     }
   }
   clearDialog.close();
+  autoResult = undefined;
   saveEdit();
   announce(automaticPlanning ? 'Planned courses cleared. Replanning the selected terms.' : 'Planned courses cleared.');
 };
@@ -1858,11 +1862,14 @@ degreeDialog.addEventListener('close', () => {
 });
 byId('close-dialog').addEventListener('click', () => dialog.close());
 byId('locate-detail-course').addEventListener('click', () => locateCourse(selectedCode));
+function catalogFocusTarget() {
+  return catalogSection.open ? search : byId('find-title');
+}
 dialog.addEventListener('close', () => {
   if (dialog.open) return;
   graphCleanup();
   if (dialogTrigger) {
-    const opener = dialogTrigger.isConnected && !dialogTrigger.closest('[hidden]') ? dialogTrigger : search;
+    const opener = dialogTrigger.isConnected && dialogTrigger.getClientRects().length ? dialogTrigger : catalogFocusTarget();
     opener.focus({ preventScroll: true });
   }
   selectedCode = undefined;
@@ -1886,7 +1893,7 @@ byId('remove-course').addEventListener('click', () => {
   if (!degreeDialog.open) dialogTrigger = null;
   dialog.close();
   removeFromPlan(code);
-  if (!degreeDialog.open) search.focus({ preventScroll: true });
+  if (!degreeDialog.open) catalogFocusTarget().focus({ preventScroll: true });
 });
 
 const degreeActions = {
@@ -2025,6 +2032,7 @@ function restoreHistory(index) {
   termTitles = inputs.termDetails.titles;
   termNotes = inputs.termDetails.notes;
   autoSeed = inputs.autoSeed;
+  autoResult = undefined;
   autoError = autoSolving = false;
   historyPoint = index;
   showCachedSolve(entry);
@@ -2185,6 +2193,7 @@ function scrollPositions() {
 function currentView() {
   return {
     search: search.value, resultLimit, opinionCategory: opinionCategory.value, opinionLimit,
+    collapsedSidebar: sidebarSections.filter((section) => !section.open).map((section) => section.id),
     profileThrough: profileThrough.value, rules: ruleViews, scroll: scrollPositions(),
     seedInput: byId('solver-seed').valueAsNumber === autoSeed ? undefined : byId('solver-seed').value,
     solverOfferingsOpen: byId('solver-offerings').open,
@@ -2210,6 +2219,7 @@ function rememberView() {
 }
 
 function restoreView() {
+  for (const section of sidebarSections) section.open = !view.collapsedSidebar?.includes(section.id);
   byId('solver-offerings').open = Boolean(view.solverOfferingsOpen);
   if (view.seedInput !== undefined) byId('solver-seed').value = view.seedInput;
   if (automaticPlanning && view.opinionsOpen) {

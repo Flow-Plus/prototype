@@ -58,6 +58,7 @@ turn off **Automatic planning** to queue requests until you press **Go**.
 Go adds the requested courses and their known prerequisites to the calendar.
 The browser remembers your planning mode across calendars. Automatic
 suggestions appear again when you turn automatic planning back on.
+During a replan, compatible suggestions stay visible while the next plan runs.
 
 The 2026–27 data comes from Waterloo's published [Software Engineering](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog#/programs/H1zle10Cs3),
 [Computer Engineering](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog#/programs/BybwJ10Ri3)
@@ -129,6 +130,9 @@ Expand a category in the sidebar to browse and drag outstanding course choices.
 Counted courses and additional eligible choices appear in the full degree report.
 Expand **Eligible courses** within a rule to browse its choices. Use a course
 code to open its planner and the star to save it under **Favorites**.
+Click any sidebar section heading to collapse or expand it. The browser
+remembers these choices for each calendar. On desktop, **Favorites** uses
+the available sidebar height, with its own scroll area for longer lists.
 [The JSON rules](degree-requirements.json) contain calendar links and the
 academic course and elective requirements. The checker uses archived course
 IDs to count a cross-listed course once and requires both courses in a listed
