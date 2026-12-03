@@ -9,7 +9,7 @@ import {
   prerequisiteKey, requiredPrerequisiteGroups,
   placeCourse, planWithLockedSuggestions, profileThroughLevel, readOutcomes, readPlan, readTermDetails, readTermTargets, readYearRange, removeCourse,
 } from './model.mjs';
-import { element, renderGraph, termOptions } from './graph.mjs';
+import { courseOutcomeBadge, element, renderGraph, termOptions } from './graph.mjs';
 import { degreeCourseSets, evaluateDegree, planningRules } from './degree.mjs';
 import { attachDegreeSettings } from './degree-settings.mjs';
 import { renderCourseContributions, renderDegreeReport, renderDegreeSidebar } from './degree-view.mjs';
@@ -104,6 +104,15 @@ const catalog = createCourseCatalog(archive, psychologyCourses.courses, courseRe
 for (const course of profile?.courses ?? []) {
   catalog.set(course.code, { ...course, ...catalog.get(course.code) });
 }
+const transcriptNames = new Map();
+for (const { courses } of setup?.records ?? []) {
+  for (const { code, name } of courses) {
+    if (!name) continue;
+    if (!catalog.has(code)) catalog.set(code, { code, name });
+    if (!transcriptNames.has(code)) transcriptNames.set(code, new Set());
+    transcriptNames.get(code).add(name);
+  }
+}
 let savedFavorites;
 try {
   savedFavorites = JSON.parse(localStorage.getItem(favoritesKey));
@@ -145,7 +154,7 @@ const searchRows = [...catalog.values()].map((course) => {
   const current = formerCodes[code] ?? code;
   return {
     course, keys: [code, current, ...aliases].map(flowCode),
-    text: `${code} ${current} ${name} ${record?.name ?? ''} ${aliases.join(' ')}`.toLowerCase(),
+    text: [code, current, name, record?.name, ...aliases, ...(transcriptNames.get(code) ?? [])].join(' ').toLowerCase(),
   };
 });
 
@@ -454,7 +463,7 @@ function withFavorite(control, code) {
 }
 
 function requestCourseButton(code) {
-  if (!isAcademicCourse(code)) return undefined;
+  if (!isAcademicCourse(code) || pinned(code)) return undefined;
   const requested = preferences[code] === 'required';
   const button = makeButton('auto-request', `Schedule ${code} for me`, requested ? '✓' : '+');
   button.title = 'Schedule for Me';
@@ -500,8 +509,11 @@ function renderRequests() {
     remove.addEventListener('click', () => setOpinion(code, 'neutral'));
     item.append(grip, open);
     if (!prerequisite) item.append(remove);
-    item.append(element('span', 'request-status', prerequisite ? 'Added prerequisite · ' + term?.label
-      : failure ?? term?.label ?? pending));
+    const outcome = outcomeFor(code);
+    const status = element('span', 'request-status');
+    if (outcome) status.append(courseOutcomeBadge(outcome), ' ');
+    status.append(prerequisite ? 'Added prerequisite · ' + term?.label : failure ?? term?.label ?? pending);
+    item.append(status);
     return item;
   });
   byId('request-list').replaceChildren(...(items.length ? items : [element('p', 'quiet-message', 'Drop a must-take course here to let the solver choose its term.')]));
@@ -568,9 +580,10 @@ function renderSolverOfferings() {
     row.append(open, element('span', '', summary));
     if (term) {
       const status = offeringStatus(code, term);
-      const warning = !outcomes[code] && offeringWarning(code, term);
-      const label = outcomes[code] ? outcomeLabels[outcomes[code]]
-        : { listed: 'Listed', projected: 'Projected', 'odyssey-projected': 'Tentative OfCourse projection', unknown: 'Confirm offering for' }[status];
+      const outcome = outcomes[code];
+      const warning = !outcome && offeringWarning(code, term);
+      const label = !outcome && { listed: 'Listed', projected: 'Projected', 'odyssey-projected': 'Tentative OfCourse projection', unknown: 'Confirm offering for' }[status];
+      if (outcome) row.append(courseOutcomeBadge(outcome));
       row.append(element('span', warning ? 'offering-warning' : '', warning || [label, termLabel(term)].filter(Boolean).join(' · ')));
     }
     return row;
@@ -727,7 +740,7 @@ function showOpinionList() {
   const fresh = codes.filter((code) => !preferences[code]);
   const rated = codes.filter((code) => preferences[code]);
   const shown = [...fresh.slice(0, opinionLimit), ...rated];
-  renderOpinions(byId('opinion-list'), { codes: shown, preferences, getCourse, openCourse: showCourse, setOpinion });
+  renderOpinions(byId('opinion-list'), { codes: shown, preferences, getCourse, outcomeFor, openCourse: showCourse, setOpinion });
   if (opinionCode && opinion) byId('opinion-list').querySelector(
     `[data-opinion-code="${CSS.escape(opinionCode)}"][data-opinion="${CSS.escape(opinion)}"]`,
   )?.focus({ preventScroll: true });
@@ -740,7 +753,7 @@ function findPlacement(code) {
   const credit = creditCode(code);
   const placed = scheduled.has(actual) ? actual : scheduledCredits.get(credit);
   const term = termsById.get(scheduled.get(placed));
-  return term ? { code: placed, term } : undefined;
+  return term ? { code: placed, term, outcome: outcomes[placed] } : undefined;
 }
 
 function locateCourse(code) {
@@ -900,6 +913,9 @@ function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
   const groups = locked ? [] : missingGroups(course, atTerm, prerequisites, prerequisiteOverrides);
   const overrideCount = (course.groups ?? []).filter((group) => isPrerequisiteOverridden(prerequisiteOverrides, code, group)).length;
   const status = byId('detail-status');
+  const outcome = outcomeFor(code);
+  const detailOutcome = byId('detail-outcome');
+  detailOutcome.replaceChildren(...(outcome ? [courseOutcomeBadge(outcome)] : []));
   byId('detail-code').textContent = code;
   byId('detail-title').textContent = course.name;
   const rating = ratingLabel(code, true);
@@ -909,8 +925,10 @@ function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
   description.textContent = course.record?.description ?? '';
   description.hidden = !description.textContent;
   status.classList.toggle('needs-attention', groups.length > 0);
+  status.classList.toggle('outcome-passed', outcome === 'passed');
+  status.classList.toggle('outcome-failed', outcome === 'failed');
   if (locked) {
-    status.textContent = `${outcomeLabels[outcomeFor(code)]} · Locked to ${termsById.get(atTerm).label}`;
+    status.textContent = `Locked to ${termsById.get(atTerm).label}`;
   } else if (groups.length) {
     const timing = atTerm ? `Before ${termsById.get(atTerm).label}: ` : '';
     status.textContent = timing + explainMissing(groups, atTerm, prerequisites);
@@ -1096,7 +1114,7 @@ function termCourse(code, term, groups) {
   }
   const outcome = outcomeFor(code);
   if (outcome) {
-    const label = element('span', `course-outcome ${outcome}`, outcomeLabels[outcome]);
+    const label = courseOutcomeBadge(outcome);
     card.classList.add(`outcome-${outcome}`);
     if (pinned(code)) label.title = 'Locked to this term';
     card.append(label);
@@ -1220,10 +1238,23 @@ const slotSearch = byId('slot-search');
 let slotTerm;
 
 function renderSlotResults() {
-  const matches = matchingCourses(slotSearch.value);
+  const query = slotSearch.value.trim();
+  const matches = matchingCourses(query).filter(({ code }) => query || !scheduled.has(actualCode(code)));
   const buttons = matches.slice(0, pageSize).map(({ code, name }) => {
-    const button = makeButton('slot-result', `Add ${code} to ${slotTerm.label}`);
+    const term = termsById.get(scheduled.get(actualCode(code)));
+    const button = makeButton('slot-result', term ? `Show ${code} in the schedule` : `Add ${code} to ${slotTerm.label}`);
     button.append(element('strong', '', code), element('span', '', name));
+    if (term) {
+      const outcome = outcomeFor(code) ?? 'planned';
+      button.classList.add(`outcome-${outcome}`);
+      button.append(courseOutcomeBadge(outcome));
+      button.title = term.label;
+      button.onclick = () => {
+        slotPicker.close();
+        locateCourse(code);
+      };
+      return button;
+    }
     button.onclick = () => {
       const id = slotTerm.id;
       if (targets[id] === 0 && isAcademicCourse(code)) {
@@ -1240,7 +1271,7 @@ function renderSlotResults() {
     return button;
   });
   byId('slot-results').replaceChildren(...buttons);
-  byId('slot-feedback').textContent = matches.length ? '' : 'No matching unscheduled courses.';
+  byId('slot-feedback').textContent = matches.length ? '' : 'No matching courses.';
 }
 
 slotSearch.oninput = renderSlotResults;
@@ -1399,6 +1430,8 @@ function renderBuckets() {
         makeDraggable(chip, option);
         chip.addEventListener('click', () => showCourse(option, chip, true));
         const choice = withFavorite(chip, option);
+        const outcome = outcomeFor(option);
+        if (outcome) choice.append(courseOutcomeBadge(outcome));
         const requestButton = requestCourseButton(option);
         if (requestButton) choice.append(requestButton);
         chips.append(choice);
@@ -1446,7 +1479,7 @@ function catalogCard(course) {
   const { code, name } = course;
   const card = element('div', 'catalog-card');
   makeDraggable(card, code);
-  const grip = element('span', 'drag-handle');
+  const grip = element('span', pinned(code) ? '' : 'drag-handle');
   grip.setAttribute('aria-hidden', 'true');
   const open = makeButton('catalog-open', `View ${code} prerequisites`);
   open.append(element('span', 'course-code', code));
@@ -1456,13 +1489,24 @@ function catalogCard(course) {
   title.addEventListener('click', () => showCourse(code, open));
   info.append(withFavorite(open, code), title);
   const term = termsById.get(scheduled.get(actualCode(code)));
-  const action = pinned(code) ? 'View' : term ? 'Move' : 'Schedule';
-  const add = requestCourseButton(code) ?? makeButton('icon-button catalog-add', `${action} ${code}`, term ? '✓' : '+');
-  if (!add.dataset.requestCode) {
-    add.title = pinned(code) ? `Locked to ${term.label}` : term ? `Planned for ${term.label}` : `Schedule ${code}`;
-    add.addEventListener('click', () => showCourse(code, add, true));
+  let action;
+  if (term) {
+    const outcome = outcomeFor(code) ?? 'planned';
+    const status = element('div', 'catalog-course-status');
+    status.append(courseOutcomeBadge(outcome), element('span', '', term.label));
+    info.append(status);
+    card.classList.add(`outcome-${outcome}`);
+    action = makeButton('icon-button catalog-add', `Show ${code} in the schedule`, '→');
+    action.title = `Show in ${term.label}`;
+    action.onclick = () => locateCourse(code);
+  } else {
+    action = requestCourseButton(code) ?? makeButton('icon-button catalog-add', `Schedule ${code}`, '+');
+    if (!action.dataset.requestCode) {
+      action.title = `Schedule ${code}`;
+      action.onclick = () => showCourse(code, action, true);
+    }
   }
-  card.append(grip, info, add);
+  card.append(grip, info, action);
   return card;
 }
 
@@ -1476,8 +1520,8 @@ function matchingCourses(input) {
   const query = input.trim().toLowerCase();
   const compact = flowCode(query);
   const searchTerms = query.split(/\s+/);
-  return searchRows.filter(({ course, keys, text }) => !scheduled.has(actualCode(course.code))
-    && (!query || keys.some((key) => key.startsWith(compact)) || searchTerms.every((word) => text.includes(word))))
+  return searchRows.filter(({ keys, text }) => !query || keys.some((key) => key.startsWith(compact))
+    || searchTerms.every((word) => text.includes(word)))
     .map(({ course }) => course);
 }
 
@@ -1487,7 +1531,7 @@ function renderCatalog() {
   byId('results-title').textContent = query ? 'Search results' : 'All courses';
   byId('catalog-source').textContent = query ? `${matches.length} found` : `UW Flow · ${catalogDate}`;
   if (!matches.length) {
-    courseList.replaceChildren(element('p', 'quiet-message', 'No unscheduled courses match your search.'));
+    courseList.replaceChildren(element('p', 'quiet-message', 'No courses match your search.'));
     return;
   }
 
@@ -1538,6 +1582,8 @@ function renderPlan() {
   renderFavorites();
   renderCatalog();
   renderRequests();
+  if (slotPicker.open) renderSlotResults();
+  if (byId('engineering-lists').open) renderCourseList();
   if (focusCode && focusLabel && !focused.isConnected) {
     const targets = [...document.querySelectorAll(`[data-course="${CSS.escape(focusCode)}"] button, button[data-course="${CSS.escape(focusCode)}"]`)];
     targets.find((node) => node.getAttribute('aria-label') === focusLabel)?.focus({ preventScroll: true });
@@ -1915,8 +1961,12 @@ function renderCourseList() {
     [code, listName(code), ...(getCourse(code).aliases ?? [])].some((value) => flowCode(value).includes(query)));
   byId('list-source').href = shared.source;
   byId('list-count').textContent = `${matches.length} eligible courses`;
-  byId('list-courses').replaceChildren(...matches.slice(0, listLimit).map((code) =>
-    element('li', '', `${code} · ${listName(code)}`)));
+  byId('list-courses').replaceChildren(...matches.slice(0, listLimit).map((code) => {
+    const item = element('li', '', `${code} · ${listName(code)}`);
+    const outcome = outcomeFor(code);
+    if (outcome) item.append(' ', courseOutcomeBadge(outcome));
+    return item;
+  }));
   byId('list-more').hidden = matches.length <= listLimit;
 }
 byId('engineering-lists').ontoggle = () => { if (byId('engineering-lists').open) renderCourseList(); };

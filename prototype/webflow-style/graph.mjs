@@ -8,6 +8,10 @@ export function element(tag, className, content) {
   return node;
 }
 
+export function courseOutcomeBadge(outcome) {
+  return element('span', `course-outcome ${outcome}`, outcome === 'planned' ? 'Scheduled' : outcomeLabels[outcome]);
+}
+
 export function termOptions(timeline, emptyLabel, required = false) {
   const empty = new Option(emptyLabel, '');
   empty.disabled = required;
@@ -174,6 +178,8 @@ export function renderGraph(container, code, getCourse, scheduled, {
         bindPreview(link, () => ({ group, option }));
         link.addEventListener('click', () => cards.get(option).node.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
         choice.append(link, star);
+        const outcome = outcomeFor(option);
+        if (outcome) choice.append(courseOutcomeBadge(outcome));
         const request = requestCourseButton?.(option);
         if (request) choice.append(request);
         options.append(choice);
@@ -223,6 +229,7 @@ export function renderGraph(container, code, getCourse, scheduled, {
       const outcome = outcomeFor(course);
       const status = outcome === 'failed' ? 'failed' : level === 0 ? 'goal' : courseStatus(course, target, prerequisites);
       const node = element('div', `graph-node ${status}`);
+      if (outcome) node.classList.add(`outcome-${outcome}`);
       const currentTerm = scheduled.get(course);
       const name = getCourse(course)?.name;
       const courseName = element('span', 'graph-course-name', name);
@@ -251,8 +258,9 @@ export function renderGraph(container, code, getCourse, scheduled, {
       }
       courseName.addEventListener('click', () => inspect(course));
       node.append(heading, courseName, select);
-      if (select.disabled) node.append(element('span', 'graph-node-caption', `${outcomeLabels[outcome]} · Locked`));
-      else if (status === 'late') node.append(element('span', 'graph-node-caption', `${termLabel(currentTerm)} is too late`));
+      if (outcome) node.append(courseOutcomeBadge(outcome));
+      if (status === 'late') node.append(element('span', 'graph-node-caption', `${termLabel(currentTerm)} is too late`));
+      else if (select.disabled) node.append(element('span', 'graph-node-caption', 'Locked'));
       bindPreview(node, () => {
         const pinned = selectedSlot();
         const slots = edges.get(view.course);

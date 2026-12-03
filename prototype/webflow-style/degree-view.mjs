@@ -1,6 +1,7 @@
 import { degreeCourseSets } from './degree.mjs';
 import { byRatings, ratingLabel } from './ratings.mjs';
-import { element } from './graph.mjs';
+import { courseOutcomeBadge, element } from './graph.mjs';
+import { isPinned } from './model.mjs';
 
 const pageSize = 10;
 
@@ -28,12 +29,16 @@ function courseReference(code, actions, { counted = false, draggable = false } =
   link.type = 'button';
   link.setAttribute('aria-label', placement ? `Show ${displayCode} in the schedule` : `Plan ${code}`);
   link.title = placement?.term.label ?? actions.getCourse(code).name;
-  if (draggable) makeDraggable?.(link, code);
+  if (draggable && !isPinned(placement?.outcome)) makeDraggable?.(link, code);
   link.addEventListener('click', () => {
     if (findPlacement(code)) locateCourse(code);
     else showCourse(code, link, true);
   });
   item.append(link, favoriteStar(displayCode));
+  if (placement?.outcome) {
+    item.classList.add(`outcome-${placement.outcome}`);
+    item.append(courseOutcomeBadge(placement.outcome));
+  }
   const request = actions.requestCourseButton?.(displayCode);
   if (request) item.append(request);
   return item;
@@ -57,16 +62,26 @@ function coursePicker(requirements, archive, actions, remainingOnly, view) {
   const results = element('div', 'degree-eligible-groups');
   content.append(search, results);
   let sets = [];
+  let fullSets;
+  let currentRule;
   const sizes = view.sizes ??= [];
   let signature;
   let previousPlan;
   let counted;
 
+  function orderedSets(rule, remaining, countedElsewhere) {
+    const choices = degreeCourseSets(requirements, archive, rule, { remainingOnly: remaining, countedElsewhere });
+    return rule.type === 'required' ? choices : choices.map((set) => ({
+      ...set, options: [...set.options].sort(([a], [b]) => byRatings(a, b)),
+    }));
+  }
+
   function render() {
     const simplify = (value) => value.toLowerCase().replace(/\s/g, '');
     const query = simplify(search.value);
+    const pool = remainingOnly && query ? (fullSets ??= orderedSets(currentRule, false)) : sets;
     const sections = [];
-    for (const [index, { title, options }] of sets.entries()) {
+    for (const [index, { title, options }] of pool.entries()) {
       const matches = options.filter((entry) => !query || entry.some((code) => {
         const { name, aliases = [] } = actions.getCourse(code);
         return [code, name, ...aliases].some((value) => simplify(value).includes(query));
@@ -76,6 +91,7 @@ function coursePicker(requirements, archive, actions, remainingOnly, view) {
       section.dataset.setIndex = index;
       if (title) section.append(element('h4', '', title));
       const list = element('ul', 'degree-eligible-list');
+      sizes[index] ??= pageSize;
       for (const entry of matches.slice(0, sizes[index])) {
         const item = element('li', 'degree-eligible-option');
         for (const [position, code] of entry.entries()) {
@@ -99,7 +115,7 @@ function coursePicker(requirements, archive, actions, remainingOnly, view) {
       }
       sections.push(section);
     }
-    const message = sets.length ? 'No eligible courses match.' : 'See the full degree report for eligible courses.';
+    const message = query ? 'No eligible courses match.' : 'No remaining eligible courses.';
     results.replaceChildren(...(sections.length ? sections : [element('p', 'quiet-message', message)]));
   }
 
@@ -115,14 +131,12 @@ function coursePicker(requirements, archive, actions, remainingOnly, view) {
     if (signature === nextSignature && previousPlan === plan) return;
     signature = nextSignature;
     previousPlan = plan;
+    if (currentRule?.id !== rule.id) fullSets = undefined;
+    currentRule = rule;
     counted = new Set(rule.matched);
-    sets = degreeCourseSets(requirements, archive, rule, { remainingOnly, countedElsewhere });
-    if (rule.type !== 'required') sets = sets.map((set) => ({
-      ...set, options: [...set.options].sort(([a], [b]) => byRatings(a, b)),
-    }));
-    sets.forEach((_, index) => { sizes[index] ??= pageSize; });
+    sets = orderedSets(rule, remainingOnly, countedElsewhere);
     search.setAttribute('aria-label', `Search eligible courses for ${rule.title}`);
-    search.hidden = sets.reduce((sum, set) => sum + set.options.length, 0) <= pageSize && !search.value;
+    search.hidden = !remainingOnly && sets.reduce((sum, set) => sum + set.options.length, 0) <= pageSize && !search.value;
     render();
   }
 
@@ -208,7 +222,7 @@ function updateCourseGroups(container, rule, actions) {
   const codes = [...rule.matched, ...rule.additional, ...missing];
   const locations = codes.map((code) => {
     const placement = actions.findPlacement(code);
-    return placement && [placement.code, placement.term.id];
+    return placement && [placement.code, placement.term.id, placement.outcome];
   });
   const signature = JSON.stringify([rule.matched, rule.additional, missing, locations]);
   if (container.dataset.courses === signature) return;

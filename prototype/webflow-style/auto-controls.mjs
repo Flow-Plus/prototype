@@ -1,5 +1,5 @@
 import { opinions, solveAuto } from './auto-plan.mjs';
-import { element } from './graph.mjs';
+import { courseOutcomeBadge, element } from './graph.mjs';
 
 export function readOpinions(raw) {
   return Object.fromEntries(Object.entries(raw ?? {}).filter(([code, value]) =>
@@ -81,7 +81,7 @@ export function createAutoRunner(requirements, archive) {
   return { run, cancel };
 }
 
-export function renderOpinions(container, { codes, preferences, getCourse, openCourse, setOpinion }) {
+export function renderOpinions(container, { codes, preferences, getCourse, outcomeFor, openCourse, setOpinion }) {
   const fragment = document.createDocumentFragment();
   for (const code of codes) {
     const row = element('div', 'opinion-course');
@@ -90,7 +90,11 @@ export function renderOpinions(container, { codes, preferences, getCourse, openC
     title.type = 'button';
     title.setAttribute('aria-label', `View ${code} course details`);
     title.addEventListener('click', () => openCourse(code, title));
-    intro.append(title, element('span', '', getCourse(code).name));
+    const heading = element('span', 'course-with-star');
+    heading.append(title);
+    const outcome = outcomeFor(code);
+    if (outcome) heading.append(courseOutcomeBadge(outcome));
+    intro.append(heading, element('span', '', getCourse(code).name));
     row.append(intro, opinionPicker(code, preferences[code], setOpinion));
     fragment.append(row);
   }

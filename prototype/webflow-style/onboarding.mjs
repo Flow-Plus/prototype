@@ -1,8 +1,8 @@
 import { searchable } from './picker.mjs';
 import { availableMinors, curriculumFor, planCatalog, planInfo, planLabel, suggestedDegreePlan } from './curricula.mjs';
 import { createTerms, currentTermId, firstPlanYear, lastPlanYear, preloadCore, programStreams, termOrder } from './calendar.mjs';
-import { element } from './graph.mjs';
-import { maxTermTarget, outcomeLabels } from './model.mjs';
+import { courseOutcomeBadge, element } from './graph.mjs';
+import { maxTermTarget } from './model.mjs';
 import { describeTerm, entryCalendarYear, futureCoreStart, inferRange, inferSequence, levels, readTranscript, sequenceTargets, startCalendar } from './transcript.mjs';
 
 export function attachOnboarding(createCalendar, rememberView, prefillExpected) {
@@ -94,7 +94,11 @@ export function attachOnboarding(createCalendar, rememberView, prefillExpected) 
       if (record) {
         const detail = element('details');
         detail.append(element('summary', '', `${record.courses.length} recorded`));
-        for (const { code, outcome } of record.courses) detail.append(element('div', '', `${code} · ${outcomeLabels[outcome]}`));
+        for (const { code, outcome } of record.courses) {
+          const course = element('div', '', `${code} `);
+          course.append(courseOutcomeBadge(outcome));
+          detail.append(course);
+        }
         title.append(detail);
       }
       const expected = (preview[term.id] ?? []).filter((code) => !recordedPlan[term.id]?.includes(code));

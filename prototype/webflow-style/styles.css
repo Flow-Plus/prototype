@@ -243,6 +243,8 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 }
 .catalog-card:hover { border-color: #cbd4f5; background: #fafbff; }
 .catalog-info { min-width: 0; }
+.catalog-course-status { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 4px; color: var(--muted); font-size: .75rem; }
+.catalog-card:is(.outcome-passed, .outcome-failed) { cursor: default; }
 .drag-handle { width: 10px; height: 16px; background: radial-gradient(circle, #93a1bc 1px, transparent 1.3px) 0 0 / 5px 5px; touch-action: none; }
 .catalog-open, .term-course-open { min-width: 0; text-align: left; background: transparent; border: 0; color: inherit; cursor: pointer; }
 .catalog-open { padding: 2px; }
@@ -335,8 +337,9 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 .term-course.outcome-passed { border-left-color: #67a983; background: #f1faf4; }
 .term-course.outcome-failed { border-left-color: #c77281; background: #fff5f6; }
 .term-course.outcome-enrolled { border-left-color: #6278cf; background: #f0f3ff; }
-.course-outcome { flex: 0 0 auto; border-radius: 4px; padding: 2px 4px; color: #304892; background: #e4eaff; font-size: .6875rem; font-weight: 720; white-space: nowrap; }
+.course-outcome { flex: 0 0 auto; justify-self: start; border-radius: 4px; padding: 2px 4px; color: #304892; background: #e4eaff; font-size: .6875rem; font-weight: 720; white-space: nowrap; }
 .card-override { background: var(--blue-soft); }
+.course-outcome.planned { color: #435577; background: #edf0f7; }
 .course-outcome.passed { color: #236244; background: #dfefe4; }
 .course-outcome.failed { color: #8a3545; background: #f7e3e7; }
 .course-outcome-menu { display: inline-grid; place-items: center; flex: 0 0 23px; width: 23px; min-height: 25px; border: 0; border-radius: 4px; padding: 0; background: transparent; color: var(--muted); font-weight: 750; }
@@ -548,7 +551,6 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 .graph-node.planned { border-color: #baded2; background: #eaf8f1; }
 .graph-node.missing { border-style: dashed; border-color: #aab6d1; }
 .graph-node.late { background: var(--warning-soft); border-color: #efcf86; }
-.graph-node.failed { background: #fff5f6; border-color: #e4afb8; }
 .graph-node.goal { background: var(--blue-soft); border-color: #9faef0; color: #2b3fb0; }
 .graph-node.graph-inspected { box-shadow: inset 0 0 0 1px #7588de; }
 .graph-muted { opacity: .3; filter: grayscale(1); }
@@ -564,10 +566,10 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
   .workspace-grid { grid-template-columns: 200px minmax(0, 1fr); gap: 10px; }
   .term-board { gap: 8px; padding-inline: 8px; }
   .term-course .favorite-star { width: 20px; }
-  .course-outcome { min-width: 15px; padding: 1px 2px; text-align: center; font-size: 0; }
-  .course-outcome::before { content: "●"; font-size: .6875rem; }
-  .course-outcome.passed::before { content: "✓"; }
-  .course-outcome.failed::before { content: "×"; }
+  .term-course .course-outcome { min-width: 15px; padding: 1px 2px; text-align: center; font-size: 0; }
+  .term-course .course-outcome::before { content: "●"; font-size: .6875rem; }
+  .term-course .course-outcome.passed::before { content: "✓"; }
+  .term-course .course-outcome.failed::before { content: "×"; }
 }
 
 @media (min-width: 761px) and (max-width: 960px) {
@@ -732,9 +734,11 @@ button:disabled { cursor: default; opacity: .55; }
 .slot-dialog { max-width: min(480px, 95vw); }
 .slot-dialog .detail-body { display: grid; gap: 10px; }
 #slot-results { max-height: 45dvh; overflow-y: auto; }
-.slot-result { display: flex; gap: 12px; width: 100%; padding: 10px 8px; border: 0; border-bottom: 1px solid var(--line); background: white; color: var(--ink); text-align: left; }
+.slot-result { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; width: 100%; padding: 10px 8px; border: 0; border-bottom: 1px solid var(--line); background: white; color: var(--ink); text-align: left; }
 .slot-result strong { color: var(--blue); white-space: nowrap; }
 .slot-result:hover, .slot-result:focus-visible { background: var(--blue-soft); }
+:is(.catalog-card, .slot-result, .degree-code, .graph-node, .detail-status).outcome-passed { background: #f1faf4; border-color: #a4d5c4; color: #236244; }
+:is(.catalog-card, .slot-result, .degree-code, .graph-node, .detail-status).outcome-failed { background: #fff5f6; border-color: #e4afb8; color: #8a3545; }
 
 .season-heading > h3 { margin: 0; font: inherit; }
 .term-lock { margin-inline-start: auto; padding: 3px 5px; min-height: 26px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: inherit; font: inherit; font-size: .72rem; white-space: nowrap; }

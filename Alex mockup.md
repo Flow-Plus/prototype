@@ -11,7 +11,7 @@ This is the feature record for the Software Engineering course planner on `alex-
 - Click the plus in an empty slot to add a note card with a title and optional details, such as an exchange placeholder. Notes use a slot in terms with a positive target. Zero-target terms also accept notes. Click a note to edit or remove it. Keep notes outside degree validation.
 - Open **New calendar** to import a transcript locally or begin with the SE requirements. Confirm the suggested degree, current term, sequence, and targets. Use **Copy** to explore an independent calendar.
 - Organize the sidebar in this order: **Degree requirements**, **Missing prerequisites**, **Favorites**, and **Find courses**. The recommendation tabs from the early sketch were left out of the design.
-- Show a general course catalog under **Find courses** and remove courses from those results once they are scheduled. Apply required-course and elective categories in the degree views.
+- Show the general catalog under **Find courses**, including scheduled courses and recorded attempts. Search recorded transcript titles alongside catalog titles. Show passed courses in green and failed courses in red in search, favorites, degree pools, and prerequisite views.
 - Put a star alongside the course code in the schedule, catalog, prerequisite views, and degree choices. Keep the star inside the course chip where there is one. Give favorites their own sidebar collection for inspection and scheduling. Use CS 448 as the sample favorite.
 
 ## Missing prerequisites and the course graph
