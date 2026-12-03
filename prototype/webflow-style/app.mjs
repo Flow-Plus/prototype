@@ -5,7 +5,7 @@ import psychologyCourses from './psychology-courses.json' with { type: 'json' };
 import { courseCredit, createTerms, currentTermId, initialPlan, isTermLocked, preloadCore, sampleCatalog, solverLockCutoff, termLabel, termOrder, termYear } from './calendar.mjs';
 import {
   clearedPlan, countableSchedule, courseStatus, explainMissing, groupProgress, indexPlan, isAcademicCourse, isPinned,
-  maxTermTarget, missingGroups, outcomeLabels,
+  isPrerequisiteOverridden, maxTermTarget, missingGroups, outcomeLabels, prerequisiteKey, requiredPrerequisiteGroups,
   placeCourse, planWithLockedSuggestions, profileThroughLevel, readOutcomes, readPlan, readTermDetails, readTermTargets, readYearRange, removeCourse,
 } from './model.mjs';
 import { element, renderGraph, termOptions } from './graph.mjs';
@@ -112,6 +112,16 @@ if (Array.isArray(startingFavorites)) {
 }
 const solverGroups = Object.fromEntries([...catalog].filter(([, course]) => Array.isArray(course.groups))
   .map(([code, course]) => [code, course.groups]));
+function readPrerequisiteOverrides(raw) {
+  const entries = [];
+  for (const [code, savedKeys] of Object.entries(raw ?? {})) {
+    if (!Array.isArray(savedKeys) || !solverGroups[code]?.length) continue;
+    const keys = savedKeys.filter((key) => solverGroups[code].some((group) => prerequisiteKey(group) === key));
+    if (keys.length) entries.push([code, [...new Set(keys)]]);
+  }
+  return Object.fromEntries(entries);
+}
+let prerequisiteOverrides = readPrerequisiteOverrides(saved?.prerequisiteOverrides);
 const flowCode = (code) => code.toLowerCase().replace(/\s/g, '');
 const searchRows = [...catalog.values()].map((course) => {
   const { code, name, aliases = [], record } = course;
@@ -248,7 +258,8 @@ function placementOptions(label, required) {
 function solveInputs() {
   return { plan, targets, outcomes, yearRange, termDetails: { titles: termTitles, notes: termNotes },
     disabledRules: [...disabledRules], minor, autoSeed, preferences, requestPrerequisites: [...requestPrerequisites], termLocks, equivalents,
-    catalogRevision: catalogDate, offeringRevision: offeringHistory.retrieved, automatic: true };
+    catalogRevision: catalogDate, offeringRevision: offeringHistory.retrieved, automatic: true,
+    ...(Object.keys(prerequisiteOverrides).length ? { prerequisiteOverrides } : {}) };
 }
 
 function calendarSnapshot() {
@@ -281,7 +292,7 @@ function makeDraggable(card, code) {
   card.dataset.course = code;
   card.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || !event.isPrimary || pinned(code) ||
-      event.target.closest('.catalog-add, .warning-trigger, .favorite-star, .course-outcome-menu, .term-pin, .auto-request, .request-remove')) return;
+      event.target.closest('.catalog-add, .warning-trigger, .favorite-star, .course-outcome-menu, .term-pin, .auto-request, .request-remove, .prerequisite-action')) return;
     suppressClick = null;
     const { pointerId, clientX, clientY } = event;
     const source = card.closest('.term-card, #requests-section');
@@ -642,7 +653,7 @@ function solverData() {
     activeTerms: terms.map(({ id }) => id),
     targets, notes: Object.fromEntries(Object.entries(termNotes).map(([id, notes]) => [id, notes.length])),
     outcomes, preferences, disabled: [...disabledRules], equivalents, seed: autoSeed,
-    groups: solverGroups, formerCodes,
+    groups: solverGroups, formerCodes, prerequisiteOverrides,
   };
 }
 
@@ -752,8 +763,9 @@ function updateContributions(container, code) {
   const listedFor = [];
   for (const [dependent, term] of scheduled) {
     if (dependent === code) continue;
-    const options = getCourse(dependent).groups?.flatMap((group) => group.options).filter((option) => actualCode(option) === code);
-    if (!options?.length) continue;
+    const groups = requiredPrerequisiteGroups(dependent, getCourse(dependent).groups, prerequisiteOverrides);
+    const options = groups.flatMap((group) => group.options).filter((option) => actualCode(option) === code);
+    if (!options.length) continue;
     const matches = options.some((option) => courseStatus(option, term, prerequisites) === 'planned');
     (matches ? usedBy : listedFor).push(dependent);
   }
@@ -816,6 +828,20 @@ function renderCourseOfferings(code, term) {
   byId('detail-history-source').href = new URL(flowCode(code) + '/', offeringHistory.archive);
 }
 
+function setPrerequisiteOverride(code, group, enabled) {
+  const key = prerequisiteKey(group);
+  const next = { ...prerequisiteOverrides };
+  const keys = new Set(next[code]);
+  if (enabled) keys.add(key);
+  else keys.delete(key);
+  if (keys.size) next[code] = [...keys];
+  else delete next[code];
+  prerequisiteOverrides = next;
+  saveEdit();
+  if (dialog.open) updateDetails();
+  announce(enabled ? `Prerequisite override added for ${code}.` : `Prerequisite override removed for ${code}.`);
+}
+
 function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
   const code = selectedCode;
   if (!dialog.open || !code) return;
@@ -827,7 +853,8 @@ function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
   byId('locate-detail-course').hidden = !atTerm;
   byId('place-course').textContent = atTerm ? 'Move course' : 'Add course';
   updateContributions(byId('detail-contributions'), code);
-  const groups = locked ? [] : missingGroups(course, atTerm, prerequisites);
+  const groups = locked ? [] : missingGroups(course, atTerm, prerequisites, prerequisiteOverrides);
+  const overrideCount = prerequisiteOverrides[code]?.length ?? 0;
   const status = byId('detail-status');
   byId('detail-code').textContent = code;
   byId('detail-title').textContent = course.name;
@@ -843,6 +870,8 @@ function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
   } else if (groups.length) {
     const timing = atTerm ? `Before ${termsById.get(atTerm).label}: ` : '';
     status.textContent = timing + explainMissing(groups, atTerm, prerequisites);
+  } else if (overrideCount) {
+    status.textContent = `Prerequisites satisfied for planning · ${overrideCount} ${overrideCount === 1 ? 'override' : 'overrides'}`;
   } else if (course.groups?.length) {
     status.textContent = atTerm
       ? 'Every direct prerequisite group has a course in an earlier term.'
@@ -889,6 +918,7 @@ function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
   graphCleanup();
   graphCleanup = renderGraph(graph, code, getCourse, withEquivalents(scheduled), {
     onPlacementChange: changeGraphTerm, view: graphView, favoriteStar, prerequisites, outcomeFor, placementOptions, requestCourseButton,
+    onPrerequisiteOverride: setPrerequisiteOverride, prerequisiteOverrides,
   });
   graph.dataset.course = code;
   const viewport = graph.querySelector('.graph-scroll');
@@ -899,7 +929,8 @@ function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
     if (select && !select.disabled) select.focus();
     else if (!viewport && !locked) byId('target-term').focus();
   } else if (graphControl) {
-    graph.querySelector(`[data-graph-control="${CSS.escape(graphControl)}"]`)?.focus({ preventScroll: true });
+    (graph.querySelector(`[data-graph-control="${CSS.escape(graphControl)}"]`) ?? graph.querySelector('#graph-slots-title'))
+      ?.focus({ preventScroll: true });
   }
 }
 
@@ -1004,6 +1035,11 @@ function termCourse(code, term, groups) {
   card.append(withFavorite(open, code), name);
   const offering = !outcomes[code] && offeringWarning(code, term.id);
   if (offering || groups.length) card.append(warningBadge(code, term, groups, offering));
+  if (prerequisiteOverrides[code]?.length) {
+    const override = makeButton('prerequisite-action card-override', `Review prerequisite overrides for ${code}`, 'Prereq override');
+    override.addEventListener('click', () => showCourse(code, override));
+    card.append(override);
+  }
   const outcome = outcomeFor(code);
   if (outcome) {
     const label = element('span', `course-outcome ${outcome}`, outcomeLabels[outcome]);
@@ -1037,7 +1073,8 @@ function updateScheduleHighlight(focus = document.activeElement) {
     ? focus.closest('.term-course')?.dataset.course
     : undefined;
   const selected = dialog.open || degreeDialog.open || outcomeDialog.open || termEditor.open || drag?.ghost ? undefined : hoveredCourse ?? focused;
-  const required = new Set(getCourse(selected).groups?.flatMap(({ options }) => options.map(actualCode)));
+  const groups = requiredPrerequisiteGroups(selected, getCourse(selected).groups, prerequisiteOverrides);
+  const required = new Set(groups.flatMap(({ options }) => options.map(actualCode)));
   const target = scheduled.get(selected);
   for (const card of board.querySelectorAll('.term-course')) {
     const { course } = card.dataset;
@@ -1244,7 +1281,7 @@ function renderTerm(term) {
   if (displayPlan[term.id].length || notes.length) {
     const list = element('div', 'term-courses');
     for (const code of displayPlan[term.id]) {
-      const groups = pinned(code) ? [] : missingGroups(getCourse(code), term.id, prerequisites);
+      const groups = pinned(code) ? [] : missingGroups(getCourse(code), term.id, prerequisites, prerequisiteOverrides);
       if (groups.length) warningList.push({ code, term, groups });
       list.append(termCourse(code, term, groups));
     }
@@ -1325,7 +1362,14 @@ function renderBuckets() {
         if (requestButton) choice.append(requestButton);
         chips.append(choice);
       }
-      options.append(chips);
+      const override = makeButton('prerequisite-action', `Mark fulfilled for ${code} (${group.options.join(', ')})`, 'Mark fulfilled');
+      override.addEventListener('click', () => {
+        setPrerequisiteOverride(code, group, true);
+        const remaining = byId('prereq-list').querySelector('.bucket-course')
+          ?? board.querySelector(`[data-course="${CSS.escape(code)}"] .term-course-open`) ?? search;
+        remaining.focus({ preventScroll: true });
+      });
+      options.append(chips, override);
       bucket.append(options);
     }
     return bucket;
@@ -1738,6 +1782,7 @@ function restoreHistory(index) {
   targets = plannerTargets(inputs.targets);
   outcomes = inputs.outcomes;
   preferences = inputs.preferences;
+  prerequisiteOverrides = readPrerequisiteOverrides(inputs.prerequisiteOverrides);
   requestPrerequisites = new Set(inputs.requestPrerequisites ?? []);
   disabledRules = new Set(inputs.disabledRules);
   termTitles = inputs.termDetails.titles;
@@ -1971,6 +2016,7 @@ function showCachedSolve(entry) {
     for (const [code, id] of entry.result.suggestions) if (locked(id) && allowsOffering(code, id)) holdSuggestion(code, id);
     saveEdit();
   } else if (!entry.inputs.automatic || (entry.inputs.minor ?? '') !== minor || entry.inputs.offeringRevision !== offeringHistory.retrieved || entry.inputs.catalogRevision !== catalogDate
+      || JSON.stringify(entry.inputs.prerequisiteOverrides ?? {}) !== JSON.stringify(prerequisiteOverrides)
       || JSON.stringify(entry.inputs.equivalents ?? {}) !== JSON.stringify(equivalents)) {
     scheduleAuto();
   } else {

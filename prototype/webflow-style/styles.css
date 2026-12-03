@@ -205,6 +205,9 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 .bucket-course { background: transparent; border: 0; padding: 0; color: var(--ink); font-size: .875rem; font-weight: 760; }
 .bucket-course:hover { color: var(--blue); text-decoration: underline; }
 .bucket-options { margin-top: 7px; }
+.prerequisite-action { padding: 3px 6px; min-height: 28px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--blue); font-size: .75rem; font-weight: 650; }
+.prerequisite-action:hover { background: var(--blue-soft); text-decoration: underline; }
+.bucket-options > .prerequisite-action { margin-top: 3px; }
 .bucket-caption { margin-bottom: 4px; }
 .bucket-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .bucket-chip {
@@ -336,6 +339,7 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 .term-course.outcome-enrolled { border-left-color: #6278cf; background: #f0f3ff; }
 .course-outcome { flex: 0 0 auto; border-radius: 4px; padding: 2px 4px; color: #304892; background: #e4eaff; font-size: .6875rem; font-weight: 720; white-space: nowrap; }
 .expected-course { flex: 0 0 auto; padding: 2px 3px; border-radius: 4px; font-size: .65rem; font-weight: 650; background: var(--blue-soft); color: #42518a; }
+.card-override { background: var(--blue-soft); }
 .course-outcome.passed { color: #236244; background: #dfefe4; }
 .course-outcome.failed { color: #8a3545; background: #f7e3e7; }
 .course-outcome-menu { display: inline-grid; place-items: center; flex: 0 0 23px; width: 23px; min-height: 25px; border: 0; border-radius: 4px; padding: 0; background: transparent; color: var(--muted); font-weight: 750; }
@@ -509,6 +513,8 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 .graph-slot-button { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 5px 7px 2px; border: 0; border-radius: 6px; background: transparent; color: inherit; }
 .graph-slot-button[aria-pressed="true"] .group-badge { background: var(--blue); color: #fff; }
 .graph-slot-progress { color: var(--muted); font-size: .75rem; white-space: nowrap; }
+.graph-slot > .prerequisite-action { margin: 0 5px 4px; }
+.overridden .graph-slot-progress { color: var(--blue); font-weight: 650; }
 .direct-options { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 1px 6px 4px; }
 .direct-option { background: transparent; border: 0; border-radius: 4px; color: var(--ink); padding: 2px 3px; font-size: inherit; }
 .direct-options > .course-with-star + .course-with-star::before { content: "·"; color: var(--muted); }
@@ -524,6 +530,7 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 .graph-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .graph-gate { position: absolute; z-index: 1; inset: 0 auto auto 0; border: 1px solid #aed1c3; box-shadow: 0 1px 3px #2934541a; }
 .graph-gate.unmet { border-color: #e4c987; }
+.graph-gate.overridden, .overridden .group-badge { border-color: var(--line); background: var(--blue-soft); color: var(--blue); }
 .graph-gate:hover { border-color: var(--blue); }
 .graph-gate[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
 .graph-column { flex: 1 0 147px; display: flex; flex-direction: column; width: 148px; gap: 12px; }

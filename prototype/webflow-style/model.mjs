@@ -153,8 +153,24 @@ export function courseStatus(code, target, scheduled) {
   return 'planned';
 }
 
-export function missingGroups(course, target, scheduled) {
-  return (course?.groups ?? []).filter((group) => groupProgress(group, target, scheduled).remaining > 0);
+export function prerequisiteKey({ count, options }) {
+  const sortedOptions = [...options].sort();
+  return JSON.stringify([count, ...sortedOptions]);
+}
+
+export function isPrerequisiteOverridden(overrides, code, group) {
+  const keys = overrides?.[code];
+  return Boolean(keys?.length && keys.includes(prerequisiteKey(group)));
+}
+
+export function requiredPrerequisiteGroups(code, groups, overrides) {
+  const required = groups ?? [];
+  return overrides?.[code]?.length ? required.filter((group) => !isPrerequisiteOverridden(overrides, code, group)) : required;
+}
+
+export function missingGroups(course, target, scheduled, overrides) {
+  return requiredPrerequisiteGroups(course?.code, course?.groups, overrides)
+    .filter((group) => groupProgress(group, target, scheduled).remaining > 0);
 }
 
 export function groupProgress(group, target, scheduled) {
@@ -219,18 +235,23 @@ export function parseCoursePrerequisites(text) {
 export function buildGraph(code, getCourse) {
   const depth = new Map();
   const edges = new Map();
+  const sourceGroups = new Map();
   const visit = (target, level, path) => {
     if (path.has(target) || (depth.get(target) ?? -1) >= level) return;
     depth.set(target, level);
     const course = getCourse(target);
     const groups = course?.groups ?? course?.references?.map((reference) => ({ count: null, options: [reference] })) ?? [];
     const nextPath = new Set([...path, target]);
-    const links = groups.map((group) => ({
-      ...group, options: group.options.filter((item) => !nextPath.has(item)),
-    })).filter((group) => group.options.length);
+    const links = groups.flatMap((group) => {
+      const options = group.options.filter((item) => !nextPath.has(item));
+      if (!options.length) return [];
+      const link = { ...group, options };
+      sourceGroups.set(link, group);
+      return [link];
+    });
     edges.set(target, links);
     links.flatMap((group) => group.options).forEach((item) => visit(item, level + 1, nextPath));
   };
   visit(code, 0, new Set());
-  return { depth, edges };
+  return { depth, edges, sourceGroups };
 }

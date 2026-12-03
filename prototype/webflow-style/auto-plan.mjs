@@ -1,7 +1,7 @@
 import { courseCredit, termOrder } from './calendar.mjs';
 import { degreeCourseSets, evaluateDegree } from './degree.mjs';
 import { allowsOffering, byRatings, offeringWarning, offerings, ratings } from './ratings.mjs';
-import { isAcademicCourse, maxTermTarget } from './model.mjs';
+import { isAcademicCourse, maxTermTarget, requiredPrerequisiteGroups } from './model.mjs';
 
 export const opinions = {
   required: { symbol: '✓', label: 'Must take', score: 0 },
@@ -20,7 +20,7 @@ function variety(code, seed) {
 function searchPlan({
   plan, timeline, activeTerms, targets, notes = {}, outcomes = {}, preferences = {},
   requirements, archive, requestsOnly = false, groups = {}, disabled = [], equivalents = requirements.equivalents ?? {},
-  formerCodes = {}, seed = 0, lockedTerms = [],
+  formerCodes = {}, seed = 0, lockedTerms = [], prerequisiteOverrides,
 }, progress = () => {}) {
   const active = new Set(activeTerms);
   const disabledRules = new Set(disabled);
@@ -66,7 +66,7 @@ function searchPlan({
     return earliest;
   };
   const fulfilled = (state, code, term) => termOrder(position(state, code)) < termOrder(term);
-  const courseGroups = (code) => groups[code] ?? groups[canonical(code)] ?? [];
+  const courseGroups = (code) => requiredPrerequisiteGroups(code, groups[code] ?? groups[canonical(code)], prerequisiteOverrides);
   const warnings = (state) => [...state].filter(([code, term]) =>
     outcomes[code] !== 'passed' && outcomes[code] !== 'failed' && courseGroups(code).some(({ options, count }) =>
       options.filter((option) => fulfilled(state, option, term)).length < count,

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { scheduleRequested, solveAuto } from './auto-plan.mjs';
 import { sampleCatalog, termOrder, terms } from './calendar.mjs';
 import { evaluateDegree } from './degree.mjs';
+import { prerequisiteKey } from './model.mjs';
 import { allowsOffering, offeringStatus, offerings } from './ratings.mjs';
 import requirements from './degree-requirements.json' with { type: 'json' };
 import archive from './calendar-courses.json' with { type: 'json' };
@@ -44,6 +45,31 @@ test('must-take courses get prerequisites and banned alternatives stay out of th
   assert.ok(termOrder(schedule.get('CS 370')) < termOrder(schedule.get('CS 488')));
   assert.deepEqual(result.unscheduled, {});
   assert.equal(result.suggestions.length, 44);
+});
+
+test('a prerequisite override satisfies only its course and prerequisite group in both solvers', () => {
+  const choice = { count: 1, options: ['CS 145', 'CS 135'] };
+  const previous = '2026-fall';
+  const target = '2027-winter';
+  const data = inputs({
+    plan: { [previous]: ['CS 137'], [target]: [] },
+    targets: { [previous]: 1, [target]: 2 },
+    activeTerms: [target], lockedTerms: [previous], outcomes: { 'CS 137': 'passed' },
+    disabled: requirements.rules.map(({ id }) => id),
+    groups: { 'CS 138': [choice, { count: 1, options: ['CS 137'] }], 'CS 136': [choice] },
+    preferences: { 'CS 138': 'required' },
+  });
+  const prerequisiteOverrides = { 'CS 138': [prerequisiteKey({ ...choice, options: ['CS 135', 'CS 145'] })] };
+  for (const solve of [scheduleRequested, solveAuto]) {
+    const placements = (overrides) => {
+      const result = solve({ ...data, ...overrides });
+      return result.placements ?? result.suggestions;
+    };
+    assert.deepEqual(placements({}), []);
+    assert.deepEqual(placements({ prerequisiteOverrides }), [['CS 138', target]]);
+    assert.deepEqual(placements({ prerequisiteOverrides, plan: { [previous]: [], [target]: [] } }), []);
+    assert.deepEqual(placements({ prerequisiteOverrides, preferences: { 'CS 136': 'required' } }), []);
+  }
 });
 
 test('all enhanced courses carry chronological records, with listed terms taking precedence over projections', () => {

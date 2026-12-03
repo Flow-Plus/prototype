@@ -1,5 +1,5 @@
 import { termLabel } from './calendar.mjs';
-import { buildGraph, courseStatus, groupLabel, groupProgress, isPinned, outcomeLabels } from './model.mjs';
+import { buildGraph, courseStatus, groupLabel, groupProgress, isPinned, isPrerequisiteOverridden, outcomeLabels } from './model.mjs';
 
 export function element(tag, className, content) {
   const node = document.createElement(tag);
@@ -29,8 +29,11 @@ function graphButton(className, content, control, label) {
   return button;
 }
 
-export function renderGraph(container, code, getCourse, scheduled, { onPlacementChange, view, favoriteStar, prerequisites, outcomeFor, placementOptions, requestCourseButton }) {
-  const { depth, edges } = buildGraph(code, getCourse);
+export function renderGraph(container, code, getCourse, scheduled, {
+  onPlacementChange, onPrerequisiteOverride, view, favoriteStar, prerequisites, prerequisiteOverrides,
+  outcomeFor, placementOptions, requestCourseButton,
+}) {
+  const { depth, edges, sourceGroups } = buildGraph(code, getCourse);
   if (depth.size === 1) {
     container.replaceChildren();
     return () => {};
@@ -147,14 +150,17 @@ export function renderGraph(container, code, getCourse, scheduled, { onPlacement
     const list = element('ul', 'graph-slot-list');
     for (const [index, group] of edges.get(course).entries()) {
       if (group.count === null) continue;
-      const { remaining } = groupProgress(group, scheduled.get(course), prerequisites);
-      const label = slotLabel(group);
-      const item = element('li', `graph-slot ${remaining ? 'unmet' : 'met'}`);
+      const source = sourceGroups.get(group);
+      const { remaining } = groupProgress(source, scheduled.get(course), prerequisites);
+      const overridden = isPrerequisiteOverridden(prerequisiteOverrides, course, source);
+      const label = slotLabel(source);
+      const state = overridden ? 'overridden' : remaining ? 'unmet' : 'met';
+      const item = element('li', `graph-slot ${state}`);
       const button = graphButton('graph-slot-button', undefined, `slot:${course}:${index}`,
         `Highlight ${label.toLowerCase()} slot ${index + 1} for ${course}`);
       button.append(
         element('strong', 'group-badge', label),
-        element('span', 'graph-slot-progress', remaining ? `${remaining} needed` : 'Met'),
+        element('span', 'graph-slot-progress', overridden ? 'Overridden' : remaining ? `${remaining} needed` : 'Met'),
       );
       button.addEventListener('click', () => toggleSlot(course, index));
       bindPreview(button, () => ({ group }));
@@ -173,6 +179,13 @@ export function renderGraph(container, code, getCourse, scheduled, { onPlacement
         options.append(choice);
       }
       item.append(button, options);
+      if (remaining || overridden) {
+        const action = overridden ? 'Remove override' : 'Mark fulfilled';
+        const override = graphButton('prerequisite-action', action, `override:${course}:${index}`,
+          `${action} for ${course} (${label}: ${source.options.join(', ')})`);
+        override.addEventListener('click', () => onPrerequisiteOverride(course, source, !overridden));
+        item.append(override);
+      }
       list.append(item);
       summaries.set(group, { item, button });
     }
@@ -184,12 +197,14 @@ export function renderGraph(container, code, getCourse, scheduled, { onPlacement
     for (const [index, group] of groups.entries()) {
       if (group.count === null) continue;
       slotTargets.set(group, to);
-      const label = slotLabel(group);
-      const { remaining } = groupProgress(group, scheduled.get(to), prerequisites);
-      const gate = graphButton(`graph-gate ${remaining ? 'unmet' : 'met'}`, label, `gate:${to}:${index}`,
+      const source = sourceGroups.get(group);
+      const label = slotLabel(source);
+      const { remaining } = groupProgress(source, scheduled.get(to), prerequisites);
+      const overridden = isPrerequisiteOverridden(prerequisiteOverrides, to, source);
+      const gate = graphButton(`graph-gate ${overridden ? 'overridden' : remaining ? 'unmet' : 'met'}`, label, `gate:${to}:${index}`,
         `Highlight ${label.toLowerCase()} branch ${index + 1} for ${to}`);
       gate.tabIndex = -1;
-      gate.title = `${to}: ${label} from ${group.options.join(', ')}`;
+      gate.title = `${to}: ${label} from ${source.options.join(', ')}${overridden ? ' · Overridden' : ''}`;
       gate.addEventListener('click', () => toggleSlot(to, index));
       bindPreview(gate, () => ({ group }));
       layout.append(gate);

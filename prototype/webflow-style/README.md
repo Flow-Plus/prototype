@@ -144,6 +144,12 @@ available. Course details retain the original requisite text for reviewing
 grades, enrollment restrictions, corequisites, and antirequisites. Reference
 links in the prerequisite graph can also show courses mentioned in complex text.
 
+Choose **Mark fulfilled** on an unmet group in **Missing prerequisites** or
+the prerequisite graph to record an exception for that course. Both planning
+modes treat that group as fulfilled. It appears as **Overridden** in the graph,
+where **Remove override** reinstates the check. Overrides are saved with the
+calendar and do not award course credit.
+
 Run this from the repository root to regenerate the browser snapshots with
 Python 3.9+ and `pg_restore`. Use the export's date for `--as-of`.
 
