@@ -5,7 +5,7 @@ import { element } from './graph.mjs';
 import { maxTermTarget, outcomeLabels } from './model.mjs';
 import { describeTerm, entryCalendarYear, futureCoreStart, inferRange, inferSequence, levels, readTranscript, sequenceTargets, startCalendar } from './transcript.mjs';
 
-export function attachOnboarding(createCalendar, rememberView) {
+export function attachOnboarding(createCalendar, rememberView, prefillExpected) {
   const byId = (id) => document.getElementById(id);
   const dialog = byId('onboarding');
   const form = byId('setup-form');
@@ -82,7 +82,10 @@ export function attachOnboarding(createCalendar, rememberView) {
     current.value = visibleTerms.some((term) => term.id === previous) ? previous
       : inferredCurrent ?? visibleTerms.find((term) => term.level)?.id ?? visibleTerms[0]?.id ?? '';
     const example = !records.length && field('sample').checked && curriculumFor(curriculum.value).sample;
-    const preview = example ? Object.fromEntries(terms.map((t) => [t.id, example[t.level] ?? []])) : (curriculum.value && curriculum.value !== 'none' && records.length) ? preloadCore(recordedPlan, terms, futureCoreStart(records, current.value)) : recordedPlan;
+    const previewStart = records.length ? futureCoreStart(records, current.value) : -Infinity;
+    const preview = example ? Object.fromEntries(terms.map((t) => [t.id, example[t.level] ?? []]))
+      : curriculum.value !== 'none' ? preloadCore(recordedPlan, terms, previewStart, curriculumFor(curriculum.value).equivalents)
+        : recordedPlan;
     for (const term of visibleTerms) {
       const row = element('tr');
       const title = element('th', '', term.label);
@@ -101,8 +104,8 @@ export function attachOnboarding(createCalendar, rememberView) {
         title.append(detail);
       }
       const level = element('select');
-      level.setAttribute('aria-label', `Study level for ${term.label}`);
-      level.append(new Option(record?.work || term.work ? 'Co-op / open' : 'Open', ''), ...Object.keys(curriculumFor(curriculum.value).coreByLevel).map((value) => new Option(value, value)));
+      level.setAttribute('aria-label', `Suggested course set for ${term.label}`);
+      level.append(new Option('None', ''), ...Object.keys(curriculumFor(curriculum.value).coreByLevel).map((value) => new Option(value, value)));
       level.value = term.level ?? '';
       level.onchange = () => {
         sequence[term.id] = level.value;
@@ -226,11 +229,9 @@ export function attachOnboarding(createCalendar, rememberView) {
     if (!range) return;
     const academic = Object.entries(sequence).filter(([id, level]) => level && Object.hasOwn(targets, id)
       && Number(id.slice(0, 4)) >= range.start && Number(id.slice(0, 4)) <= range.end).sort(([a], [b]) => termOrder(a) - termOrder(b));
-    const levels = Object.keys(curriculumFor(curriculum.value).coreByLevel);
-    if ((curriculum.value && curriculum.value !== 'none') && academic.some(([, level], i) => i && levels.indexOf(level) <= levels.indexOf(academic[i - 1][1]))) {
-      error.textContent = 'Assign each study level once, in chronological order.'; return;
-    }
-    const data = startCalendar({ range, entryYear, sequence: Object.fromEntries(academic), targets, records, profile: academicProfile(), excludedTerms, curriculum: curriculum.value, stream: field('stream').value, currentTerm: current.value, sample: !records.length && field('sample').checked });
+    const data = startCalendar({ range, entryYear, sequence: Object.fromEntries(academic), targets, records,
+      profile: academicProfile(), excludedTerms, curriculum: curriculum.value, stream: field('stream').value,
+      currentTerm: current.value, sample: !records.length && field('sample').checked, prefillExpected: prefillExpected() });
     createCalendar(byId('setup-name').value.trim() || academicProfile().program || 'Degree calendar', data);
   };
   return {

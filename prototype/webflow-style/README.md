@@ -18,8 +18,9 @@ enrolment term, and fill any missing fields. Setup derives the planning years
 and suggests a supported edition for your program. It shows the entry edition
 and the selected edition when they differ.
 The degree picker includes Software Engineering, Computer Engineering, and Psychology.
-**Set up without a transcript** lets you choose a plan, review its study terms,
-and create a calendar. The planner fills the empty terms automatically.
+**Set up without a transcript** lets you choose a plan and review suggested
+courses and targets. Automatic planning fills the calendar using the suggested
+sequence as a starting point.
 Psychology plans also offer an editable example schedule. **Compare degree plans**
 shows course choices, faculty requirements, and averages side by side.
 
@@ -62,7 +63,7 @@ and [Engineering complementary studies](https://uwaterloo.ca/academic-calendar/u
 records in Kuali catalog `67e557ed6ed2fe2bd3a38956`. The Engineering list
 browser expands List C and D subject rules against the bundled 2026 course
 index and applies the selected program's communication exclusions. SE and CE
-use separate elective quotas and prescribed term placements.
+use separate elective quotas. Compare degree plans shows the published sequence.
 
 Select Psychology minor in setup or on an existing calendar. Choose the
 [department checklist](https://uwaterloo.ca/psychology/sites/default/files/uploads/documents/new_psych_minor_checklist.pdf)
@@ -75,8 +76,8 @@ Each retained term stores its program header and each attempt's course, attempte
 units, earned units and outcome. A failed academic standing excludes the entire
 term. Co-op and PD courses pass with a CR grade. Other completed courses pass when attempted and earned units match. Rows with
 pending results stay enrolled. Review term details before creating the calendar.
-Setup skips zero-unit seminars and places missing fixed core courses into future study terms under the
-selected curriculum. **Expected** identifies these placements. An imported CS 241E keeps its
+Setup skips zero-unit seminars. Automatic planning suggests missing required
+courses around the imported placements. An imported CS 241E keeps its
 enriched course code and fulfills the CS 241 core and prerequisite requirements.
 The browser reads PDFs with locally bundled
 [PDF.js 5.6.205](https://www.npmjs.com/package/pdfjs-dist/v/5.6.205).
@@ -92,15 +93,18 @@ To enable **Load Alex’s plan** for a private profile, set
 server. The `.local/` directory is ignored by Git. The personal page uses its
 own browser storage and local catalog. Next to **Load Alex’s plan**, leave
 **Load through** set to **All terms** or choose the last study term to include.
-For example, **3A** imports the schedule through 3A. A new calendar also
-preloads required courses in future study terms.
+For example, **3A** imports the schedule through 3A. Automatic planning suggests
+remaining required courses for available terms.
 Each cutoff saves separately.
 
 The sample uses the Fall 2023 timeline with the program rules from
 [Waterloo’s 2024–25 Software Engineering calendar](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog/archive/2024-2025#/programs/H1zle10Cs3).
 Scroll horizontally through the term columns or jump to a year. Each term has
-an editable class target. The sample hides non-study terms by default. Clear **Hide non-study terms** to edit their targets. Terms with
-academic courses above target stay visible with a warning. Drop an editable
+an editable class target and a default title you can rename. Use **Edit degree
+plan** to change the modeled program or calendar edition, edit term titles and
+targets together, or move a course. Recorded courses keep their placements.
+Clear **Hide terms with zero target** to see empty terms. Terms with academic
+courses above target stay visible with a warning. Drop an editable
 course on the sidebar or between columns to remove it. Use **Clear plan** to
 remove planned courses across all terms, through a term, or after a term.
 Clearing restores the selected terms' default targets and replans. Recorded
@@ -108,8 +112,9 @@ courses, notes, and placements outside the selection are retained.
 Click a term title to edit it, or use the
 plus in an empty slot to search for and add a course.
 The schedule header opens a degree report with per-rule status and progress.
-The badge on each academic term opens its calendar rules. Fixed courses count
-in the listed term, with the calendar’s out-of-sequence exceptions.
+Courses and electives count across terms. The planner checks prerequisites,
+timetable evidence and course targets when placing courses. Check official
+sequencing separately in the academic calendar.
 Use a rule’s switch to remove it from the score and outstanding sidebar.
 Expand a category in the sidebar to browse and drag outstanding course choices.
 Counted courses and additional eligible choices appear in the full degree report.

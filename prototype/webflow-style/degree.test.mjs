@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import archive from './calendar-courses.json' with { type: 'json' };
 import requirements from './degree-requirements.json' with { type: 'json' };
-import { initialPlan, terms } from './calendar.mjs';
+import { initialPlan } from './calendar.mjs';
 import { degreeCourseSets, evaluateDegree } from './degree.mjs';
 import { indexPlan, placeCourse, readPlan, removeCourse } from './model.mjs';
 
@@ -11,7 +11,7 @@ const check = (result, id) => result.rules.find((rule) => rule.id === id);
 const add = (plan, codes, term) => codes.reduce((current, code) => placeCourse(current, code, term), plan);
 const blank = () => Object.fromEntries(Object.keys(initialPlan()).map((term) => [term, []]));
 
-test('the blank plan has zero rules met and the sample plan meets the per-term core rules', () => {
+test('the blank plan has zero rules met and the sample plan meets the core requirements', () => {
   assert.equal(report(blank()).percent, 0);
   const sample = report(initialPlan());
   const core = sample.rules.filter(({ type }) => type === 'required');
@@ -21,7 +21,7 @@ test('the blank plan has zero rules met and the sample plan meets the per-term c
   assert.deepEqual(check(sample, 'interface').matched, ['CS 349']);
   assert.deepEqual(check(sample, 'mechanics').matched, ['ECE 105']);
   assert.equal(check(sample, 'technical-cs').met, true);
-  assert.equal(sample.met, 12);
+  assert.equal(sample.met, 11);
 });
 
 test('an elective that appears in two lists only fills one slot', () => {
@@ -76,23 +76,21 @@ test('the sidebar shows eligible communication choices and only missing fixed co
   assert.deepEqual(remainingChoices('core-1b'), [{ options: [['CS 138']] }]);
 });
 
-test('a wrong-term course leaves its own requirement open unless the calendar allows out-of-sequence study', () => {
+test('moving required courses to another term leaves their requirements met', () => {
   const original = initialPlan();
   const moved = add(original, ['SE 464', 'CS 343'], '2027-spring');
   const rule = check(report(moved), 'core-3b');
-  assert.equal(rule.current, 4);
+  assert.equal(rule.current, 5);
   assert.ok(rule.matched.includes('CS 343'));
-  assert.deepEqual(rule.elsewhere, [{ required: 'SE 464', scheduled: 'SE 464' }]);
-  assert.deepEqual(degreeCourseSets(requirements, archive, rule, {
-    remainingOnly: true, countedElsewhere: ['SE 464'],
-  }), [{ options: [['SE 464']] }]);
+  assert.ok(rule.matched.includes('SE 464'));
+  assert.deepEqual(degreeCourseSets(requirements, archive, rule, { remainingOnly: true }), []);
 });
 
-test('communication and technical electives use the calendar timing boundaries', () => {
+test('communication and technical elective credit is independent of the scheduled term', () => {
   let plan = add(blank(), ['CS 488'], '2025-spring');
   plan = add(plan, ['ENGL 109'], '2026-winter');
-  assert.equal(check(report(plan), 'technical-cs').met, false);
-  assert.equal(check(report(plan), 'communication').met, false);
+  assert.equal(check(report(plan), 'technical-cs').met, true);
+  assert.equal(check(report(plan), 'communication').met, true);
   plan = add(plan, ['ENGL 109'], '2024-fall');
   plan = add(plan, ['CS 488'], '2026-winter');
   assert.equal(check(report(plan), 'communication').met, true);
@@ -128,7 +126,7 @@ test('2024–25 omits zero-unit seminars and permits science and interface alter
   assert.equal(check(result, 'academic-units').current, 2);
 });
 
-test('degree rules expose additional eligible courses after applying quotas and timing', () => {
+test('degree rules expose additional eligible courses across terms after applying quotas', () => {
   let plan = add(blank(), ['COMMST 100', 'ENGL 109'], '2024-fall');
   plan = add(plan, ['ENGL 119'], '2026-winter');
   plan = add(plan, ['CS 360', 'CS 365', 'CS 444', 'MATH 237', 'FR 255'], '2027-spring');
@@ -136,18 +134,11 @@ test('degree rules expose additional eligible courses after applying quotas and 
   const result = report(plan);
 
   const communication = check(result, 'communication');
-  assert.equal(communication.available, 2);
+  assert.equal(communication.available, 3);
   assert.deepEqual(communication.matched, ['COMMST 100']);
-  assert.deepEqual(communication.additional, ['ENGL 109']);
-
-  const fourthA = check(result, 'electives-4a');
-  assert.equal(fourthA.current, 2);
-  assert.equal(fourthA.available, 5);
-  assert.equal(fourthA.additional.length, 3);
-  assert.equal(fourthA.met, true);
-  const fourthB = check(result, 'electives-4b');
-  assert.deepEqual(fourthB.matched, ['CS 448']);
-  assert.equal(fourthB.met, false);
+  assert.deepEqual(communication.additional, ['ENGL 109', 'ENGL 119']);
+  assert.equal(check(result, 'electives-4a'), undefined);
+  assert.equal(check(result, 'electives-4b'), undefined);
 });
 
 test('the total elective rule keeps the full list available above its target', () => {
@@ -188,24 +179,17 @@ test('co-op and PD records survive reload without affecting degree progress', ()
   assert.deepEqual(report(readPlan(plan)), report(blank()));
 });
 
-test('a custom sequence and approved course equivalents apply to degree checks', () => {
+test('approved course equivalents count in any term', () => {
   const scheduled = new Map([
-    ['CS 241E', '2024-fall'],
+    ['CS 241E', '2027-fall'],
     ['CS 370', '2027-spring'], ['CS 454', '2027-fall'],
   ]);
-  const timeline = terms.map((term) => {
-    if (term.id === '2027-spring') return { ...term, level: null, work: true };
-    if (term.id === '2027-fall') return { ...term, level: '4A', work: false };
-    return term;
-  });
-  const result = evaluateDegree(requirements, archive, scheduled, {
-    timeline, equivalents: { 'CS 241E': 'CS 241' },
-  });
+  const result = evaluateDegree(requirements, archive, scheduled, { equivalents: { 'CS 241E': 'CS 241' } });
   assert.deepEqual(check(result, 'core-2a').matched, ['CS 241E']);
-  assert.deepEqual(check(result, 'electives-4a').matched, ['CS 454']);
+  assert.equal(check(result, 'elective-total').current, 2);
 });
 
-test('a plan can pass all modeled rules and an uneven fourth year fails its distribution rule', () => {
+test('a complete plan still passes the modeled rules when fourth-year electives are redistributed', () => {
   let plan = add(initialPlan(), ['ENGL 109'], '2024-fall');
   plan = add(plan, ['EARTH 121'], '2025-spring');
   plan = add(plan, ['CS 370'], '2026-winter');
@@ -215,5 +199,5 @@ test('a plan can pass all modeled rules and an uneven fourth year fails its dist
   const complete = report(plan);
   assert.deepEqual(complete.rules.filter((rule) => !rule.met).map(({ id }) => id), []);
   assert.equal(complete.percent, 100);
-  assert.equal(check(report(add(plan, ['ECE 459'], '2028-winter')), 'electives-4a').met, false);
+  assert.equal(report(add(plan, ['ECE 459'], '2028-winter')).percent, 100);
 });

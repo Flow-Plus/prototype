@@ -40,14 +40,14 @@ test('List C expands subjects with unit, List D, exclusion and major-specific co
   assert.ok(!ce.C.includes('ENGL 192'));
 });
 
-test('CE requires separate CSE credits and places its first technical electives in 3B', () => {
+test('CE requires separate CSE credits and counts technical electives across terms', () => {
   const ce = curriculumFor('ce-2026');
   const terms = timeline('ce-2026', '8');
   const list1 = ce.lists['te-1'][0][0];
   const placed = [['PSYCH 330', '2030-winter'], ['CS 492', '2030-spring'], [list1, '2030-spring'], ['PD 22', '2030-winter']];
   const checked = report(ce, placed, terms);
   assert.equal(checked.get('cse-c').current + checked.get('cse-acd').current, 2);
-  assert.equal(checked.get('te-1').current, 0);
+  assert.equal(checked.get('te-1').current, 1);
   assert.equal(checked.get('ethics').met, true);
   placed[2][1] = terms.find((t) => t.level === '3B').id;
   assert.equal(report(ce, placed, terms).get('te-1').current, 1);

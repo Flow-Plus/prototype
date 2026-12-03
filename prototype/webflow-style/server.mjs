@@ -7,7 +7,7 @@ const files = new Map([
   ['/', ['index.html', 'text/html']],
   ['/index.html', ['index.html', 'text/html']],
   ['/styles.css', ['styles.css', 'text/css']],
-  ...['app', 'picker', 'psychology', 'unit-audit', 'compare', 'calendar', 'curricula', 'model', 'graph', 'degree', 'degree-view', 'auto-plan', 'auto-controls', 'auto-worker', 'ratings', 'onboarding', 'transcript', 'calendars', 'course-catalog',
+  ...['app', 'picker', 'psychology', 'unit-audit', 'compare', 'calendar', 'curricula', 'model', 'graph', 'degree', 'degree-view', 'degree-settings', 'auto-plan', 'auto-controls', 'auto-worker', 'ratings', 'onboarding', 'transcript', 'calendars', 'course-catalog',
     'vendor/pdfjs/pdf.min', 'vendor/pdfjs/pdf.worker.min'].map((name) => [
     `/${name}.mjs`, [`${name}.mjs`, 'text/javascript'],
   ]),

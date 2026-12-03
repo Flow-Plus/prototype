@@ -204,22 +204,18 @@ function courseCodes(codes, label, actions, counted = false) {
 }
 
 function updateCourseGroups(container, rule, actions) {
-  const elsewhere = rule.elsewhere ?? [];
-  const misplaced = new Set(elsewhere.map(({ required }) => required));
-  const missing = (rule.missing ?? []).filter((code) => !misplaced.has(code));
-  const otherTerms = elsewhere.map(({ scheduled }) => scheduled);
-  const codes = [...rule.matched, ...rule.additional, ...missing, ...otherTerms];
+  const missing = rule.missing ?? [];
+  const codes = [...rule.matched, ...rule.additional, ...missing];
   const locations = codes.map((code) => {
     const placement = actions.findPlacement(code);
     return placement && [placement.code, placement.term.id];
   });
-  const signature = JSON.stringify([rule.matched, rule.additional, missing, otherTerms, locations]);
+  const signature = JSON.stringify([rule.matched, rule.additional, missing, locations]);
   if (container.dataset.courses === signature) return;
   container.dataset.courses = signature;
   const contents = [];
   if (rule.matched.length) contents.push(courseCodes(rule.matched, 'Counted', actions, true));
   if (rule.additional.length) contents.push(courseCodes(rule.additional, 'Additional eligible', actions));
-  if (otherTerms.length) contents.push(courseCodes(otherTerms, 'Scheduled in another term', actions));
   if (missing.length) contents.push(courseCodes(missing, 'Missing', actions));
   if (!contents.length) contents.push(element('p', '', 'No eligible courses are scheduled for this rule.'));
   container.replaceChildren(...contents);
@@ -266,8 +262,7 @@ function ruleRow(rule, requirements, archive, actions) {
   const amount = element('span', '');
   const tracking = element('div', 'degree-rule-tracking');
   tracking.append(bar, amount);
-  const counts = element('p', 'degree-rule-counts');
-  row.append(tracking, counts);
+  row.append(tracking);
 
   const details = element('details', 'degree-rule-details');
   const view = actions.ruleView(rule.id);
@@ -286,12 +281,10 @@ function ruleRow(rule, requirements, archive, actions) {
     status.textContent = next.disabled ? 'Off' : next.met ? 'Met' : 'Incomplete';
     details.hidden = eligible.details.hidden = Boolean(next.disabled);
     tracking.hidden = Boolean(next.disabled) || next.target <= 1;
-    counts.hidden = !next.counts;
     if (next.disabled) return;
     bar.max = next.target;
     bar.value = next.current;
     amount.textContent = `${next.current} / ${next.target}${next.available > next.target ? ` · ${next.available} eligible` : ''}`;
-    if (next.counts) counts.textContent = next.counts.map(({ label, count }) => `${label} · ${count}`).join('  /  ');
     updateCourseGroups(counted, next, actions);
     eligible.update(next);
   }
@@ -315,7 +308,7 @@ export function renderDegreeReport(container, report, requirements, archive, act
   const manual = element('section', 'degree-manual');
   manual.append(
     element('h3', '', 'Confirm separately'),
-    element('p', '', 'These checks use grades, evaluations, or approvals and are outside the plan percentage.'),
+    element('p', '', 'Check grades, the published course sequence, evaluations, and approvals separately from the plan percentage.'),
   );
   const reviewList = element('ul', '');
   for (const rule of requirements.manualReview) {

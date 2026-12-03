@@ -36,7 +36,7 @@ test('Arts breadth assigns a cross-list once and caps Social Sciences by subject
   const progress = (id) => rules.find((r) => r.id === id).current;
   assert.equal(progress('breadth-1') + progress('breadth-4'), 0.5);
   assert.equal(progress('breadth-3'), 1);
-  assert.equal(progress('arts-first'), 1);
+  assert.equal(progress('arts-first'), 2);
 });
 
 test('Science block excludes fixed and separately allocated biology credit and caps first-year lectures', () => {

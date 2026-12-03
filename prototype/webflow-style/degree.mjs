@@ -1,8 +1,9 @@
 import { evaluateUnitRules } from './unit-audit.mjs';
-import { courseCredit, termOrder, terms } from './calendar.mjs';
+import { courseCredit } from './calendar.mjs';
 import { isAcademicCourse } from './model.mjs';
 
-const requiredCodes = (requirements, rule) => rule.codes ?? requirements.coreByLevel[rule.level];
+export const requiredCodes = (requirements, rule) => rule.codes ?? requirements.coreByLevel[rule.level];
+export const planningRules = (requirements) => requirements.rules.filter(({ type }) => type !== 'electiveTiming');
 const fixedCourses = (requirements) => requirements.rules.filter(({ type }) => type === 'required')
   .flatMap((rule) => requiredCodes(requirements, rule));
 const academicUnits = (archive, code) => isAcademicCourse(code) ? archive[code]?.[1] ?? 0 : 0;
@@ -139,10 +140,7 @@ function minorProgress(requirements, placements, creditFor) {
   }).map(([id, [courses, current]]) => ['psych-' + id, { matched: courses.map((c) => c.actual), additional: [], current }]));
 }
 
-export function evaluateDegree(requirements, archive, scheduled, { timeline = terms, equivalents = requirements.equivalents, disabledRules = new Set() } = {}) {
-  const termsByLevel = new Map(timeline.filter(({ level }) => level).map(({ level, id }) => [level, id]));
-  const flexible = new Set(requirements.outOfSequence);
-  const inSequence = (rule, code, term) => !rule.level || term === termsByLevel.get(rule.level) || flexible.has(code);
+export function evaluateDegree(requirements, archive, scheduled, { equivalents = requirements.equivalents, disabledRules = new Set() } = {}) {
   const creditFor = (code) => courseCredit(archive, code, equivalents);
   const placements = new Map();
   for (const [code, term] of scheduled) {
@@ -154,12 +152,12 @@ export function evaluateDegree(requirements, archive, scheduled, { timeline = te
   const reserved = new Set(fixedCourses(requirements).map(creditFor));
   const electiveRules = requirements.rules.filter(({ type }) => type === 'elective');
 
-  function optionsFor(list, eligible = () => true) {
+  function optionsFor(list) {
     const candidates = new Map();
     for (const [lead, ...associated] of requirements.lists[list]) {
       const credit = creditFor(lead);
       if (reserved.has(credit) || candidates.has(credit)) continue;
-      const primary = placements.get(credit)?.find(({ term }) => eligible(term, lead));
+      const primary = placements.get(credit)?.[0];
       if (!primary) continue;
       const supporting = associated.map((code) => placements.get(creditFor(code))?.[0]?.code);
       if (supporting.every(Boolean)) {
@@ -171,18 +169,12 @@ export function evaluateDegree(requirements, archive, scheduled, { timeline = te
 
   const coreChoices = new Map();
   for (const rule of requirements.rules.filter(({ core }) => core)) {
-    const options = [...optionsFor(rule.list, (term, code) => inSequence(rule, code, term)).entries()];
+    const options = [...optionsFor(rule.list).entries()];
     for (const [credit] of options.slice(0, rule.count)) reserved.add(credit);
     coreChoices.set(rule.id, options.map(([, placement]) => placement));
   }
 
-  const electiveCandidates = new Map(electiveRules.map((rule) => [
-    rule.id, optionsFor(rule.list, (term) => {
-      const order = termOrder(term);
-      return (!rule.level || term === termsByLevel.get(rule.level)) && (!rule.before || order < termOrder(termsByLevel.get(rule.before))) &&
-        (!rule.fromLevel || order >= termOrder(termsByLevel.get(rule.fromLevel)));
-    }),
-  ]));
+  const electiveCandidates = new Map(electiveRules.map((rule) => [rule.id, optionsFor(rule.list)]));
   const assignment = assignElectiveSlots(electiveRules.filter(({ id }) => !disabledRules.has(id)), electiveCandidates);
   const electiveCredits = new Map();
   const associatedCredits = new Set();
@@ -205,7 +197,7 @@ export function evaluateDegree(requirements, archive, scheduled, { timeline = te
 
   const minor = requirements.disciplines && minorProgress(requirements, placements, creditFor);
   const units = evaluateUnitRules(requirements, archive, placements, creditFor, assignment, disabledRules);
-  const evaluations = requirements.rules.map((rule) => {
+  const evaluations = planningRules(requirements).map((rule) => {
     if (disabledRules.has(rule.id)) return { ...rule, disabled: true, matched: [], additional: [] };
     if (units[rule.id]) return { ...rule, ...units[rule.id] };
     if (rule.type === 'minor') return { ...rule, ...minor[rule.id], target: rule.count };
@@ -213,18 +205,12 @@ export function evaluateDegree(requirements, archive, scheduled, { timeline = te
       const codes = requiredCodes(requirements, rule);
       const matched = [];
       const missing = [];
-      const elsewhere = [];
-      const usedTerms = new Set();
       for (const code of codes) {
-        const choices = placements.get(creditFor(code));
-        const placement = choices?.find(({ term }) => inSequence(rule, code, term) && (!rule.separateTerms || !usedTerms.has(term)));
-        if (placement) { matched.push(placement.code); usedTerms.add(placement.term); }
-        else {
-          missing.push(code);
-          if (choices?.length) elsewhere.push({ required: code, scheduled: choices[0].code });
-        }
+        const placement = placements.get(creditFor(code))?.[0];
+        if (placement) matched.push(placement.code);
+        else missing.push(code);
       }
-      return { ...rule, current: matched.length, target: codes.length, matched, missing, elsewhere, additional: [] };
+      return { ...rule, current: matched.length, target: codes.length, matched, missing, additional: [] };
     }
     if (rule.type === 'academicUnits') {
       let current = 0;
@@ -246,7 +232,6 @@ export function evaluateDegree(requirements, archive, scheduled, { timeline = te
     let candidates = [];
     let selected = [];
     let current = 0;
-    let counts;
     switch (rule.type) {
       case 'elective':
         candidates = [...electiveCandidates.get(rule.id).values()];
@@ -258,18 +243,6 @@ export function evaluateDegree(requirements, archive, scheduled, { timeline = te
         selected = candidates.slice(0, target);
         current = selected.length;
         break;
-      case 'electiveTiming': {
-        const minimums = rule.levels.map((level) => rule.minimumByLevel?.[level] ?? 0);
-        const byLevel = rule.levels.map((level) => electiveChoices.filter(({ term }) => term === termsByLevel.get(level)));
-        counts = rule.levels.map((label, index) => ({ label, count: byLevel[index].length }));
-        candidates = byLevel.flat();
-        const perTerm = byLevel.flatMap((choices, index) => choices.slice(0, minimums[index]));
-        const remaining = byLevel.flatMap((choices, index) => choices.slice(minimums[index]));
-        const perTermShortfall = minimums.reduce((sum, minimum) => sum + minimum, 0) - perTerm.length;
-        current = Math.min(target - perTermShortfall, candidates.length);
-        selected = [...perTerm, ...remaining.slice(0, current - perTerm.length)];
-        break;
-      }
       case 'choose':
         candidates = coreChoices.get(rule.id) ?? [...optionsFor(rule.list).values()];
         selected = candidates.slice(0, target);
@@ -281,7 +254,7 @@ export function evaluateDegree(requirements, archive, scheduled, { timeline = te
     const matched = selected.flatMap(({ codes }) => codes);
     const matchedCodes = new Set(matched);
     const additional = [...new Set(candidates.flatMap(({ codes }) => codes))].filter((code) => !matchedCodes.has(code));
-    return { ...rule, current, target, matched, additional, available: candidates.length, counts };
+    return { ...rule, current, target, matched, additional, available: candidates.length };
   }).map((rule) => ({ ...rule, met: !rule.disabled && rule.current === rule.target }));
   const met = evaluations.filter((rule) => rule.met).length;
   const total = evaluations.filter((rule) => !rule.disabled).length;

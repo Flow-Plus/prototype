@@ -61,7 +61,7 @@ test('a calendar without modeled requirements retains history and leaves future 
   assert.deepEqual(calendar.setup.records, records);
 });
 
-test('new calendars distinguish recorded outcomes from expected courses across the confirmed sequence', () => {
+test('recorded courses are pinned and only manual scheduling starts with expected placements', () => {
   const { records } = parseTranscript(record);
   const sequence = inferSequence(range, entryYear, records);
   assert.equal(sequence['2031-spring'], '1B');
@@ -74,10 +74,13 @@ test('new calendars distinguish recorded outcomes from expected courses across t
   assert.equal(calendar.outcomes['CHE 102'], undefined);
   assert.deepEqual(calendar.plan['2031-winter'], ['COOP 1']);
   assert.deepEqual(calendar.plan['2031-spring'], ['CS 138']);
-  assert.ok(calendar.plan['2031-fall'].includes('ECE 222'));
+  assert.deepEqual(calendar.plan['2031-fall'], []);
   assert.equal(calendar.outcomes['ECE 124'], undefined);
   assert.equal(calendar.outcomes['CS 138'], 'enrolled');
   assert.equal(calendar.targets['2031-spring'], 4);
+  const manual = startCalendar({ range, entryYear, sequence, targets, records, currentTerm: '2031-spring', prefillExpected: true });
+  assert.ok(manual.plan['2031-fall'].includes('ECE 222'));
+  assert.equal(manual.outcomes['ECE 222'], undefined);
   const blank = startCalendar({ range, entryYear, sequence, targets, currentTerm: '2030-fall' });
   assert.deepEqual(Object.values(blank.plan).flat(), []);
   assert.deepEqual(blank.outcomes, {});

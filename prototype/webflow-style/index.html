@@ -45,6 +45,7 @@
           </div>
           <a class="button subtle" id="open-sample-plan" href="./" hidden>Sample planner</a>
           <button class="button subtle" data-compare type="button" aria-haspopup="dialog">Compare degree plans</button>
+          <button class="button subtle" id="edit-degree-plan" type="button" aria-haspopup="dialog">Edit degree plan</button>
           <button class="button subtle" id="clear-plan" type="button" aria-haspopup="dialog">Clear plan</button>
         </div>
       </div>
@@ -145,7 +146,7 @@
           <button class="button subtle" type="button" id="previous-year" aria-label="Scroll to previous year">←</button>
           <label>Jump to year <select id="jump-year"></select></label>
           <button class="button subtle" type="button" id="next-year" aria-label="Scroll to next year">→</button>
-          <label><input type="checkbox" id="hide-zero"> Hide non-study terms</label>
+          <label><input type="checkbox" id="hide-zero"> Hide terms with zero target</label>
         </nav>
         <div class="board-scroll" tabindex="0" role="region" aria-label="Schedule by year and term">
           <div class="term-board" id="term-board"></div>
@@ -197,12 +198,39 @@
         </div>
         <label hidden><input type="checkbox" id="setup-sample"> Start with an editable example schedule</label>
         <p id="setup-calendar-note"></p>
-        <details><summary>Review terms and course targets</summary><table class="setup-sequence"><thead><tr><th>Term and courses</th><th>Study level</th><th>Target</th></tr></thead><tbody id="setup-terms"></tbody></table></details>
+        <details><summary>Review suggested courses and targets</summary><table class="setup-sequence"><thead><tr><th>Term and courses</th><th>Suggested course set</th><th>Target</th></tr></thead><tbody id="setup-terms"></tbody></table></details>
         <div class="setup-actions"><button type="button" class="button subtle" id="setup-back">Back</button>
           <button type="submit" class="button primary">Create calendar</button></div>
       </form>
       <p id="setup-error" role="status"></p>
     </div>
+  </dialog>
+
+  <dialog class="details degree-settings" id="degree-settings" aria-labelledby="degree-settings-title">
+    <header class="detail-header">
+      <h2 id="degree-settings-title">Edit degree plan</h2>
+      <form method="dialog"><button class="icon-button close-dialog" aria-label="Close degree plan settings">×</button></form>
+    </header>
+    <form id="degree-settings-form">
+      <div class="detail-body">
+        <label class="degree-settings-choice">Degree plan and calendar <select id="edit-degree-curriculum" required></select></label>
+        <fieldset>
+          <legend>Move a course</legend>
+          <label>Course <select id="edit-degree-course"></select></label>
+          <label>Destination term <select id="edit-degree-destination" disabled></select></label>
+        </fieldset>
+        <table class="degree-settings-table">
+          <caption>Term titles and targets</caption>
+          <thead><tr><th scope="col">Term</th><th scope="col">Title</th><th scope="col">Target</th></tr></thead>
+          <tbody id="degree-settings-terms"></tbody>
+        </table>
+        <p id="degree-settings-error" role="alert"></p>
+      </div>
+      <div class="detail-footer">
+        <button class="button subtle" id="cancel-degree-settings" type="button">Cancel</button>
+        <button class="button primary" type="submit">Save changes</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog class="details settings-dialog" id="settings-dialog" aria-labelledby="settings-title">

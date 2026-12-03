@@ -1,5 +1,5 @@
 import { courseCredit, termOrder } from './calendar.mjs';
-import { degreeCourseSets, evaluateDegree } from './degree.mjs';
+import { degreeCourseSets, evaluateDegree, planningRules, requiredCodes } from './degree.mjs';
 import { allowsOffering, byRatings, offeringWarning, offerings, ratings } from './ratings.mjs';
 import { isAcademicCourse, maxTermTarget, requiredPrerequisiteGroups } from './model.mjs';
 
@@ -24,13 +24,12 @@ function searchPlan({
 }, progress = () => {}) {
   const active = new Set(activeTerms);
   const disabledRules = new Set(disabled);
-  const rules = requirements.rules.filter(({ id }) => !disabledRules.has(id));
-  const outOfSequence = new Set(requirements.outOfSequence);
-  const coreByCode = new Map(rules.filter(({ type, level }) => type === 'required' && level).flatMap(({ level }) =>
-    requirements.coreByLevel[level].map((code) => [code, level]),
+  const rules = planningRules(requirements).filter(({ id }) => !disabledRules.has(id));
+  const termByLevel = new Map();
+  for (const { id, level } of timeline) if (level && !termByLevel.has(level)) termByLevel.set(level, id);
+  const coreByCode = new Map(rules.filter(({ type }) => type === 'required').flatMap((rule) =>
+    requiredCodes(requirements, rule).map((code) => [code, termByLevel.get(rule.level)]),
   ));
-  const coreInPlacementOrder = [...coreByCode].sort(([a], [b]) => Number(outOfSequence.has(a)) - Number(outOfSequence.has(b)));
-  const termByLevel = new Map(timeline.filter((term) => term.level).map((term) => [term.level, term.id]));
   const pins = new Map(Object.entries(plan).flatMap(([term, codes]) => codes.map((code) => [code, term])));
   const capacities = new Map(timeline.map(({ id }) => {
     const limit = targets[id] ?? 0;
@@ -51,7 +50,7 @@ function searchPlan({
     rule.id, degreeCourseSets(requirements, archive, rule, { equivalents }).flatMap((set) => set.options),
   ]));
   const evaluated = (state) => evaluateDegree(requirements, archive,
-    new Map([...state].filter(([code]) => outcomes[code] !== 'failed')), { timeline, equivalents, disabledRules });
+    new Map([...state].filter(([code]) => outcomes[code] !== 'failed')), { equivalents, disabledRules });
   const count = (state, term) => [...state].filter(([code, id]) => id === term && isAcademicCourse(code)).length;
   const position = (state, code) => {
     const required = formerCodes[code] ?? code;
@@ -90,6 +89,7 @@ function searchPlan({
     let state = new Map(pins);
     const tie = (a, b) => variety(a, attemptSeed) - variety(b, attemptSeed);
     const byPreference = (a, b) => score(b) - score(a) || tie(a, b);
+    const byLoad = (a, b) => Math.max(0, count(state, a) - 4) - Math.max(0, count(state, b) - 4) || tie(a, b);
 
     function withPrerequisites(base, code, term, trail) {
       let result = base;
@@ -141,14 +141,13 @@ function searchPlan({
       if (base.has(code) || banned(code) || !isAcademicCourse(code)) return null;
       if ([...base].some(([chosen]) => outcomes[chosen] !== 'failed' && credit(chosen) === credit(code))) return null;
       const course = canonical(code);
-      const requiredLevel = coreByCode.get(course);
-      const requiredTerm = termByLevel.get(requiredLevel);
+      const suggestedTerm = coreByCode.get(course);
       const nextTrail = new Set([...trail, course]);
       const available = (allowed ?? openTerms).filter((term) => active.has(term) && termOrder(term) < before
-        && allowsOffering(code, term) && (!requiredLevel || term === requiredTerm || outOfSequence.has(course))
+        && allowsOffering(code, term)
         && count(base, term) < capacities.get(term));
       if (!allowed) available.sort((a, b) => {
-        if (a === requiredTerm || b === requiredTerm) return a === requiredTerm ? -1 : 1;
+        if (a === suggestedTerm || b === suggestedTerm) return a === suggestedTerm ? -1 : 1;
         if (before !== Infinity) return termOrder(b) - termOrder(a);
         return Math.max(0, count(base, a) - 4) - Math.max(0, count(base, b) - 4) || tie(a, b);
       });
@@ -180,18 +179,11 @@ function searchPlan({
       continue;
     }
 
-    // Place core courses in their calendar levels. Existing pins are authoritative.
-    for (const { id, level } of timeline) {
-      for (const [code, requiredLevel] of coreInPlacementOrder) {
-        if (level === requiredLevel) state = place(state, code, [id]) ?? state;
-      }
+    // Reserve room for the published sequence before moving courses that need another term.
+    if (attempt < attempts - 1) {
+      for (const [code, suggested] of coreByCode) if (suggested) state = place(state, code, [suggested]) ?? state;
     }
-    for (const code of coreByCode.keys()) {
-      if (outOfSequence.has(code) && !position(state, code)) state = place(state, code) ?? state;
-    }
-    for (const rule of rules.filter(({ type, level }) => type === 'required' && !level)) {
-      for (const code of rule.codes) state = place(state, code) ?? state;
-    }
+    for (const code of coreByCode.keys()) state = place(state, code) ?? state;
 
     // A pinned course can still need prerequisites. Passed and failed attempts are historical.
     for (const [code, term] of pins) {
@@ -250,34 +242,22 @@ function searchPlan({
     }
 
     const byId = new Map(rules.map((rule) => [rule.id, rule]));
-    function gap(term) {
-      return report.rules.reduce((sum, rule) => {
-        const half = rule.counts?.find(({ label }) => termByLevel.get(label) === term);
-        return sum + (half ? Math.max(0, (rule.minimumByLevel?.[half.label] ?? 0) - half.count) : 0);
-      }, 0);
-    }
     const applyRule = (rule) => {
-      const prescribed = termByLevel.get(rule.level);
-      const location = openTerms.filter((term) => count(state, term) < capacities.get(term)
-        && (rule.type !== 'elective' || !rule.level || term === prescribed)
-        && (!rule.before || termOrder(term) < termOrder(termByLevel.get(rule.before)))
-        && (!rule.fromLevel || termOrder(term) >= termOrder(termByLevel.get(rule.fromLevel)))
-        && (rule.type !== 'electiveTiming' || rule.levels.some((level) => termByLevel.get(level) === term)));
-      location.sort((a, b) => gap(b) - gap(a)
-        || Math.max(0, count(state, a) - 4) - Math.max(0, count(state, b) - 4) || tie(a, b));
+      const suggested = termByLevel.get(rule.level);
+      const before = termOrder(termByLevel.get(rule.before));
+      const from = termOrder(termByLevel.get(rule.fromLevel));
+      const priority = (term) => Number(term === suggested || termOrder(term) < before || termOrder(term) >= from);
+      const location = openTerms.filter((term) => count(state, term) < capacities.get(term));
+      location.sort((a, b) => priority(b) - priority(a) || byLoad(a, b));
       const choices = ruleOptions.get(rule.id);
-      if (!rule.core) return pick(rule, choices, location, gap);
-      return pick(rule, choices, location.filter((term) => term === prescribed), gap)
-        || pick(rule, choices.filter((codes) => codes.every((code) => outOfSequence.has(code))),
-          location.filter((term) => term !== prescribed), gap);
+      return pick(rule, choices, location, priority);
     };
 
     for (const rule of rules.filter(({ core }) => core)) applyRule(rule);
     // Requested courses get first use of the capacity that remains after core placements.
     for (const code of requested.sort(tie)) {
       if (position(state, code)) continue;
-      const ordered = [...openTerms].sort((a, b) => gap(b) - gap(a)
-        || Math.max(0, count(state, a) - 4) - Math.max(0, count(state, b) - 4) || tie(a, b));
+      const ordered = [...openTerms].sort(byLoad);
       const next = place(state, code, ordered);
       if (next) {
         state = next;
@@ -286,8 +266,7 @@ function searchPlan({
     }
 
     const orderedIds = requirements.solveOrder ?? ['communication', 'mechanics', 'sustainability', 'science', 'impact', 'humanities',
-      'technical-cs', 'technical-ece', 'technical-additional', 'demo-course', 'electives-1b', 'electives-2a',
-      'electives-4a', 'electives-4b', 'elective-total', 'academic-units'];
+      'technical-cs', 'technical-ece', 'technical-additional', 'demo-course', 'elective-total', 'academic-units'];
     const remainingRules = [...new Set([...orderedIds, ...byId.keys()])]
       .map((id) => byId.get(id)).filter((rule) => rule && rule.type !== 'required' && !rule.core);
     for (let round = 0; round < 2; round += 1) {
@@ -349,11 +328,6 @@ function searchPlan({
       unscheduled[code] = 'No placement fits the available slots and known prerequisites.';
     }
   }
-  for (const rule of best.report.rules.filter((rule) => !rule.disabled)) {
-    for (const { required, scheduled } of rule.elsewhere ?? []) {
-      issues.push(`${required} is required in ${rule.level}. ${scheduled} is pinned in a different term.`);
-    }
-  }
   const suggestions = [...best.state].filter(([code]) => !pins.has(code));
   const unmet = best.report.rules.filter((rule) => !rule.disabled && !rule.met).map((rule) => rule.title);
   const fits = !issues.length && !unmet.length && !Object.keys(unscheduled).length;
@@ -390,8 +364,8 @@ export function solveAuto(inputs, progress = () => {}) {
   if (blocked) return result;
 
   const candidates = data.timeline.filter(({ id }) => visible.has(id));
-  const open = candidates.filter(({ id, level }) => (active.has(id) && level) || data.targets[id] > 0 || used(id) > 0);
-  const extra = candidates.find(({ id, work }) => active.has(id) && !work && !data.targets[id] && !used(id)
+  const open = candidates.filter(({ id, target }) => (active.has(id) && target > 0) || data.targets[id] > 0 || used(id) > 0);
+  const extra = candidates.find(({ id }) => active.has(id) && !data.targets[id] && !used(id)
     && termOrder(id) > (termOrder(open.at(-1)?.id) ?? -Infinity));
 
   const minimum = { ...data.targets };

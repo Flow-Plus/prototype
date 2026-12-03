@@ -128,7 +128,7 @@ test('a locked CS 241E satisfies the CS 241 prerequisite for CS 348', () => {
   assert.equal(failed.fits, false);
 });
 
-test('Auto uses a calendar exception when a study term cannot hold all five required courses', () => {
+test('Auto moves a required course when its suggested term cannot hold the full course set', () => {
   const data = inputs();
   const result = solveAuto({ ...data, targets: { ...data.targets, '2026-fall': 4, '2027-spring': 7 } });
   const schedule = new Map(result.suggestions);
@@ -136,7 +136,20 @@ test('Auto uses a calendar exception when a study term cannot hold all five requ
   assert.equal(rule.met, true);
   const elsewhere = rule.matched.filter((code) => schedule.get(code) !== '2026-fall');
   assert.equal(elsewhere.length, 1);
-  assert.ok(requirements.outOfSequence.includes(elsewhere[0]));
+  assert.ok(['SE 390', 'SE 464'].includes(elsewhere[0]));
+});
+
+test('both solvers accept an open term with capacity when the suggested term is locked', () => {
+  const expected = '2023-fall';
+  const available = '2024-spring';
+  const data = inputs({
+    plan: { [expected]: [], [available]: [] },
+    activeTerms: [expected, available], lockedTerms: [expected], targets: { [expected]: 1, [available]: 1 },
+    preferences: { 'CS 137': 'required' },
+    requirements: { ...requirements, rules: [{ id: 'programming', type: 'required', level: '1A', codes: ['CS 137'] }] },
+  });
+  assert.deepEqual(solveAuto(data).suggestions, [['CS 137', available]]);
+  assert.deepEqual(scheduleRequested(data).placements, [['CS 137', available]]);
 });
 
 test('opinions break ties without adding courses and seeds can change the proposed plan', () => {

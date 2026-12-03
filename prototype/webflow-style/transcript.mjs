@@ -139,7 +139,7 @@ export function inferSequence(range, entryYear, records = [], excludedTerms = []
   return sequence;
 }
 
-export function startCalendar({ range, entryYear, sequence, targets, records = [], currentTerm, profile, excludedTerms = [], curriculum, stream, sample = false }) {
+export function startCalendar({ range, entryYear, sequence, targets, records = [], currentTerm, profile, excludedTerms = [], curriculum, stream, sample = false, prefillExpected = false }) {
   const setup = { entryYear, levels: sequence, currentTerm, imported: records.length > 0, records, profile, excludedTerms, curriculum, stream };
   const terms = createTerms(range, setup);
   const plan = Object.fromEntries(terms.map(({ id }) => [id, []]));
@@ -175,8 +175,16 @@ export function startCalendar({ range, entryYear, sequence, targets, records = [
     plan[term.id] = [...(example[term.level] ?? [])];
     targets[term.id] = Math.max(targets[term.id] ?? 0, plan[term.id].length);
   }
+  if (!example && prefillExpected && curriculum !== 'none') {
+    const start = records.length ? futureCoreStart(records, currentTerm) : -Infinity;
+    const suggested = preloadCore(plan, terms, start, curriculumFor(curriculum).equivalents);
+    for (const { id } of terms) {
+      const available = (targets[id] ?? 0) - plan[id].filter(isAcademicCourse).length - (notes[id]?.length ?? 0);
+      if (available > 0) plan[id].push(...suggested[id].slice(plan[id].length, plan[id].length + available));
+    }
+  }
   return {
-    setup, yearRange: range, plan: !records.length || curriculum === 'none' ? plan : preloadCore(plan, terms, futureCoreStart(records, currentTerm)), equivalents: curriculumFor(curriculum).equivalents,
+    setup, yearRange: range, plan, equivalents: curriculumFor(curriculum).equivalents,
     hideZero: Boolean(curriculumFor(curriculum).regular), targets, outcomes, courses, termDetails: { notes },
   };
 }

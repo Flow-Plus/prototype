@@ -5,7 +5,7 @@ This is the feature record for the Software Engineering course planner on `alex-
 ## Schedule and course discovery
 
 - Show one chronological column per term. Scroll horizontally or jump to a year. Derive the calendar years from the entry term, study sequence, and transcript.
-- Label academic terms by study level. Hide zero-target terms by default unless they contain an academic course. Click the title area on any term to give it a custom title, such as a company name. Use imported company names as the initial titles in Alex’s plan.
+- Use the suggested sequence for default term titles and course targets. Let students rename each term. **Edit degree plan** can change the modeled calendar, term titles, course targets, and planned course placements.
 - Let users search by course code or name and drag cards from the sidebar into terms. Move an editable course between terms or drop it outside a term to remove it.
 - Give each term an editable class target and show remaining capacity as **Empty slots**. Seed study-term targets from the calendar curriculum. Co-op terms and the two trailing open terms start at zero and use a grey striped background. Existing co-op and PD records stay on the board outside the class count.
 - Click the plus in an empty slot to add a note card with a title and optional details, such as an exchange placeholder. Notes use a slot in terms with a positive target. Zero-target terms also accept notes. Click a note to edit or remove it. Keep notes outside degree validation.
@@ -39,32 +39,31 @@ This is the feature record for the Software Engineering course planner on `alex-
 
 ## Degree requirements and progress
 
-- Use Waterloo’s archived 2024–25 Software Engineering calendar to model fixed courses, course lists, elective counts and academic term rules in JSON. ECE 106 is an optional natural science choice. The report covers academic requirements only, with co-op and PD left outside degree validation. Keep the rule source available in the report. [Waterloo’s 2024–25 calendar](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog/archive/2024-2025#/programs/H1zle10Cs3)
+- Use Waterloo’s archived 2024–25 Software Engineering calendar to model required courses, elective counts, and the suggested sequence. ECE 106 is an optional natural science choice. The report covers academic requirements and links to the calendar. [Waterloo’s 2024–25 calendar](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog/archive/2024-2025#/programs/H1zle10Cs3)
 - Use the sticky **Academic schedule** header to show the fraction and percentage of modeled rules met and whether the plan passes. Keep prerequisite warnings visible in the header when present.
-- Open a report from that summary. Each rule shows **Met** or **Incomplete**, plus a horizontal progress bar where a rule has multiple slots. Show per-term counts where distribution across terms matters.
-- Show a clickable progress badge in each academic term. Its rules count fixed courses in their calendar term or under an explicit out-of-sequence exception. Use those same rules to place Auto suggestions. Show the calendar’s recommended elective ranges in the term headers.
+- Open a report from that summary. Each rule shows **Met** or **Incomplete**, plus a horizontal progress bar where a rule has multiple slots.
+- Count courses and elective credits wherever they are placed. Prefer the published sequence for initial suggestions. Enforce course targets, prerequisite checks and known offerings during scheduling. Link to the calendar for official sequencing.
 - In the sidebar, show incomplete degree categories, their remaining progress, and uncounted course choices. Include communication, technical and science electives, and complementary studies alongside the core curriculum. Let users browse, star, and schedule outstanding choices. Remove each category once it is met and hide the whole section once all rules are met. Keep counted courses and surplus choices in the full report.
 - Open **Course details** by default in the report. Show assigned courses in green under **Counted**, extra scheduled choices under **Additional eligible**, and outstanding fixed courses under **Missing**. Keep the full eligible pool available to browse and star. Show surplus choices even when the rule is already met.
 - Give each rule a switch in the full report. A rule set to **Off** stays visible there for re-enabling and drops out of the validation percentage and outstanding sidebar. Save switches with the plan.
-- Reserve distinct courses for distinct elective category slots. Count cross-listed equivalents as one choice and a listed lecture–lab pair as one science choice when both are in the plan. Account for term placement when deciding which courses count.
+- Reserve distinct courses for distinct elective category slots. Count cross-listed equivalents as one choice and a listed lecture–lab pair as one science choice when both are in the plan.
 
 ### Calendar rules tracked
 
 | Rule | What the planner checks |
 | --- | --- |
-| Required courses, 1A through 4B | Check all 38 fixed courses, including the seven seminars, under eight individual study-term rules. |
+| Required courses, 1A through 4B course sets | Check the required courses across the calendar. |
 | User interfaces or human-computer interaction | Choose CS 349, CS 449, or MSE 343. |
-| Undergraduate communication | Schedule one approved course before 3A. |
-| Advanced technical elective, CS list | Choose one course from the CS list in 3A or later. |
-| Advanced technical elective, ECE list | Choose one course from the ECE list in 3A or later. |
-| Additional advanced technical elective | Choose a separate course from the CS, ECE, or extended list in 3A or later. |
+| Undergraduate communication | Schedule one approved course. |
+| Advanced technical elective, CS list | Choose one course from the CS list. |
+| Advanced technical elective, ECE list | Choose one course from the ECE list. |
+| Additional advanced technical elective | Choose a separate course from the CS, ECE, or extended list. |
 | Natural science, mechanics | Choose ECE 105, PHYS 115, or PHYS 121. |
 | Additional natural science electives | Choose three distinct options from the science lists in addition to mechanics. A listed lecture and lab together count as one choice. |
 | Technology and society, List A | Choose one course from List A. |
 | Humanities and social sciences, List C | Choose a separate course from List C. |
 | Sustainability | Choose one listed course. It can also count toward another elective rule. |
 | Total academic electives | Schedule 12 distinct electives. Ten fill category requirements and two are additional eligible 0.50-unit courses. |
-| Term elective minimums, 1B, 2A, 4A, and 4B | Four individual rules check that each term meets the calendar minimum. |
 | Total academic units | Plan 21.50 units, excluding PD and co-op. |
 
 Keep the communication grade minimum of 60%, academic standing, and approved exceptions available for manual confirmation. Course offerings and complex enrolment conditions also require manual review.
@@ -78,7 +77,7 @@ Keep the communication grade minimum of 60%, academic standing, and approved exc
 ## Personal plan and course outcomes
 
 - Provide a **Load Alex’s plan** button in the sample planner. It opens a personal version seeded from the supplied course-plan workbook, including study and co-op placements, the actual term sequence, and noted favorites. Preserve conflicting elective ideas as favorites where the workbook does not give a clear placement.
-- Add a **Load through** selector next to **Load Alex’s plan**. Default to **All terms** and offer each study term as an inclusive cutoff. Choosing **3A** keeps the schedule through 3A, including earlier co-op placements, and preloads fixed requirements in later study terms when starting that calendar. Keep favorites and save edits separately for each cutoff.
+- Add a **Load through** selector next to **Load Alex’s plan**. Default to **All terms** and offer each study term as an inclusive cutoff. Choosing **3A** keeps the schedule through 3A, including earlier co-op placements. Keep favorites and save edits separately for each cutoff.
 - Include every fixed course and seminar in Alex’s plan using Alex’s existing term sequence. Add missing seminars and the required PD courses as planned and preserve recorded outcomes. Put PD 19 and PD 20 in the first two work terms, followed by PD 10 and PD 11 in subsequent work terms. [Waterloo Engineering’s PD guidance](https://uwaterloo.ca/engineering/undergraduate-students/co-op-experience/professional-development)
 - Treat green workbook cells as passed and other scheduled entries as planned unless an outcome is known. Show **Planned**, **Enrolled**, **Passed**, and **Failed** in the course card’s **⋯** menu so the plan can distinguish actual enrollment from proposed courses.
 - Pin passed and failed courses to their recorded term. A user can explicitly change a result to **Planned** to make it editable. Failed courses cannot satisfy prerequisites or degree rules.
