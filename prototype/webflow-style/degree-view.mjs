@@ -67,9 +67,10 @@ function coursePicker(requirements, archive, actions, remainingOnly, view) {
     const query = simplify(search.value);
     const sections = [];
     for (const [index, { title, options }] of sets.entries()) {
-      const matches = options.filter((entry) => !query || entry.some((code) =>
-        simplify(code).includes(query) || simplify(actions.getCourse(code).name).includes(query),
-      ));
+      const matches = options.filter((entry) => !query || entry.some((code) => {
+        const { name, aliases = [] } = actions.getCourse(code);
+        return [code, name, ...aliases].some((value) => simplify(value).includes(query));
+      }));
       if (!matches.length) continue;
       const section = element('section', 'degree-eligible-group');
       section.dataset.setIndex = index;

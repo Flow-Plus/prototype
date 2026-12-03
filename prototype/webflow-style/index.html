@@ -20,8 +20,9 @@
     </div>
   </header>
 
+  <p id="planner-loading" class="page-heading" role="status">Loading course planner…</p>
   <section id="planner-start" class="page-heading" hidden><h1>Course planner</h1><button class="button primary" type="button" id="start-setup">Set up a calendar</button></section>
-  <main class="workspace">
+  <main class="workspace" hidden>
     <header class="page-heading">
       <div>
         <h1 id="planner-title">Course planner</h1>
@@ -227,6 +228,7 @@
       <button type="button" class="icon-button close-dialog" id="close-dialog" aria-label="Close course details" autofocus>×</button>
     </header>
     <div class="detail-body">
+      <p class="course-description" id="detail-description" hidden></p>
       <section class="course-contributions" aria-labelledby="course-opinion-title">
         <h3 id="course-opinion-title">Your preference</h3>
         <div id="course-opinion"></div>
@@ -255,7 +257,7 @@
       </div>
       <p class="detail-status" id="detail-status"></p>
       <div id="detail-graph"></div>
-      <p class="live-detail" id="live-detail"></p>
+      <div class="detail-requisites" id="detail-requisites"></div>
     </div>
     <footer class="detail-footer">
       <div class="detail-links">

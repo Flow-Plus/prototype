@@ -495,7 +495,10 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 .direct-option:hover, .direct-option:focus-visible { background: var(--blue-soft); color: var(--blue); text-decoration: underline; }
 .group-badge, .graph-gate, .graph-all { padding: 3px 5px; border-radius: 4px; background: #e7f4eb; color: #265947; font-size: .75rem; font-weight: 740; white-space: nowrap; }
 .unmet .group-badge, .graph-gate.unmet { background: var(--warning-soft); color: var(--warning); }
-.live-detail { display: grid; gap: 5px; color: var(--muted); font-size: .8125rem; line-height: 1.5; margin-top: 10px; }
+.course-description { font-size: .875rem; line-height: 1.5; }
+.detail-requisites { color: var(--muted); font-size: .8125rem; line-height: 1.5; margin-top: 10px; }
+.detail-requisites dt { font-weight: 600; }
+.detail-requisites dd { margin: 0 0 8px; }
 .graph-scroll { overflow: auto; max-height: 460px; border: 1px solid var(--line); border-radius: 9px; background: radial-gradient(circle, #dce2f6 1px, transparent 1.4px) 0 0 / 12px 12px #f6f8ff; }
 .graph-layout { display: flex; justify-content: space-between; gap: 83px; padding: 14px; width: max-content; min-width: 100%; position: relative; }
 .graph-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

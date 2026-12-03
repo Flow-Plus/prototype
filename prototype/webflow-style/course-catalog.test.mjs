@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { scheduleRequested } from './auto-plan.mjs';
+import { courseCredit, terms } from './calendar.mjs';
+import { calendarWithAliases, createCourseCatalog, formerCodes } from './course-catalog.mjs';
+import { offeringStatus, ratingLabel } from './ratings.mjs';
+import calendar from './calendar-courses-2026.json' with { type: 'json' };
+import psychology from './psychology-courses.json' with { type: 'json' };
+
+const archive = calendarWithAliases(calendar);
+const catalog = createCourseCatalog(archive, psychology.courses, psychology.details['2026']);
+
+test('renamed courses share rating evidence and use the same calendar credit', () => {
+  const course = catalog.get('MSE 343');
+  assert.ok(course.aliases.includes('MSCI 343'));
+  assert.equal(courseCredit(archive, 'MSCI 343', formerCodes), courseCredit(archive, 'MSE 343'));
+  assert.equal(archive['MSCI 343'][1], archive['MSE 343'][1]);
+  assert.equal(ratingLabel('MSCI 343', true), '21 ratings · 67% liked · 75% useful · 84% easy');
+  assert.equal(ratingLabel('MSE 343', true), ratingLabel('MSCI 343', true));
+});
+
+test('Schedule for Me uses an imported prerequisite without inferring an offering', () => {
+  const code = 'PMATH 446';
+  const prerequisite = 'PMATH 348';
+  const course = catalog.get(code);
+  assert.deepEqual(course.groups, [{ count: 1, options: [prerequisite] }]);
+  assert.equal(offeringStatus(code, '2027-winter'), 'unknown');
+  assert.equal(offeringStatus('PSYCH 626', '2027-winter'), 'unknown');
+  const inputs = {
+    plan: { '2026-fall': [], '2027-winter': [] }, timeline: terms, activeTerms: ['2027-winter'],
+    targets: { '2026-fall': 1, '2027-winter': 1 }, preferences: { [code]: 'required' },
+    groups: { [code]: course.groups }, archive,
+    requirements: { rules: [], outOfSequence: [] },
+  };
+  assert.deepEqual(scheduleRequested(inputs), { missing: [code], placements: [] });
+  assert.deepEqual(scheduleRequested({
+    ...inputs, plan: { ...inputs.plan, '2026-fall': [prerequisite] }, outcomes: { [prerequisite]: 'passed' },
+  }), { missing: [], placements: [[code, '2027-winter']] });
+});
+
+test('linked references preserve complex prerequisites for manual review', () => {
+  const course = catalog.get('CS 241E');
+  assert.match(course.record.prereqs, /85%/);
+  assert.ok(course.references.includes('CS 136L'));
+  assert.equal(course.groups, undefined);
+  assert.equal(course.manualReview, true);
+  assert.equal(catalog.get('CS 241').groups, undefined);
+  assert.deepEqual(catalog.get('ECE 240').record.coreqCodes, ['ECE 205', 'MATH 211', 'MATH 213']);
+});

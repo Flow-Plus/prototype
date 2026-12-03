@@ -1,8 +1,9 @@
 import scheduleData from './psychology-courses.json' with { type: 'json' };
 import snapshot from './elective-ratings.json' with { type: 'json' };
+import publicRatings from './uwflow-ratings.json' with { type: 'json' };
 import { seasons, termLabel, termOrder } from './calendar.mjs';
 
-export const ratings = snapshot.courses;
+export const ratings = { ...snapshot.courses, ...publicRatings.courses };
 export const offeringHistory = snapshot.offeringHistory;
 const coverageStart = termOrder(offeringHistory.from);
 const coverageEnd = termOrder(offeringHistory.publishedThrough);
@@ -14,7 +15,7 @@ function calendarTerm(id) {
   return `${1900 + Math.floor(id / 10)}-${season.toLowerCase()}`;
 }
 
-export const offerings = new Map(Object.entries(ratings).map(([code, data]) => {
+export const offerings = new Map(Object.entries(snapshot.courses).map(([code, data]) => {
   const terms = data.offeredTerms.map(calendarTerm);
   const history = terms.filter((term) => termOrder(term) <= observedEnd);
   const upcoming = terms.slice(history.length);
@@ -24,8 +25,10 @@ export const offerings = new Map(Object.entries(ratings).map(([code, data]) => {
 }));
 
 const scheduleTerms = new Set(Object.values(scheduleData.schedule).flat());
+export const isPsychologyUndergraduate = (code) => /^PSYCH [1-4]\d{2}[A-Z]*$/.test(code);
+
 export function offeringStatus(code, term) {
-  if (code.startsWith('PSYCH ') && scheduleTerms.has(term)) return scheduleData.schedule[code]?.includes(term) ? 'listed' : 'unlisted';
+  if (isPsychologyUndergraduate(code) && scheduleTerms.has(term)) return scheduleData.schedule[code]?.includes(term) ? 'listed' : 'unlisted';
   const course = offerings.get(code);
   if (!course || !term) return 'unknown';
   if (course.listed.has(term)) return 'listed';
@@ -55,9 +58,11 @@ export function byRatings(a, b) {
     || (ratings[b]?.liked ?? 0) - (ratings[a]?.liked ?? 0);
 }
 
-export function ratingLabel(code) {
+export function ratingLabel(code, detailed = false) {
   const rating = ratings[code];
-  if (!rating?.filled_count) return '';
-  const liked = rating.liked == null ? '' : ` · ${Math.round(100 * rating.liked)}% liked`;
-  return `${rating.filled_count} ratings${liked}`;
+  if (!rating) return '';
+  const metrics = detailed ? [['liked', 'liked'], ['useful', 'useful'], ['easy', 'easy']] : [['liked', 'liked']];
+  const labels = metrics.flatMap(([field, label]) => rating[field] == null ? [] : [`${Math.round(100 * rating[field])}% ${label}`]);
+  if (rating.filled_count) labels.unshift(`${rating.filled_count} ${rating.filled_count === 1 ? 'rating' : 'ratings'}`);
+  return labels.join(' · ');
 }

@@ -84,8 +84,8 @@ Keep the communication grade minimum of 60%, academic standing, and approved exc
 
 ## Prototype data and scope
 
-- Start with a sample schedule and a bundled calendar catalog so the mockup can be used locally. Live search and prerequisite lookup from UW Flow were requested where practical. The sample planner uses the public backend when available and falls back to local data. The personal planner uses the local catalog.
-- Use curated prerequisite paths for examples such as CS 488. Straightforward course-only prerequisite expressions can produce live graph slots and warnings. Leave more complex text available for manual review.
+- Use the bundled UW Flow public dump for course discovery, aliases, descriptions, requisites, and aggregate ratings in every planner mode. Read units and degree rules from the selected Waterloo calendar. Use the existing timetable snapshots for offering checks and flag unknown availability.
+- Check supported course-only prerequisite expressions in graphs, warnings, and automatic scheduling. Keep published requisite text and curated course paths available when students need to review individual conditions.
 - The original goal was a simple, mostly static prototype for trying the interaction. Mock data and placeholders are acceptable for exploratory features. Scheduling, prerequisite warnings, the graph’s term pickers, degree validation, and course drill-through are all interactive in this version.
 
 ## Keeping this record current

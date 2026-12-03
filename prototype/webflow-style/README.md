@@ -124,15 +124,33 @@ buckets update as you edit. Branch labels show how many options a group needs.
 PSYCH 330 includes both levels of its [published prerequisite chain](https://ucalendar.uwaterloo.ca/2324/COURSE/course-PSYCH.html#PSYCH330), including the cross-listed alternatives. Try FR 255 for a two-of-three example from the
 [2023–24 French course catalog](https://ucalendar.uwaterloo.ca/2324/COURSE/course-FR.html).
 
-The local server reads UW Flow’s public course index and retrieves prerequisite
-text through read-only GraphQL. Sample graphs use curated course paths. For other
-courses, straightforward course-only AND/OR expressions can produce warnings and
-buckets. More complex text stays visible in the modal for manual review. The
-prototype leaves grades, standing and enrollment restrictions for manual review.
+## Public data
 
-Any static HTTP server can serve this directory. The bundled catalog, planner,
-and prerequisite graphs work with no upstream service. Use
-`PLANNER_OFFLINE=1 node prototype/webflow-style/server.mjs` to try that mode locally.
+The planner uses the December 2, 2026 UW Flow public export in sample, personal,
+and transcript calendars. It includes 10,673 course records with standard
+course codes, 88 former codes, descriptions where available, and prerequisite,
+corequisite, and antirequisite text and relationships. Course search accepts
+former codes and degree checks share credit across renames. The selected
+Waterloo calendar supplies degree requirements, course units, and cross-listings.
+
+The planner can schedule and check course-only prerequisite expressions it
+recognizes. It uses the applicable Psychology calendar and curated paths where
+available. Course details retain the original requisite text for reviewing
+grades, enrollment restrictions, corequisites, and antirequisites. Reference
+links in the prerequisite graph can also show courses mentioned in complex text.
+
+Run this from the repository root to regenerate the browser snapshots with
+Python 3.9+ and `pg_restore`. Use the export's date for `--as-of`.
+
+```sh
+python3 prototype/webflow-style/ingest-uwflow.py /path/to/uwflow-public-2026-12-02.dump --as-of 2026-12-02
+```
+
+The converter reads selected COPY tables and writes `uwflow-courses.json` and
+`uwflow-ratings.json`. Git tracks these two browser assets. The raw dump, individual
+review rows and comments, and professor records stay outside the assets.
+Any static HTTP server can serve the planner with these files, including its
+prerequisite graphs and solver.
 
 Turn on **Auto plan** above the terms to fill the remaining slots. A
 **Must take** preference adds the course to **Schedule for Me**. Dragging a
@@ -152,14 +170,14 @@ manual placements, preferences, limits and result of that solve. Solving from
 an earlier entry adds a branch. Each moved course appears once in orange with
 an arrow from its previous term to its new term.
 
-Elective choices use a bundled snapshot of UW Flow aggregate ratings for 35
-courses, retrieved in one limited query on November 25, 2026. Among otherwise
-suitable courses, the solver prefers more ratings, then a higher liked score.
-The snapshot includes ease, usefulness and comment counts. The browsing lists
-use the same ordering. Courses outside the sample remain eligible. Expand **Enhanced courses**
-at the bottom of the planner to browse the full list and open a course’s ratings and offering history.
+Course details show the UW Flow liked, useful, and easy scores where available.
+The export provides liked scores for 3,740 courses. Among otherwise suitable
+courses, the solver and elective lists prefer more ratings, then a higher liked
+score.
 
-**Course offerings** shows recorded terms for all 35 enhanced courses, combining
+The public dump has no term, section, enrollment, or attendance data.
+**Enhanced courses** lists the 35 courses with historical offering snapshots,
+combining
 the [timetable archive](https://uwloo.ca/cs488/) with [UW Flow section listings](https://uwflow.com/course/cs488).
 The November 25, 2026 snapshot covers Fall 2001 through the published Winter 2027
 timetable. For terms within that window the solver requires a listed section.
@@ -167,7 +185,9 @@ For later terms it repeats the seasons recorded in the most recent calendar year
 in which that course ran, through Fall 2026. Open the offering history from a
 course or the solver panel to inspect the evidence. Manual placements outside
 those terms show a warning. Recorded enrollments and results keep their terms.
-Courses without offering data have no season restriction.
+The planner also checks the bundled undergraduate Psychology timetable over
+its published window. Courses and terms outside those sources have unknown
+availability. **Schedule for Me** and **Auto plan** flag cases to confirm.
 
 Run the planner tests from the repository root:
 

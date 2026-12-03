@@ -158,8 +158,8 @@ export function explainMissing(groups, target, scheduled) {
   }).join(' ');
 }
 
-const coursePattern = /\b[A-Z]{2,}\s*\d{3}[A-Z]?\b/g;
-const fullCourseCode = /^[A-Z]{2,} \d{3}[A-Z]?$/;
+const coursePattern = /\b[A-Z]{2,}\s*\d{1,4}[A-Z]*\b/g;
+const fullCourseCode = /^[A-Z]{2,} \d{1,4}[A-Z]*$/;
 const counts = { one: 1, two: 2, three: 3, four: 4, five: 5 };
 const stripParens = (value) => value.trim().replace(/^\(([^()]*)\)$/, '$1');
 const countPattern = /^(?:at least\s+)?(one|two|three|four|five|\d+)\s+of(?:\s+the following)?[:\s]+(.+)$/i;
@@ -169,7 +169,8 @@ function parseGroup(clause) {
   const counted = text.match(countPattern);
   const count = counted ? counts[counted[1].toLowerCase()] ?? Number(counted[1]) : 1;
   const source = counted ? stripParens(counted[2]) : text;
-  const separator = counted ? /\s*,\s*(?:or\s+)?|\s+or\s+/i : /\s+or\s+|\s*\/\s*/i;
+  const separator = count === 1 && counted ? /\s*,\s*(?:or\s+)?|\s+or\s+|\s*\/\s*/i
+    : counted ? /\s*,\s*(?:or\s+)?|\s+or\s+/i : /\s+or\s+|\s*\/\s*/i;
   const options = [...new Set(source.split(separator).map(normalizeCode))];
   return count >= 1 && count <= options.length && options.every((code) => fullCourseCode.test(code))
     ? { count, options }
@@ -178,7 +179,7 @@ function parseGroup(clause) {
 
 // Accept plain course-only AND / OR clauses. Calendar prose can contain
 // conditional and non-course rules, so keep it verbatim when outside this subset.
-export function parseLivePrerequisites(text) {
+export function parseCoursePrerequisites(text) {
   if (!text?.trim()) return { groups: [], references: [] };
   const source = text.trim().replace(/^Prereq(?:uisites?)?:\s*/i, '').replace(/\.$/, '');
   const references = [...new Set((source.match(coursePattern) ?? []).map(normalizeCode))];
@@ -188,7 +189,7 @@ export function parseLivePrerequisites(text) {
   const groups = clauses.map(parseGroup);
   // A bare mix, such as A or B and C, is ambiguous without parentheses.
   const ambiguous = clauses.length > 1 && clauses.some((clause) =>
-    /\bor\b/i.test(clause) && !/^\s*\([^()]*\)\s*$/.test(clause),
+    /\bor\b/i.test(clause) && clause.trim() === stripParens(clause),
   );
   return { groups: !ambiguous && groups.every(Boolean) ? groups : null, references };
 }

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { createTerms, initialPlan, isTermLocked, sampleCatalog, solverLockCutoff, termOrder } from './calendar.mjs';
 import {
   buildGraph, countableSchedule, explainMissing, groupProgress, indexPlan, missingGroups,
-  isAcademicCourse, parseLivePrerequisites, placeCourse, planWithLockedSuggestions, profileThroughLevel, readOutcomes, readPlan, readTermDetails,
+  isAcademicCourse, parseCoursePrerequisites, placeCourse, planWithLockedSuggestions, profileThroughLevel, readOutcomes, readPlan, readTermDetails,
   readTermTargets, readYearRange, removeCourse,
 } from './model.mjs';
 
@@ -131,15 +131,15 @@ test('the graph includes earlier steps beyond the first-level buckets', () => {
   assert.equal(depth.get('CS 138') > depth.get('CS 371'), true);
 });
 
-test('live course-only prerequisites keep AND and OR groups separate', () => {
-  assert.deepEqual(parseLivePrerequisites('CS 341 and (CS 350 or SE 350)').groups, [
+test('course-only prerequisites keep AND and OR groups separate', () => {
+  assert.deepEqual(parseCoursePrerequisites('CS 341 and (CS 350 or SE 350)').groups, [
     oneOf('CS 341'), oneOf('CS 350', 'SE 350'),
   ]);
-  assert.deepEqual(parseLivePrerequisites('Two of FR 192A, FR 192B, FR 296').groups, [
+  assert.deepEqual(parseCoursePrerequisites('Two of FR 192A, FR 192B, FR 296').groups, [
     { count: 2, options: ['FR 192A', 'FR 192B', 'FR 296'] },
   ]);
-  assert.equal(parseLivePrerequisites('CS 341 or CS 350 and SE 350').groups, null);
-  assert.deepEqual(parseLivePrerequisites('CS 341; Honours BCS only'), {
+  assert.equal(parseCoursePrerequisites('CS 341 or CS 350 and SE 350').groups, null);
+  assert.deepEqual(parseCoursePrerequisites('CS 341; Honours BCS only'), {
     groups: null, references: ['CS 341'],
   });
 });

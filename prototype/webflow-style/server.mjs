@@ -3,59 +3,18 @@ import { createServer } from 'node:http';
 
 const port = Number(process.env.PORT || 5173);
 const profileFile = process.env.PLANNER_PROFILE_FILE;
-const offline = process.env.PLANNER_OFFLINE === '1';
-const upstream = 'https://uwflow.com';
 const files = new Map([
   ['/', ['index.html', 'text/html']],
   ['/index.html', ['index.html', 'text/html']],
   ['/styles.css', ['styles.css', 'text/css']],
-  ...['app', 'picker', 'psychology', 'unit-audit', 'compare', 'calendar', 'curricula', 'model', 'graph', 'degree', 'degree-view', 'auto-plan', 'auto-controls', 'auto-worker', 'ratings', 'onboarding', 'transcript', 'calendars',
+  ...['app', 'picker', 'psychology', 'unit-audit', 'compare', 'calendar', 'curricula', 'model', 'graph', 'degree', 'degree-view', 'auto-plan', 'auto-controls', 'auto-worker', 'ratings', 'onboarding', 'transcript', 'calendars', 'course-catalog',
     'vendor/pdfjs/pdf.min', 'vendor/pdfjs/pdf.worker.min'].map((name) => [
     `/${name}.mjs`, [`${name}.mjs`, 'text/javascript'],
   ]),
-  ...['degree-plans', 'psychology-programs', 'psychology-courses', 'degree-requirements', 'calendar-courses', 'calendar-courses-2026', 'engineering-2026', 'elective-ratings'].map((name) => [
+  ...['degree-plans', 'psychology-programs', 'psychology-courses', 'degree-requirements', 'calendar-courses', 'calendar-courses-2026', 'engineering-2026', 'elective-ratings', 'uwflow-courses', 'uwflow-ratings'].map((name) => [
     `/${name}.json`, [`${name}.json`, 'application/json'],
   ]),
 ]);
-
-const catalogTtl = 10 * 60 * 1000;
-let catalog;
-let catalogExpiry = 0;
-
-async function fetchJson(path, options) {
-  const response = await fetch(new URL(path, upstream), {
-    ...options,
-    signal: AbortSignal.timeout(5000),
-  });
-  if (!response.ok) throw new Error(`UW Flow returned ${response.status}`);
-  return response.json();
-}
-
-async function getCatalog() {
-  if (!catalog || catalogExpiry < Date.now()) {
-    catalogExpiry = Date.now() + catalogTtl;
-    catalog = fetchJson('/api/data/search').then(({ courses }) =>
-      courses.map(({ code, name, aliases }) => ({ code, name, aliases })),
-    ).catch((error) => {
-      catalog = undefined;
-      throw error;
-    });
-  }
-  return catalog;
-}
-
-async function getPrerequisites(codes) {
-  const query = `query PlannerRequisites($codes: [String!]!) {
-    course(where: { code: { _in: $codes } }) { code name prereqs }
-  }`;
-  const { data, errors } = await fetchJson('/graphql', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, variables: { codes } }),
-  });
-  if (errors?.length || !Array.isArray(data?.course)) throw new Error('Course lookup failed');
-  return data.course;
-}
 
 function json(res, status, value) {
   res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -77,22 +36,6 @@ const server = createServer(async (req, res) => {
       json(res, 200, JSON.parse(await readFile(profileFile, 'utf8')));
       return;
     }
-    if (url.pathname === '/api/catalog' || url.pathname === '/api/prerequisites') {
-      if (offline) {
-        json(res, 503, { error: 'Sample mode' });
-      } else if (url.pathname === '/api/catalog') {
-        json(res, 200, await getCatalog());
-      } else {
-        const codes = [...new Set(url.searchParams.getAll('code'))];
-        if (!codes.length || codes.length > 50 || codes.some((code) => !/^[a-z]{2,12}\d{1,4}[a-z]?$/.test(code))) {
-          json(res, 400, { error: 'Invalid course codes' });
-        } else {
-          json(res, 200, await getPrerequisites(codes));
-        }
-      }
-      return;
-    }
-
     const file = files.get(url.pathname === '/personal' && profileFile ? '/' : url.pathname);
     if (!file) {
       res.writeHead(404).end();

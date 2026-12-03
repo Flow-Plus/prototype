@@ -19,7 +19,8 @@ function variety(code, seed) {
 
 function searchPlan({
   plan, timeline, activeTerms, targets, notes = {}, outcomes = {}, preferences = {},
-  requirements, archive, requestsOnly = false, groups = {}, disabled = [], equivalents = requirements.equivalents ?? {}, seed = 0, lockedTerms = [],
+  requirements, archive, requestsOnly = false, groups = {}, disabled = [], equivalents = requirements.equivalents ?? {},
+  formerCodes = {}, seed = 0, lockedTerms = [],
 }, progress = () => {}) {
   const active = new Set(activeTerms);
   const disabledRules = new Set(disabled);
@@ -39,7 +40,11 @@ function searchPlan({
   const requested = Object.keys(preferences).filter((code) => preferences[code] === 'required');
   const score = (code) => opinions[preferences[code]]?.score ?? 0;
   const credit = (code) => courseCredit(archive, code, equivalents);
-  const aliases = new Map(Object.entries(equivalents).map(([code, canonical]) => [canonical, code]));
+  const aliases = new Map();
+  for (const [code, required] of Object.entries(equivalents)) {
+    if (!aliases.has(required)) aliases.set(required, []);
+    aliases.get(required).push(code);
+  }
   const banned = (code) => preferences[code] === 'banned' || preferences[equivalents[code]] === 'banned';
   const canonical = (code) => equivalents[code] ?? code;
   const ruleOptions = new Map(rules.filter(({ type }) => !requestsOnly && type !== 'required').map((rule) => [
@@ -49,13 +54,16 @@ function searchPlan({
     new Map([...state].filter(([code]) => outcomes[code] !== 'failed')), { timeline, equivalents, disabledRules });
   const count = (state, term) => [...state].filter(([code, id]) => id === term && isAcademicCourse(code)).length;
   const position = (state, code) => {
-    const regular = outcomes[code] === 'failed' ? undefined : state.get(code);
-    const alias = aliases.get(code);
-    const substitute = outcomes[alias] === 'failed' ? undefined : state.get(alias);
-    if (requestsOnly && !regular && !substitute) {
+    const required = formerCodes[code] ?? code;
+    let earliest = outcomes[required] === 'failed' ? undefined : state.get(required);
+    for (const alternate of aliases.get(required) ?? []) {
+      const term = outcomes[alternate] === 'failed' ? undefined : state.get(alternate);
+      if (term && (!earliest || termOrder(term) < termOrder(earliest))) earliest = term;
+    }
+    if (requestsOnly && !earliest) {
       for (const [placed, term] of state) if (outcomes[placed] !== 'failed' && credit(placed) === credit(code)) return term;
     }
-    return substitute && (!regular || termOrder(substitute) < termOrder(regular)) ? substitute : regular;
+    return earliest;
   };
   const fulfilled = (state, code, term) => termOrder(position(state, code)) < termOrder(term);
   const courseGroups = (code) => groups[code] ?? groups[canonical(code)] ?? [];

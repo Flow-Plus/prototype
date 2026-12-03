@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { scheduleRequested, solveAuto } from './auto-plan.mjs';
 import { sampleCatalog, termOrder, terms } from './calendar.mjs';
 import { evaluateDegree } from './degree.mjs';
-import { allowsOffering, offeringStatus, offerings, ratings } from './ratings.mjs';
+import { allowsOffering, offeringStatus, offerings } from './ratings.mjs';
 import requirements from './degree-requirements.json' with { type: 'json' };
 import archive from './calendar-courses.json' with { type: 'json' };
 
@@ -48,8 +48,7 @@ test('must-take courses get prerequisites and banned alternatives stay out of th
 
 test('all enhanced courses carry chronological records, with listed terms taking precedence over projections', () => {
   assert.equal(offerings.size, 35);
-  for (const code of Object.keys(ratings)) {
-    const { history, upcoming } = offerings.get(code);
+  for (const { history, upcoming } of offerings.values()) {
     const orders = [...history, ...upcoming].map(termOrder);
     assert.ok(history.length > 0);
     assert.deepEqual(orders, [...new Set(orders)].sort((a, b) => a - b));
@@ -172,7 +171,7 @@ test('electives prefer the most rated eligible option, with reproducible placeme
   const data = inputs({ disabled: requirements.rules.filter(({ id }) => id !== 'mechanics').map(({ id }) => id) });
   const first = solveAuto(data);
   assert.equal(first.fits, true);
-  assert.deepEqual(first.suggestions.map(([code]) => code), ['PHYS 121']);
+  assert.deepEqual(first.suggestions.map(([code]) => code), ['ECE 105']);
   assert.deepEqual(solveAuto(data).suggestions, first.suggestions);
   const springOnly = solveAuto({ ...data, activeTerms: ['2027-spring'] });
   assert.equal(springOnly.fits, true);
