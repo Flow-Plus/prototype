@@ -1,4 +1,4 @@
-import { searchable } from './picker.mjs';
+import { searchable, setOptionalChoices } from './picker.mjs';
 import { scheduleRequested } from './auto-plan.mjs';
 import { attachComparison } from './compare.mjs';
 import psychologyCourses from './psychology-courses.json' with { type: 'json' };
@@ -41,12 +41,16 @@ const importedProfile = personal
 const scope = personal ? '-alex' + (throughLevel ? `-through-${throughLevel.toLowerCase()}` : '') : '';
 const storageKey = `uwflow-webflow-planner-v1${scope}`;
 const planningModeKey = 'uwflow-webflow-planner-planning-mode';
+const offeringWarningsKey = 'uwflow-webflow-planner-offering-warnings';
 let automaticPlanning = true;
+let offeringWarnings = false;
 try {
   automaticPlanning = localStorage.getItem(planningModeKey) !== 'go';
+  offeringWarnings = localStorage.getItem(offeringWarningsKey) === 'on';
 } catch {
-  // Use the default when browser storage is unavailable.
+  // Use the defaults when browser storage is unavailable.
 }
+document.documentElement.toggleAttribute('data-offering-warnings', offeringWarnings);
 const calendars = openCalendars({
   getItem: (key) => localStorage.getItem(key),
   setItem: (key, value) => localStorage.setItem(key, value),
@@ -70,7 +74,8 @@ const archive = calendarWithAliases(currentCalendar ? archive2026 : archive2024)
 const courseRecords = psychologyCourses.details[currentCalendar ? '2026' : '2024'];
 const minors = availableMinors(curriculum);
 const minor = minors.find((m) => m.id === (saved?.minor ?? setup?.profile?.minor))?.id ?? '';
-const selectedOption = availableOptions(curriculum).find(({ id }) => id === (saved?.engineeringOption ?? setup?.profile?.engineeringOption));
+const options = availableOptions(curriculum);
+const selectedOption = options.find(({ id }) => id === (saved?.engineeringOption ?? setup?.profile?.engineeringOption));
 const engineeringOption = selectedOption?.id ?? '';
 const equivalents = { ...formerCodes, ...programRequirements.equivalents, ...profile?.equivalents };
 const degreeRequirements = addMinor({ ...programRequirements, equivalents,
@@ -551,10 +556,10 @@ byId('request-go').onclick = () => {
   feedback.textContent = count ? `Added ${count} course ${count === 1 ? 'placement' : 'placements'}.`
     : 'The requested courses and their known prerequisites are already scheduled.';
   if (result.placements.some(([code, term]) => offeringStatus(code, term) === 'unknown')) {
-    feedback.textContent += ' Confirm offerings for courses with missing timetable data.';
+    feedback.append(element('span', 'offering-advice', ' Confirm offerings for courses with missing timetable data.'));
   }
   if (result.placements.some(([code]) => getCourse(code).manualReview !== false)) {
-    feedback.textContent += ' Review additional calendar conditions in the course details.';
+    feedback.append(' Review additional calendar conditions in the course details.');
   }
 };
 
@@ -585,10 +590,12 @@ function courseOffering(code, term) {
 }
 
 function offeringBadge({ tone, label, detail }, badge = element('span')) {
+  const alert = tone !== 'listed' && tone !== 'recorded';
   badge.classList.add('offering-badge');
+  badge.classList.toggle('offering-alert', alert);
   badge.dataset.offering = tone;
   badge.title = detail;
-  const icon = element('span', 'offering-icon', { listed: '✓', recorded: '✓', forecast: '⚠\uFE0E', unknown: '⚠\uFE0E', unavailable: '⚠\uFE0E' }[tone]);
+  const icon = element('span', 'offering-icon', alert ? '⚠\uFE0E' : '✓');
   icon.setAttribute('aria-hidden', 'true');
   badge.append(icon, element('span', '', label));
   return badge;
@@ -668,14 +675,19 @@ function renderAutoStatus() {
       list.append(element('li', '', 'Review additional calendar conditions in the course details.'));
     }
     if (planned.some(([code, term]) => offeringStatus(code, term) === 'unknown')) {
-      list.append(element('li', '', 'Confirm terms with missing offering data in the Waterloo timetable.'));
+      list.append(element('li', 'offering-advice', 'Confirm terms with missing offering data in the Waterloo timetable.'));
     }
   }
   renderHistory(byId('solve-history'), historyEntries, historyPoint, restoreHistory);
   renderSolverOfferings();
   issues.dataset.state = autoResult?.fits ? 'review' : 'error';
-  issues.tabIndex = list.childElementCount ? 0 : -1;
   issues.replaceChildren(...(list.childElementCount ? [list] : []));
+  updatePlanningNotesFocus();
+}
+
+function updatePlanningNotesFocus() {
+  const issues = byId('auto-issues');
+  issues.tabIndex = issues.querySelector(offeringWarnings ? 'li' : 'li:not(.offering-advice)') ? 0 : -1;
 }
 
 function holdSuggestion(code, id) {
@@ -1207,7 +1219,6 @@ function termCourse(code, term, groups) {
     const evidence = courseOffering(code, term.id);
     const badge = offeringBadge(evidence, makeButton('', `${evidence.label} for ${code} in ${term.label}`));
     badge.setAttribute('aria-haspopup', 'dialog');
-    if (['forecast', 'unknown', 'unavailable'].includes(evidence.tone)) badge.classList.add('offering-alert');
     badge.onclick = () => showOfferingDetails(code, badge);
     info.append(badge);
   }
@@ -1507,8 +1518,13 @@ function renderBoard() {
   hoveredCourse = board.querySelector('.term-course:hover')?.dataset.course;
   updateScheduleHighlight();
   byId('planned-count').textContent = `${[...scheduled.keys()].filter(isAcademicCourse).length} ${Object.keys(outcomes).length ? 'courses' : 'planned'}`;
+  updateWarningSummary();
+}
+
+function updateWarningSummary() {
   const warning = byId('warning-summary');
-  const count = board.querySelectorAll('.warning-trigger, .offering-alert, .term-over-target').length;
+  const warningTypes = offeringWarnings ? '.warning-trigger, .term-over-target, .offering-alert' : '.warning-trigger, .term-over-target';
+  const count = board.querySelectorAll(warningTypes).length;
   warning.disabled = count === 0;
   warning.textContent = count ? `${count} ${count === 1 ? 'warning' : 'warnings'}` : 'No warnings';
 }
@@ -1717,8 +1733,9 @@ byId('calendar-link').href = requirements.sources.program;
 byId('degree-calendar').textContent = [requirements.program, requirements.calendar, minors.find((m) => m.id === minor)?.name,
   selectedOption && 'AI Option (2023–24)'].filter(Boolean).join(' · ');
 byId('warning-summary').addEventListener('click', () => {
-  const first = board.querySelector('.term-over-target, .warning-trigger, .offering-alert[data-offering="unavailable"]')
-    ?? board.querySelector('.offering-alert[data-offering="unknown"]') ?? board.querySelector('.offering-alert');
+  const first = board.querySelector('.term-over-target, .warning-trigger') ?? (offeringWarnings
+    ? board.querySelector('.offering-alert[data-offering="unavailable"], .offering-alert[data-offering="unknown"]')
+      ?? board.querySelector('.offering-alert') : null);
   first?.scrollIntoView({ block: 'center', inline: 'center' });
   first?.focus({ preventScroll: true });
 });
@@ -1767,6 +1784,8 @@ const clearForm = byId('clear-form');
 const settings = byId('settings-dialog');
 const settingsButton = byId('open-settings');
 const automaticSwitch = byId('automatic-planning');
+const offeringWarningsSwitch = byId('offering-warnings');
+offeringWarningsSwitch.checked = offeringWarnings;
 
 function renderPlanningMode() {
   automaticSwitch.checked = automaticPlanning;
@@ -1799,6 +1818,22 @@ automaticSwitch.onchange = () => {
   byId('request-feedback').textContent = '';
   if (automaticPlanning && (saved || personal)) scheduleAuto();
   else renderPlan();
+};
+offeringWarningsSwitch.onchange = () => {
+  const next = offeringWarningsSwitch.checked;
+  const error = byId('settings-error');
+  try {
+    localStorage.setItem(offeringWarningsKey, next ? 'on' : 'off');
+  } catch {
+    offeringWarningsSwitch.checked = offeringWarnings;
+    error.textContent = 'Could not save your offering warning setting in this browser.';
+    return;
+  }
+  error.textContent = '';
+  offeringWarnings = next;
+  document.documentElement.toggleAttribute('data-offering-warnings', offeringWarnings);
+  updateWarningSummary();
+  updatePlanningNotesFocus();
 };
 
 function termsToClear() {
@@ -1982,13 +2017,12 @@ byId('new-calendar').onclick = () => onboarding.open();
 
 attachDegreeSettings(() => ({
   curriculum: curriculum ?? 'se-2024',
-  engineeringOption,
   terms: timeline().map((term) => ({ ...term, defaultTitle: defaultTermTitle(term) })),
   courses: [...scheduled].filter(([code]) => !outcomes[code]).sort(([a], [b]) => a.localeCompare(b))
     .map(([code, id]) => ({ code, term: termLabel(id) })),
   titles: termTitles,
   targets,
-}), ({ degreePlan, engineeringOption: nextOption, titles, targets: nextTargets, course, destination }) => {
+}), ({ degreePlan, titles, targets: nextTargets, course, destination }) => {
   const nextPlan = course && scheduled.get(course) !== destination ? placeCourse(plan, course, destination, outcomes) : plan;
   const nextLocks = structuredClone(termLocks);
   const nextPreferences = { ...preferences };
@@ -2004,7 +2038,7 @@ attachDegreeSettings(() => ({
     if (nextPreferences[course] === 'banned') delete nextPreferences[course];
   }
   const changedDegree = degreePlan !== (curriculum ?? 'se-2024');
-  const changedRequirements = changedDegree || nextOption !== engineeringOption;
+  const nextOption = availableOptions(degreePlan).some(({ id }) => id === engineeringOption) ? engineeringOption : '';
   const nextRange = changedDegree
     ? { ...yearRange, end: Math.max(yearRange.end, Math.min(lastPlanYear, (setup?.entryYear ?? yearRange.start) + (planInfo(degreePlan)?.years ?? 0))) }
     : yearRange;
@@ -2012,12 +2046,12 @@ attachDegreeSettings(() => ({
     calendars.save({ ...calendarSnapshot(), degreePlan: changedDegree ? degreePlan : curriculum, yearRange: nextRange,
       engineeringOption: nextOption,
       targets: nextTargets, termDetails: { titles, notes: termNotes }, plan: nextPlan, termLocks: nextLocks, preferences: nextPreferences,
-      historyPoint: changedRequirements ? -1 : historyPoint });
+      historyPoint: changedDegree ? -1 : historyPoint });
     byId('storage-error').hidden = true;
   } catch {
     return 'Your browser could not save these changes. The settings are still open.';
   }
-  if (changedRequirements) {
+  if (changedDegree) {
     leavingCalendar = true;
     autoRunner.cancel();
     location.reload();
@@ -2047,7 +2081,7 @@ byId('copy-calendar').onclick = () => {
   if (name) switchCalendar(() => calendars.create(name, calendarSnapshot(), currentView()));
 };
 function switchCalendar(action) {
-  if (!savePlan()) return;
+  if (!savePlan()) return false;
   const snapshot = currentView();
   try {
     calendars.saveView(snapshot);
@@ -2055,7 +2089,7 @@ function switchCalendar(action) {
   } catch {
     byId('calendar-picker').value = calendars.active;
     storageError();
-    return;
+    return false;
   }
   leavingCalendar = true;
   // Keep the draft on the originating calendar until creation succeeds.
@@ -2064,6 +2098,7 @@ function switchCalendar(action) {
   }
   autoRunner.cancel();
   location.reload();
+  return true;
 }
 function restoreHistory(index) {
   const entry = historyEntries[index];
@@ -2109,13 +2144,32 @@ if (curriculum === 'none') {
 }
 attachComparison();
 
+const enhancementsButton = byId('open-enhancements');
+const enhancementsDialog = byId('enhancements-dialog');
+const enhancementsError = byId('enhancements-error');
 const minorPicker = byId('plan-minor');
-minorPicker.parentElement.hidden = !minors.length;
-minorPicker.replaceChildren(new Option('', ''), ...minors.map((m) => new Option(m.name, m.id)));
-minorPicker.value = minor;
-searchable(minorPicker, 'Search minors', true);
-minorPicker.onchange = () => switchCalendar(() => calendars.save({ ...calendarSnapshot(), minor: minorPicker.value,
-  historyPoint: -1 }));
+const optionPicker = byId('plan-engineering-option');
+enhancementsButton.hidden = !minors.length && !options.length;
+enhancementsButton.onclick = () => {
+  setOptionalChoices(minorPicker, minors, minor, 'No minor');
+  setOptionalChoices(optionPicker, options, engineeringOption, 'No option');
+  enhancementsError.hidden = true;
+  enhancementsDialog.showModal();
+};
+byId('cancel-enhancements').onclick = () => enhancementsDialog.close();
+byId('enhancements-form').onsubmit = (event) => {
+  event.preventDefault();
+  if (minorPicker.value === minor && optionPicker.value === engineeringOption) {
+    enhancementsDialog.close();
+    return;
+  }
+  const updated = switchCalendar(() => calendars.save({ ...calendarSnapshot(), minor: minorPicker.value,
+    engineeringOption: optionPicker.value, historyPoint: -1 }));
+  if (!updated) {
+    enhancementsError.textContent = 'Could not save your changes in this browser.';
+    enhancementsError.hidden = false;
+  }
+};
 
 const listProgram = byId('list-program');
 listProgram.replaceChildren(...planCatalog.map((p) => new Option(p.program + ' · ' + p.year, p.id)));

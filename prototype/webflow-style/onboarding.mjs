@@ -1,4 +1,4 @@
-import { searchable } from './picker.mjs';
+import { searchable, setOptionalChoices } from './picker.mjs';
 import { availableMinors, availableOptions, curriculumFor, planCatalog, planInfo, planLabel, suggestedDegreePlan } from './curricula.mjs';
 import { createTerms, currentTermId, firstPlanYear, lastPlanYear, preloadCore, programStreams, termOrder } from './calendar.mjs';
 import { courseOutcomeBadge, element } from './graph.mjs';
@@ -23,7 +23,7 @@ export function attachOnboarding(createCalendar, rememberView, prefillExpected) 
   const field = (name) => byId(`setup-${name}`);
   const curriculum = field('curriculum');
   const syncDegree = searchable(curriculum, 'Search degree plans');
-  const syncMinor = searchable(field('minor'), 'Search minors', true);
+  const enhancements = field('enhancements');
   field('entry').min = firstPlanYear;
   field('entry').max = lastPlanYear;
   function academicProfile() {
@@ -172,6 +172,7 @@ export function attachOnboarding(createCalendar, rememberView, prefillExpected) 
     field('major').value = draft.major ?? '';
     curriculumOptions(draft.curriculum);
     refreshPlanControls(draft.minor, draft.engineeringOption);
+    enhancements.open = draft.enhancementsOpen ?? Boolean(draft.minor || draft.engineeringOption);
     field('sample').checked = draft.sample ?? false;
     streamOptions(draft.stream);
     byId('setup-name').value = draft.name ?? (records.length ? 'Transcript calendar' : '');
@@ -194,16 +195,10 @@ export function attachOnboarding(createCalendar, rememberView, prefillExpected) 
   }
   function refreshPlanControls(minor = field('minor').value, option = field('engineering-option').value) {
     const minors = availableMinors(curriculum.value);
-    const picker = field('minor');
-    picker.replaceChildren(new Option('', ''), ...minors.map((m) => new Option(m.name, m.id)));
-    picker.value = minors.some((m) => m.id === minor) ? minor : '';
-    picker.disabled = !minors.length;
-    syncMinor();
     const options = availableOptions(curriculum.value);
-    const optionPicker = field('engineering-option');
-    optionPicker.replaceChildren(new Option('No option', ''), ...options.map(({ name, id }) => new Option(name, id)));
-    optionPicker.value = options.some(({ id }) => id === option) ? option : '';
-    optionPicker.parentElement.hidden = !options.length;
+    setOptionalChoices(field('minor'), minors, minor, 'No minor');
+    setOptionalChoices(field('engineering-option'), options, option, 'No option');
+    enhancements.hidden = !minors.length && !options.length;
     field('sample').parentElement.hidden = !curriculumFor(curriculum.value).sample || Boolean(records.length);
   }
   field('entry').oninput = () => updateRange();
@@ -255,7 +250,7 @@ export function attachOnboarding(createCalendar, rememberView, prefillExpected) 
       if (form.hidden) return {};
       return {
         review: true, entry: field('entry').value, season: field('season').value, sample: field('sample').checked, records, ...academicProfile(), excludedTerms, curriculum: curriculum.value, stream: field('stream').value, name: byId('setup-name').value,
-        range, sequence, targets, current: current.value,
+        range, sequence, targets, current: current.value, enhancementsOpen: enhancements.open,
         expanded: [...byId('setup-terms').querySelectorAll('details')].flatMap((node, i) => node.open ? [i] : []),
       };
     },

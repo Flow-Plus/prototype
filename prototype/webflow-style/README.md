@@ -68,7 +68,8 @@ browser expands List C and D subject rules against the bundled 2026 course
 index and applies the selected program's communication exclusions. SE and CE
 use separate elective quotas. Compare degree plans shows the published sequence.
 
-Select Psychology minor in setup or on an existing calendar. Choose the
+Open **Minors, specializations and options** in setup or on an existing calendar
+to select a Psychology minor. Choose the
 [department checklist](https://uwaterloo.ca/psychology/sites/default/files/uploads/documents/new_psych_minor_checklist.pdf)
 or the [2026–27 declaration calendar](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog#/programs/rJzve1RAin).
 The checklist includes legacy core alternatives. The planner assigns each
@@ -76,7 +77,7 @@ distinct credit to one minor slot and allows eligible credits to also satisfy
 major requirements. Confirm the 65% psychology average and residency separately.
 
 Select **Artificial Intelligence (Engineering) · 2023–24** under **Engineering
-option** during setup or in **Edit degree plan**. The option adds six distinct
+option** in the same menu. The option adds six distinct
 course slots to the audit and automatic planner. It checks the three list quotas,
 minimum of five electives, and Mathematics and Engineering coverage. An eligible
 course can fill a degree requirement and an option slot. Grades, declaration and
@@ -222,10 +223,10 @@ They avoid terms OfCourse marks as unavailable. Pending or missing cells leave
 availability unknown. Course details label projections as tentative and link to
 the source.
 
-Each scheduled academic course shows an offering badge for its term. An amber
-icon marks tentative or unknown availability. A red badge marks a term outside
-the available offering evidence. Open the badge for the reason and source
-details. The course dialog also previews availability when you select a new term.
+Turn on **Offering warnings** in **Settings** to flag tentative or unknown
+availability in amber and unavailable terms in red. Warnings are off by default
+and the browser remembers your choice. Course details show the offering evidence
+and preview availability when you select a new term.
 
 Published timetable snapshots take precedence. Course details show historical
 offerings for 35 courses from Fall 2001 through the published Winter 2027

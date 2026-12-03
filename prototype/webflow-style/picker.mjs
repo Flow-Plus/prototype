@@ -34,3 +34,9 @@ export function searchable(select, placeholder, optional = false) {
   sync();
   return sync;
 }
+
+export function setOptionalChoices(select, choices, selected, emptyLabel) {
+  select.replaceChildren(new Option(emptyLabel, ''), ...choices.map(({ id, name }) => new Option(name, id)));
+  select.value = choices.some(({ id }) => id === selected) ? selected : '';
+  select.parentElement.hidden = !choices.length;
+}

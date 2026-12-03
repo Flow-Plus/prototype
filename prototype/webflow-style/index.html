@@ -34,7 +34,7 @@
       <div class="plan-controls">
         <div class="calendar-picker">
           <label>Calendar <select id="calendar-picker"></select></label>
-          <label>Minor <select id="plan-minor"></select></label>
+          <button class="button subtle" id="open-enhancements" type="button" aria-haspopup="dialog">Minors, specializations and options</button>
           <button class="button subtle" id="copy-calendar" type="button">Copy</button>
           <button class="button primary" id="new-calendar" type="button">New calendar</button>
         </div>
@@ -187,8 +187,6 @@
           <button class="button subtle" data-compare="setup-curriculum" type="button" aria-haspopup="dialog">Compare degree plans</button>
           <label>Faculty <input id="setup-faculty" required></label>
           <label>Program <input id="setup-program" required></label>
-          <label>Minor <select id="setup-minor"></select></label>
-          <label hidden>Engineering option <select id="setup-engineering-option"></select></label>
           <label>Major <input id="setup-major" required></label>
           <label>First enrolment season <select id="setup-season" required><option value=""></option><option>Winter</option><option>Spring</option><option>Fall</option></select></label>
           <label>First enrolment year <input type="number" id="setup-entry" min="1900" max="2100" required></label>
@@ -196,6 +194,13 @@
           <label>Calendar name <input id="setup-name" maxlength="60"></label>
           <label>Current term <select id="setup-current" required></select></label>
         </div>
+        <details id="setup-enhancements" class="setup-enhancements">
+          <summary>Minors, specializations and options</summary>
+          <div class="enhancement-fields">
+            <label>Minor <select id="setup-minor"></select></label>
+            <label>Engineering option <select id="setup-engineering-option"></select></label>
+          </div>
+        </details>
         <label hidden><input type="checkbox" id="setup-sample"> Start with an editable example schedule</label>
         <p id="setup-calendar-note"></p>
         <details><summary>Review suggested courses and targets</summary><table class="setup-sequence"><thead><tr><th>Term and courses</th><th>Suggested course set</th><th>Target</th></tr></thead><tbody id="setup-terms"></tbody></table></details>
@@ -217,7 +222,6 @@
           <label>Degree plan and calendar <select id="edit-degree-curriculum" required></select></label>
           <button class="button subtle" data-compare="edit-degree-curriculum" type="button" aria-haspopup="dialog">Compare degree plans</button>
         </div>
-        <label hidden>Engineering option <select id="edit-engineering-option"></select></label>
         <fieldset>
           <legend>Move a course</legend>
           <label>Course <select id="edit-degree-course"></select></label>
@@ -237,6 +241,24 @@
     </form>
   </dialog>
 
+  <dialog class="details settings-dialog" id="enhancements-dialog" aria-labelledby="enhancements-title">
+    <header class="detail-header">
+      <h2 id="enhancements-title">Minors, specializations and options</h2>
+      <form method="dialog"><button class="icon-button close-dialog" aria-label="Close degree enhancements">×</button></form>
+    </header>
+    <form id="enhancements-form">
+      <div class="detail-body enhancement-fields">
+        <label>Minor <select id="plan-minor"></select></label>
+        <label>Engineering option <select id="plan-engineering-option"></select></label>
+        <p id="enhancements-error" class="quiet-message" role="alert" hidden></p>
+      </div>
+      <div class="detail-footer">
+        <button class="button subtle" id="cancel-enhancements" type="button">Cancel</button>
+        <button class="button primary" type="submit">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog class="details settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
     <header class="detail-header">
       <h2 id="settings-title">Settings</h2>
@@ -249,6 +271,13 @@
           <p class="quiet-message" id="planning-mode-description">On fills your degree plan as you make changes. Off uses Go in Schedule for Me to place only queued courses and their known prerequisites.</p>
         </div>
         <input id="automatic-planning" class="degree-rule-toggle" type="checkbox" role="switch" aria-describedby="planning-mode-description" checked>
+      </div>
+      <div class="setting-row">
+        <div>
+          <label for="offering-warnings">Offering warnings</label>
+          <p class="quiet-message" id="offering-warnings-description">Flag tentative, unknown and unavailable course offerings on the schedule.</p>
+        </div>
+        <input id="offering-warnings" class="degree-rule-toggle" type="checkbox" role="switch" aria-describedby="offering-warnings-description">
       </div>
       <p class="quiet-message" id="settings-error" role="alert"></p>
     </div>

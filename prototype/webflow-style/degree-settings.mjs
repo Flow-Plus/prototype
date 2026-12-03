@@ -1,4 +1,4 @@
-import { availableOptions, planCatalog, planLabel } from './curricula.mjs';
+import { planCatalog, planLabel } from './curricula.mjs';
 import { element, termOptions } from './graph.mjs';
 import { maxTermTarget } from './model.mjs';
 import { searchable } from './picker.mjs';
@@ -8,7 +8,6 @@ export function attachDegreeSettings(read, save) {
   const open = byId('edit-degree-plan');
   const dialog = byId('degree-settings');
   const degree = byId('edit-degree-curriculum');
-  const optionPicker = byId('edit-engineering-option');
   const moveCourse = byId('edit-degree-course');
   const moveTerm = byId('edit-degree-destination');
   const error = byId('degree-settings-error');
@@ -17,19 +16,11 @@ export function attachDegreeSettings(read, save) {
   const syncDegree = searchable(degree, 'Search degree plans');
   let fields;
 
-  function showOptions(selected) {
-    const options = availableOptions(degree.value);
-    optionPicker.replaceChildren(new Option('No option', ''), ...options.map(({ name, id }) => new Option(name, id)));
-    optionPicker.value = options.some(({ id }) => id === selected) ? selected : '';
-    optionPicker.parentElement.hidden = !options.length;
-  }
-
   open.onclick = () => {
-    const { curriculum, engineeringOption, terms, courses, titles, targets } = read();
+    const { curriculum, terms, courses, titles, targets } = read();
     error.textContent = '';
     degree.value = curriculum;
     syncDegree();
-    showOptions(engineeringOption);
     moveCourse.replaceChildren(new Option('Choose a course', ''), ...courses.map(({ code, term }) =>
       new Option(`${code} · ${term}`, code)));
     moveTerm.replaceChildren(...termOptions(terms, 'Choose a term', false));
@@ -61,7 +52,6 @@ export function attachDegreeSettings(read, save) {
     byId('degree-settings-terms').replaceChildren(...fields.map(({ row }) => row));
     dialog.showModal();
   };
-  degree.onchange = () => showOptions(optionPicker.value);
   moveCourse.onchange = () => {
     moveTerm.disabled = !moveCourse.value;
     moveTerm.required = Boolean(moveCourse.value);
@@ -73,7 +63,6 @@ export function attachDegreeSettings(read, save) {
     event.preventDefault();
     const problem = save({
       degreePlan: degree.value,
-      engineeringOption: optionPicker.value,
       titles: Object.fromEntries(fields.map(({ id, title }) => [id, title.value.trim()])),
       targets: Object.fromEntries(fields.map(({ id, target }) => [id, target.valueAsNumber])),
       course: moveCourse.value,

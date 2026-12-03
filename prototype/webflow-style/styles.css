@@ -381,6 +381,9 @@ h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMa
 .offering-badge[data-offering="unknown"] { border-color: #e8c67d; }
 .offering-badge[data-offering="unavailable"] { color: #923044; background: #ffedf1; border-color: #efc3cc; }
 button.offering-badge:hover { border-color: currentColor; }
+:root:not([data-offering-warnings]) :is(.term-course-info, .catalog-course-status) > .offering-alert,
+:root:not([data-offering-warnings]) :is(.offering-alert > .offering-icon, .offering-advice) { display: none; }
+:root:not([data-offering-warnings]) .offering-alert { color: var(--muted); background: #edf0f7; border-color: transparent; }
 .dragging { opacity: .45; cursor: grabbing; }
 .catalog-card, .term-course, .bucket-chip { user-select: none; }
 .drag-preview {
@@ -797,11 +800,17 @@ button:disabled { cursor: default; opacity: .55; }
 #degree-settings-error:empty { display: none; }
 .settings-dialog { width: min(460px, calc(100% - 20px)); }
 .setting-row { display: flex; align-items: flex-start; gap: 12px; }
+.setting-row + .setting-row { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .setting-row label { display: inline-block; font-weight: 700; }
 .setting-row .quiet-message { margin-top: 4px; }
 .setting-row .degree-rule-toggle { flex-shrink: 0; }
 .settings-dialog .detail-footer { justify-content: flex-end; }
 #settings-error:not(:empty) { margin-top: 8px; color: #903148; }
+.setup-enhancements summary { cursor: pointer; font-weight: 650; }
+.setup-enhancements .enhancement-fields { padding: 8px 0 0; }
+.enhancement-fields { display: grid; gap: 10px; }
+.enhancement-fields label { display: grid; min-width: 0; gap: 4px; font-size: .875rem; font-weight: 650; }
+#enhancements-error { color: #903148; }
 .clear-dialog { width: min(480px, calc(100% - 20px)); }
 .clear-dialog .detail-body { display: grid; gap: 12px; }
 .clear-dialog label { display: grid; gap: 4px; font-size: .875rem; font-weight: 650; }
