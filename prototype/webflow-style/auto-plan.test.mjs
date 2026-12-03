@@ -72,7 +72,7 @@ test('a prerequisite override satisfies only its course and prerequisite group i
   }
 });
 
-test('all enhanced courses carry chronological records, with listed terms taking precedence over projections', () => {
+test('historical offering records are chronological, with listed terms taking precedence over projections', () => {
   assert.equal(offerings.size, 35);
   for (const { history, upcoming } of offerings.values()) {
     const orders = [...history, ...upcoming].map(termOrder);

@@ -1689,16 +1689,6 @@ degreeDialog.addEventListener('close', () => {
   refreshDegreeReport = undefined;
   if (!board.contains(document.activeElement)) degreeButton.focus({ preventScroll: true });
 });
-byId('enhanced-count').textContent = offerings.size;
-byId('enhanced-course-list').replaceChildren(...[...offerings.keys()].sort().map((code) => {
-  const open = makeButton('button subtle', null, code);
-  open.title = getCourse(code).name;
-  open.setAttribute('aria-haspopup', 'dialog');
-  open.addEventListener('click', () => showCourse(code, open));
-  const item = element('li');
-  item.append(open);
-  return item;
-}));
 byId('close-dialog').addEventListener('click', () => dialog.close());
 byId('locate-detail-course').addEventListener('click', () => locateCourse(selectedCode));
 dialog.addEventListener('close', () => {
@@ -2025,7 +2015,6 @@ function currentView() {
     profileThrough: profileThrough.value, rules: ruleViews, scroll: scrollPositions(),
     seedInput: byId('solver-seed').valueAsNumber === autoSeed ? undefined : byId('solver-seed').value,
     solverOfferingsOpen: byId('solver-offerings').open,
-    enhancedCoursesOpen: byId('enhanced-courses').open,
     onboarding: onboarding.draft(), degreeOpen: degreeDialog.open, opinionsOpen: opinionsDialog.open,
     outcome: outcomeDialog.open ? outcomeCode : null,
     course: dialog.open ? { code: selectedCode, graph: graphView, target: byId('target-term').value,
@@ -2049,7 +2038,6 @@ function rememberView() {
 
 function restoreView() {
   byId('solver-offerings').open = Boolean(view.solverOfferingsOpen);
-  byId('enhanced-courses').open = Boolean(view.enhancedCoursesOpen);
   if (view.seedInput !== undefined) byId('solver-seed').value = view.seedInput;
   if (automaticPlanning && view.opinionsOpen) {
     showOpinionList();

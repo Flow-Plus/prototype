@@ -95,12 +95,11 @@ select:disabled, .picker-search:disabled { background-color: #f4f5f7; color: var
 .calendar-link span, .detail-links a span { margin-left: 3px; }
 
 .workspace { max-width: 1600px; margin: 0 auto; padding: 37px 42px 56px; }
-.enhanced-courses { margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--line); }
-.enhanced-courses summary { width: fit-content; padding: 8px 0; cursor: pointer; font-size: .9375rem; font-weight: 700; }
-.enhanced-courses .count { margin-left: 4px; }
-.enhanced-courses p { color: var(--muted); font-size: .875rem; }
-.enhanced-courses ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 10px 0 0; }
-.enhanced-courses button { min-height: 32px; padding: 4px 9px; color: var(--blue); }
+.degree-course-lists { margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--line); }
+.degree-course-lists summary { width: fit-content; padding: 8px 0; cursor: pointer; font-size: .9375rem; font-weight: 700; }
+.degree-course-lists p { color: var(--muted); font-size: .875rem; }
+.degree-course-lists ul { gap: 6px; list-style: none; padding: 0; margin: 10px 0 0; }
+.degree-course-lists button { min-height: 32px; padding: 4px 9px; color: var(--blue); }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
 h1, h2, h3, h4, p { margin: 0; }
 h1, h2, h3, h4, .brand { font-family: "Anderson Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }

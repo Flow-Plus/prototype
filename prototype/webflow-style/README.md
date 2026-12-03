@@ -202,9 +202,9 @@ They avoid terms OfCourse marks as unavailable. Pending or missing cells leave
 availability unknown. Course details label projections as tentative and link to
 the source.
 
-Published timetable snapshots take precedence. **Enhanced courses** lists 35
-courses with historical offering snapshots from Fall 2001 through the published
-Winter 2027 timetable. The planner also checks the undergraduate Psychology
+Published timetable snapshots take precedence. Course details show historical
+offerings for 35 courses from Fall 2001 through the published Winter 2027
+timetable. The planner also checks the undergraduate Psychology
 timetable. The historical seasonal pattern is a fallback for those 35 courses
 after their timetable coverage and outside OfCourse’s term data. Manual
 placements outside supported terms show a warning. Recorded enrollments and
