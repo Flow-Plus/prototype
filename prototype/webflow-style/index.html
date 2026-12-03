@@ -283,7 +283,7 @@
     <header class="detail-header">
       <div>
         <div class="detail-code course-with-star"><span id="detail-code"></span><span id="detail-favorite"></span><span id="detail-preference"></span><span id="detail-outcome"></span></div>
-        <h2 id="detail-title"></h2>
+        <h2 id="detail-title" tabindex="-1"></h2>
         <p class="quiet-message" id="detail-ratings" hidden></p>
       </div>
       <button type="button" class="icon-button close-dialog" id="close-dialog" aria-label="Close course details" autofocus>×</button>
@@ -298,6 +298,12 @@
       <section class="course-contributions" aria-labelledby="detail-contributions-title">
         <h3 id="detail-contributions-title">Degree contributions</h3>
         <div id="detail-contributions"></div>
+      </section>
+      <section class="course-contributions" aria-labelledby="detail-leads-to-title">
+        <h3 id="detail-leads-to-title">Leads to</h3>
+        <ul class="contribution-list" id="detail-leads-to-list"></ul>
+        <p class="quiet-message" id="detail-leads-to-empty" hidden>No courses in the bundled catalog list this course as a prerequisite.</p>
+        <button class="button degree-more" id="detail-leads-to-more" type="button" aria-controls="detail-leads-to-list" hidden></button>
       </section>
       <section class="course-contributions course-offerings" aria-labelledby="detail-offerings-title">
         <h3 id="detail-offerings-title">Course offerings</h3>

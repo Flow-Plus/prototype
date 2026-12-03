@@ -22,7 +22,7 @@ import {
 } from './ratings.mjs';
 import { createAutoRunner, createPreferenceButtons, opinionPicker, readOpinions, renderOpinions, updatePreferenceButton } from './auto-controls.mjs';
 import { addMinor, curriculumFor, referenceLists, planCatalog, availableMinors, planInfo } from './curricula.mjs';
-import { calendarWithAliases, catalogDate, createCourseCatalog, formerCodes } from './course-catalog.mjs';
+import { calendarWithAliases, catalogDate, createCourseCatalog, formerCodes, indexCourseDependents } from './course-catalog.mjs';
 import archive2026 from './calendar-courses-2026.json' with { type: 'json' };
 import archive2024 from './calendar-courses.json' with { type: 'json' };
 
@@ -211,6 +211,9 @@ let warningList = [];
 let degreeReport;
 let refreshDegreeReport;
 let listedDegreeRules;
+let prerequisiteDependents;
+const leadsToPageSize = 6;
+let leadsToLimit = leadsToPageSize;
 let selectedCode;
 let graphView;
 let dialogTrigger;
@@ -776,7 +779,7 @@ function locateCourse(code) {
   announce(`${placement.code} is in ${placement.term.label}.`);
 }
 
-function updateContributions(container, code) {
+function updateContributions(container, code, includePrerequisiteLinks = false) {
   if (!listedDegreeRules) {
     listedDegreeRules = new Map();
     for (const rule of requirements.rules) {
@@ -801,19 +804,66 @@ function updateContributions(container, code) {
   }
   const usedBy = [];
   const listedFor = [];
-  for (const [dependent, term] of scheduled) {
-    if (dependent === code) continue;
-    const groups = requiredPrerequisiteGroups(dependent, getCourse(dependent).groups, prerequisiteOverrides);
-    const options = groups.flatMap((group) => group.options).filter((option) => actualCode(option) === code);
-    if (!options.length) continue;
-    const matches = options.some((option) => courseStatus(option, term, prerequisites) === 'planned');
-    (matches ? usedBy : listedFor).push(dependent);
+  if (includePrerequisiteLinks) {
+    for (const [dependent, term] of scheduled) {
+      if (dependent === code) continue;
+      const groups = requiredPrerequisiteGroups(dependent, getCourse(dependent).groups, prerequisiteOverrides);
+      const options = groups.flatMap((group) => group.options).filter((option) => actualCode(option) === code);
+      if (!options.length) continue;
+      const matches = options.some((option) => courseStatus(option, term, prerequisites) === 'planned');
+      (matches ? usedBy : listedFor).push(dependent);
+    }
   }
   renderCourseContributions(container, rules, { usedBy, listedFor }, degreeActions);
 }
 
+function renderLeadsTo(code, focusIndex) {
+  prerequisiteDependents ??= indexCourseDependents(catalog, equivalents);
+  const candidates = prerequisiteDependents.get(equivalents[code] ?? code) ?? [];
+  const priority = { required: 0, option: 1, reference: 2 };
+  const labels = { required: 'Required prerequisite', option: 'Prerequisite option', reference: 'Prerequisite reference · Check calendar' };
+  const dependents = candidates.flatMap(({ code: dependent, role, priorRole, effectiveTerm }) => {
+    const term = scheduled.get(actualCode(dependent));
+    const relationship = effectiveTerm && termOrder(term) < termOrder(effectiveTerm) ? priorRole : role;
+    return relationship ? [{ code: dependent, term, relationship }] : [];
+  }).sort((a, b) => Number(Boolean(b.term)) - Number(Boolean(a.term))
+    || priority[a.relationship] - priority[b.relationship] || a.code.localeCompare(b.code));
+
+  const list = byId('detail-leads-to-list');
+  const focusedCode = document.activeElement.dataset.leadsToCourse;
+  list.replaceChildren(...dependents.slice(0, leadsToLimit).map(({ code: dependent, term, relationship }) => {
+    const row = element('li', 'contribution-rule');
+    const open = makeButton('degree-course-link', `View ${dependent} course details`, dependent);
+    open.dataset.leadsToCourse = dependent;
+    open.onclick = () => {
+      showCourse(dependent, dialogTrigger);
+      dialog.querySelector('.detail-body').scrollTop = 0;
+      byId('detail-title').focus({ preventScroll: true });
+    };
+    const heading = element('div', 'degree-course-choice');
+    heading.append(withFavorite(open, dependent), element('span', 'degree-choice-name', getCourse(dependent).name));
+    const outcome = outcomeFor(dependent);
+    if (outcome) heading.append(courseOutcomeBadge(outcome));
+    const caption = [labels[relationship], term && termLabel(term)].filter(Boolean).join(' · ');
+    row.append(heading, element('span', 'quiet-message', caption));
+    return row;
+  }));
+  byId('detail-leads-to-empty').hidden = dependents.length > 0;
+  const more = byId('detail-leads-to-more');
+  const remaining = Math.max(0, dependents.length - leadsToLimit);
+  more.hidden = !remaining;
+  more.textContent = `Show ${Math.min(leadsToPageSize, remaining)} more`;
+  more.onclick = () => {
+    leadsToLimit += leadsToPageSize;
+    renderLeadsTo(code, leadsToLimit - leadsToPageSize);
+  };
+  if (focusIndex !== undefined) list.children[focusIndex]?.querySelector('[data-leads-to-course]')?.focus();
+  else if (focusedCode) list.querySelector(`[data-leads-to-course="${CSS.escape(focusedCode)}"]`)?.focus({ preventScroll: true });
+}
+
 function showCourse(code, trigger, focusPlacement = false, savedGraph) {
   code = actualCode(code);
+  if (selectedCode !== code) leadsToLimit = leadsToPageSize;
   selectedCode = code;
   graphView = savedGraph ?? { course: code, slot: null };
   dialogTrigger = trigger;
@@ -826,7 +876,7 @@ function showCourse(code, trigger, focusPlacement = false, savedGraph) {
   select.replaceChildren(...placementOptions('Choose a term', true, currentTerm));
   select.value = currentTerm ?? '';
   byId('flow-link').href = `https://uwflow.com/course/${flowCode(formerCodes[code] ?? code)}`;
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
   setHoveredCourse(undefined);
   updateDetails(focusPlacement ? code : undefined);
 }
@@ -911,6 +961,7 @@ function updateDetails(focusCourse = document.activeElement.dataset.graphTerm) {
   byId('locate-detail-course').hidden = !atTerm;
   byId('place-course').textContent = atTerm ? 'Move course' : 'Add course';
   updateContributions(byId('detail-contributions'), code);
+  renderLeadsTo(code);
   const groups = locked ? [] : missingGroups(course, atTerm, prerequisites, prerequisiteOverrides);
   const overrideCount = (course.groups ?? []).filter((group) => isPrerequisiteOverridden(prerequisiteOverrides, code, group)).length;
   const status = byId('detail-status');
@@ -1084,7 +1135,7 @@ function showOutcomeMenu(code) {
     return button;
   });
   byId('outcome-options').replaceChildren(...choices);
-  updateContributions(byId('outcome-contributions'), code);
+  updateContributions(byId('outcome-contributions'), code, true);
   outcomeDialog.showModal();
   setHoveredCourse(undefined);
 }

@@ -83,3 +83,35 @@ export function createCourseCatalog(archive, additionalCourses = {}, calendarRec
   }
   return catalog;
 }
+
+export function indexCourseDependents(catalog, equivalents = formerCodes) {
+  const index = new Map();
+  const canonical = (code) => equivalents[code] ?? code;
+
+  function prerequisiteRoles(groups, references) {
+    const roles = new Map(references.map((code) => [canonical(code), 'reference']));
+    for (const { count, options } of groups ?? []) {
+      const required = count === options.length;
+      for (const code of options.map(canonical)) {
+        if (required || roles.get(code) !== 'required') roles.set(code, required ? 'required' : 'option');
+      }
+    }
+    return roles;
+  }
+
+  for (const course of catalog.values()) {
+    const { code, groups, calendar } = course;
+    if (formerCodes[code] && catalog.has(formerCodes[code])) continue;
+    const references = course.references ?? parseCoursePrerequisites(calendar?.prerequisites).references;
+    const change = prerequisiteChanges[code];
+    const current = prerequisiteRoles(groups, references);
+    const prior = prerequisiteRoles(change?.priorGroups, []);
+    for (const prerequisite of new Set([...current.keys(), ...prior.keys()])) {
+      if (prerequisite === canonical(code) || !catalog.has(prerequisite)) continue;
+      const dependents = index.get(prerequisite) ?? [];
+      dependents.push({ code, role: current.get(prerequisite), priorRole: prior.get(prerequisite), effectiveTerm: change?.effectiveTerm });
+      index.set(prerequisite, dependents);
+    }
+  }
+  return index;
+}

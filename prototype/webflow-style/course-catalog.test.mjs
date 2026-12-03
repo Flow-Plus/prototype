@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { scheduleRequested, solveAuto } from './auto-plan.mjs';
 import { courseCredit, createTerms, isTermLocked, solverLockCutoff, terms } from './calendar.mjs';
-import { calendarWithAliases, createCourseCatalog, formerCodes } from './course-catalog.mjs';
+import { calendarWithAliases, createCourseCatalog, formerCodes, indexCourseDependents } from './course-catalog.mjs';
 import { curriculumFor, suggestedDegreePlan } from './curricula.mjs';
 import { offeringStatus, ratingLabel } from './ratings.mjs';
 import calendar from './calendar-courses-2026.json' with { type: 'json' };
@@ -76,6 +76,21 @@ test('linked references preserve complex prerequisites for manual review', () =>
   assert.equal(course.manualReview, true);
   assert.equal(catalog.get('CS 241').groups, undefined);
   assert.deepEqual(catalog.get('ECE 240').record.coreqCodes, ['ECE 205', 'MATH 211', 'MATH 213']);
+});
+
+test('direct dependents distinguish prerequisite types and preserve effective terms', () => {
+  const index = indexCourseDependents(catalog);
+  const dependent = (prerequisite, code) => index.get(prerequisite)?.find((entry) => entry.code === code);
+  assert.equal(dependent('CS 137', 'CS 138').role, 'required');
+  assert.equal(dependent('CS 370', 'CS 488').role, 'option');
+  assert.equal(dependent('PSYCH 230', 'PSYCH 330').role, 'option');
+  assert.equal(dependent('CS 136L', 'CS 241').role, 'reference');
+  assert.equal(dependent('CS 137', 'MSE 343').role, 'option');
+  assert.equal(dependent('CS 137', 'MSCI 343'), undefined);
+  assert.equal(dependent('ECE 205', 'ECE 240'), undefined);
+  assert.deepEqual(dependent('ECE 358', 'ECE 409'), {
+    code: 'ECE 409', role: undefined, priorRole: 'required', effectiveTerm: '2025-fall',
+  });
 });
 
 test('both solvers reject ECE 358 in the same or a later term when it is a prerequisite', () => {

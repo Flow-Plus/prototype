@@ -73,7 +73,7 @@ Keep the communication grade minimum of 60%, academic standing, and approved exc
 ## Drill-through between courses and rules
 
 - In course details and the scheduled course’s **⋯** menu, show the rules it counts toward, rules for which it is an additional eligible choice, and rules that list it as an option. Link each title to the matching rule in the report.
-- Show scheduled courses that use or list this course as a direct prerequisite wherever the graph has that information. Link those courses back to their schedule cards.
+- In course details, use **Leads to** to browse scheduled and unscheduled courses that list this course as a direct prerequisite. Label required courses, alternatives, and calendar references separately. Open any result in course details. Keep links to scheduled dependents in the course card’s **⋯** menu.
 - In degree requirements, click a scheduled course code to scroll to its term, highlight its card, and focus the course so its details are ready to open. MATH 117 from the core rule is the reference example. An unscheduled course code opens scheduling controls.
 
 ## Personal plan and course outcomes
