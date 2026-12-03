@@ -21,8 +21,9 @@ The degree picker includes Software Engineering, Computer Engineering, and Psych
 **Set up without a transcript** lets you choose a plan and review suggested
 courses and targets. Automatic planning fills the calendar using the suggested
 sequence as a starting point.
-Psychology plans also offer an editable example schedule. **Compare degree plans**
-shows course choices, faculty requirements, and averages side by side.
+Psychology plans also offer an editable example schedule. Open **Compare degree
+plans** during setup or from **Edit degree plan** to see course choices,
+faculty requirements, and averages side by side.
 
 Psychology includes the [Honours BA](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog/archive/2024-2025#/programs/SJdgJCRsh),
 [Three-Year General BA](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog/archive/2024-2025#/programs/rkVPxkCCjn),

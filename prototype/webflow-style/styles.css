@@ -748,6 +748,8 @@ button:disabled { cursor: default; opacity: .55; }
 .degree-settings { width: min(660px, calc(100% - 20px)); }
 #degree-settings-form { display: flex; flex-direction: column; min-height: 0; }
 .degree-settings .detail-body { display: grid; gap: 14px; }
+.degree-settings-choice { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.degree-settings-choice label { flex: 1 1 17rem; }
 .degree-settings .detail-footer { flex-shrink: 0; justify-content: flex-end; }
 .degree-settings fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
 .degree-settings label { display: grid; gap: 4px; min-width: 0; font-size: .875rem; font-weight: 650; }

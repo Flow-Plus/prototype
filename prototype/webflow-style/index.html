@@ -45,7 +45,6 @@
             <a class="button primary" id="open-personal-plan" href="./personal">Load Alex’s plan</a>
           </div>
           <a class="button subtle" id="open-sample-plan" href="./" hidden>Sample planner</a>
-          <button class="button subtle" data-compare type="button" aria-haspopup="dialog">Compare degree plans</button>
           <button class="button subtle" id="edit-degree-plan" type="button" aria-haspopup="dialog">Edit degree plan</button>
           <button class="button subtle" id="export-plan-pdf" type="button">Export PDF</button>
           <button class="button subtle" id="clear-plan" type="button" aria-haspopup="dialog">Clear plan</button>
@@ -183,7 +182,7 @@
         <p id="setup-record"></p>
         <div class="setup-fields">
           <label>Degree plan and calendar <select id="setup-curriculum" required></select></label>
-          <button class="button subtle" data-compare type="button" aria-haspopup="dialog">Compare degree plans</button>
+          <button class="button subtle" data-compare="setup-curriculum" type="button" aria-haspopup="dialog">Compare degree plans</button>
           <label>Faculty <input id="setup-faculty" required></label>
           <label>Program <input id="setup-program" required></label>
           <label>Minor <select id="setup-minor"></select></label>
@@ -211,7 +210,10 @@
     </header>
     <form id="degree-settings-form">
       <div class="detail-body">
-        <label class="degree-settings-choice">Degree plan and calendar <select id="edit-degree-curriculum" required></select></label>
+        <div class="degree-settings-choice">
+          <label>Degree plan and calendar <select id="edit-degree-curriculum" required></select></label>
+          <button class="button subtle" data-compare="edit-degree-curriculum" type="button" aria-haspopup="dialog">Compare degree plans</button>
+        </div>
         <fieldset>
           <legend>Move a course</legend>
           <label>Course <select id="edit-degree-course"></select></label>

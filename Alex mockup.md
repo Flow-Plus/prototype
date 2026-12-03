@@ -5,7 +5,7 @@ This is the feature record for the Software Engineering course planner on `alex-
 ## Schedule and course discovery
 
 - Show one chronological column per term. Scroll horizontally or jump to a year. Derive the calendar years from the entry term, study sequence, and transcript.
-- Use the suggested sequence for default term titles and course targets. Let students rename each term. **Edit degree plan** can change the modeled calendar, term titles, course targets, and planned course placements.
+- Use the suggested sequence for default term titles and course targets. Let students rename each term. **Edit degree plan** can change the modeled calendar, term titles, course targets, and planned course placements. Open **Compare degree plans** from the degree picker in settings or during initial setup.
 - Let users search by course code or name and drag cards from the sidebar into terms. Move an editable course between terms or drop it outside a term to remove it.
 - Give each term an editable class target and show remaining capacity as **Empty slots**. Seed study-term targets from the calendar curriculum. Co-op terms and the two trailing open terms start at zero and use a grey striped background. Existing co-op and PD records stay on the board outside the class count.
 - Click the plus in an empty slot to add a note card with a title and optional details, such as an exchange placeholder. Notes use a slot in terms with a positive target. Zero-target terms also accept notes. Click a note to edit or remove it. Keep notes outside degree validation.

@@ -2,7 +2,7 @@ import { searchable } from './picker.mjs';
 import { curriculumFor, planCatalog, planLabel } from './curricula.mjs';
 import { element } from './graph.mjs';
 
-export function attachComparison(active) {
+export function attachComparison() {
   const dialog = document.getElementById('compare-dialog');
   const picks = ['first', 'second'].map((key) => document.getElementById('compare-' + key));
   function render() {
@@ -29,7 +29,7 @@ export function attachComparison(active) {
     return searchable(s, 'Search degree plans', true);
   });
   for (const button of document.querySelectorAll('[data-compare]')) button.onclick = () => {
-    const chosen = document.getElementById('onboarding').open ? document.getElementById('setup-curriculum').value : active;
+    const chosen = document.getElementById(button.dataset.compare).value;
     picks[0].value = planCatalog.some((p) => p.id === chosen) ? chosen : '';
     picks[1].value = '';
     sync.forEach((refresh) => refresh());

@@ -2046,7 +2046,7 @@ if (curriculum === 'none') {
   byId('calendar-link').hidden = true;
   degreeButton.hidden = !minor;
 }
-attachComparison(curriculum ?? 'se-2024');
+attachComparison();
 
 const minorPicker = byId('plan-minor');
 minorPicker.parentElement.hidden = !minors.length;
