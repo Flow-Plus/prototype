@@ -1,0 +1,1223 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "UW Flow Plus degree rule package, version 1",
+  "description": "Package interchange syntax. The specification also requires semantic checks for references, scoped ownership, evidence, and compatible bounds.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/definitions/id"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "edition": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-([0-9]{2}|[0-9]{4})$"
+    },
+    "scope": {
+      "$ref": "#/definitions/text"
+    },
+    "owner": {
+      "$ref": "#/definitions/id"
+    },
+    "coverage": {
+      "enum": [
+        "program",
+        "slice"
+      ]
+    },
+    "sources": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/definitions/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/source"
+      },
+      "minProperties": 1
+    },
+    "source": {
+      "$ref": "#/definitions/id"
+    },
+    "sets": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/definitions/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/set"
+      }
+    },
+    "root": {
+      "$ref": "#/definitions/rule"
+    },
+    "policies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/policy"
+      }
+    },
+    "schedule": {
+      "$ref": "#/definitions/schedule"
+    },
+    "facts": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/definitions/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/text"
+      }
+    },
+    "annotations": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/definitions/id"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/definitions/text"
+          },
+          {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/definitions/text"
+            },
+            "additionalProperties": {
+              "$ref": "#/definitions/text"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "edition",
+    "scope",
+    "owner",
+    "coverage",
+    "sources",
+    "sets",
+    "root",
+    "policies"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._/@-]*$"
+    },
+    "course": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,12} [0-9][A-Z0-9]*$"
+    },
+    "setRef": {
+      "type": "string",
+      "pattern": "^\\$[A-Za-z][A-Za-z0-9._/-]*$"
+    },
+    "ruleRef": {
+      "type": "string",
+      "pattern": "^@[A-Za-z][A-Za-z0-9._/-]*$"
+    },
+    "decimal": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "numberOrDecimal": {
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "$ref": "#/definitions/decimal"
+        }
+      ]
+    },
+    "stage": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*[A-Z]$"
+    },
+    "scalar": {
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "guard": {
+      "type": "object",
+      "properties": {
+        "fact": {
+          "$ref": "#/definitions/id"
+        },
+        "equals": {
+          "$ref": "#/definitions/scalar"
+        }
+      },
+      "required": [
+        "fact",
+        "equals"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "revision": {
+          "$ref": "#/definitions/text"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/text"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "headings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/text"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "url",
+        "revision",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "bundle": {
+      "type": "object",
+      "properties": {
+        "consume": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/course"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/course"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "unitsFrom": {
+          "oneOf": [
+            {
+              "const": "consume"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/course"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        }
+      },
+      "required": [
+        "consume",
+        "unitsFrom"
+      ],
+      "additionalProperties": false
+    },
+    "item": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/course"
+        },
+        {
+          "$ref": "#/definitions/bundle"
+        }
+      ]
+    },
+    "unitLimit": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "min": {
+              "$ref": "#/definitions/decimal"
+            }
+          },
+          "required": [
+            "min"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "eq": {
+              "$ref": "#/definitions/decimal"
+            }
+          },
+          "required": [
+            "eq"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "max": {
+              "$ref": "#/definitions/decimal"
+            }
+          },
+          "required": [
+            "max"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "set": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/setRef"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/item"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "union": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/set"
+              },
+              "minItems": 2
+            }
+          },
+          "required": [
+            "union"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "intersection": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/set"
+              },
+              "minItems": 2
+            }
+          },
+          "required": [
+            "intersection"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "difference": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/set"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "difference"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "subjectIn": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/text"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "subjectIn"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "catalogUnits": {
+              "$ref": "#/definitions/unitLimit"
+            }
+          },
+          "required": [
+            "catalogUnits"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "predicate": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "in": {
+              "$ref": "#/definitions/setRef"
+            },
+            "notIn": {
+              "$ref": "#/definitions/setRef"
+            },
+            "facultyIn": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/text"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "levelIn": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/count"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "subjectIn": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/text"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "institutionIn": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/text"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "gradeMin": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "stageAtLeast": {
+              "$ref": "#/definitions/stage"
+            },
+            "stageBefore": {
+              "$ref": "#/definitions/stage"
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "and": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/predicate"
+              },
+              "minItems": 2
+            }
+          },
+          "required": [
+            "and"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "or": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/predicate"
+              },
+              "minItems": 2
+            }
+          },
+          "required": [
+            "or"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/definitions/predicate"
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "bound": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "measure": {
+              "enum": [
+                "items",
+                "distinctSubjects",
+                "distinctFaculties"
+              ]
+            },
+            "min": {
+              "$ref": "#/definitions/count"
+            },
+            "max": {
+              "$ref": "#/definitions/count"
+            },
+            "where": {
+              "$ref": "#/definitions/predicate"
+            }
+          },
+          "required": [
+            "measure"
+          ],
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": [
+                "min"
+              ]
+            },
+            {
+              "required": [
+                "max"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "measure": {
+              "enum": [
+                "units"
+              ]
+            },
+            "min": {
+              "$ref": "#/definitions/decimal"
+            },
+            "max": {
+              "$ref": "#/definitions/decimal"
+            },
+            "where": {
+              "$ref": "#/definitions/predicate"
+            }
+          },
+          "required": [
+            "measure"
+          ],
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": [
+                "min"
+              ]
+            },
+            {
+              "required": [
+                "max"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "bounds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/bound"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "population": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/ruleRef"
+        },
+        {
+          "enum": [
+            "allAwarded",
+            "degreeApplied",
+            "attemptHistory",
+            "facts"
+          ]
+        }
+      ]
+    },
+    "group": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "op": {
+          "const": "group"
+        },
+        "owner": {
+          "$ref": "#/definitions/id"
+        },
+        "source": {
+          "$ref": "#/definitions/id"
+        },
+        "when": {
+          "$ref": "#/definitions/guard"
+        },
+        "phase": {
+          "enum": [
+            "declaration",
+            "enrolment",
+            "scheduling",
+            "continuation",
+            "graduation"
+          ]
+        },
+        "strength": {
+          "enum": [
+            "required",
+            "recommended",
+            "advisory"
+          ]
+        },
+        "label": {
+          "$ref": "#/definitions/text"
+        },
+        "need": {
+          "oneOf": [
+            {
+              "const": "all"
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/rule"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "need",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "select": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "op": {
+          "const": "select"
+        },
+        "owner": {
+          "$ref": "#/definitions/id"
+        },
+        "source": {
+          "$ref": "#/definitions/id"
+        },
+        "when": {
+          "$ref": "#/definitions/guard"
+        },
+        "phase": {
+          "enum": [
+            "declaration",
+            "enrolment",
+            "scheduling",
+            "continuation",
+            "graduation"
+          ]
+        },
+        "strength": {
+          "enum": [
+            "required",
+            "recommended",
+            "advisory"
+          ]
+        },
+        "label": {
+          "$ref": "#/definitions/text"
+        },
+        "from": {
+          "$ref": "#/definitions/setRef"
+        },
+        "bounds": {
+          "$ref": "#/definitions/bounds"
+        },
+        "where": {
+          "$ref": "#/definitions/predicate"
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "from",
+        "bounds"
+      ],
+      "additionalProperties": false
+    },
+    "testBounds": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "op": {
+          "const": "test"
+        },
+        "owner": {
+          "$ref": "#/definitions/id"
+        },
+        "source": {
+          "$ref": "#/definitions/id"
+        },
+        "when": {
+          "$ref": "#/definitions/guard"
+        },
+        "phase": {
+          "enum": [
+            "declaration",
+            "enrolment",
+            "scheduling",
+            "continuation",
+            "graduation"
+          ]
+        },
+        "strength": {
+          "enum": [
+            "required",
+            "recommended",
+            "advisory"
+          ]
+        },
+        "label": {
+          "$ref": "#/definitions/text"
+        },
+        "from": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/ruleRef"
+            },
+            {
+              "enum": [
+                "allAwarded",
+                "degreeApplied",
+                "attemptHistory"
+              ]
+            }
+          ]
+        },
+        "bounds": {
+          "$ref": "#/definitions/bounds"
+        },
+        "where": {
+          "$ref": "#/definitions/predicate"
+        },
+        "witness": {
+          "enum": [
+            "oneQualification"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "from",
+        "bounds"
+      ],
+      "additionalProperties": false
+    },
+    "testFact": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "op": {
+          "const": "test"
+        },
+        "owner": {
+          "$ref": "#/definitions/id"
+        },
+        "source": {
+          "$ref": "#/definitions/id"
+        },
+        "when": {
+          "$ref": "#/definitions/guard"
+        },
+        "phase": {
+          "enum": [
+            "declaration",
+            "enrolment",
+            "scheduling",
+            "continuation",
+            "graduation"
+          ]
+        },
+        "strength": {
+          "enum": [
+            "required",
+            "recommended",
+            "advisory"
+          ]
+        },
+        "label": {
+          "$ref": "#/definitions/text"
+        },
+        "from": {
+          "const": "facts"
+        },
+        "fact": {
+          "$ref": "#/definitions/id"
+        },
+        "bounds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/valueBound"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "equals": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "from",
+        "fact"
+      ],
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "equals",
+          "bounds"
+        ]
+      }
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "op": {
+          "const": "review"
+        },
+        "owner": {
+          "$ref": "#/definitions/id"
+        },
+        "source": {
+          "$ref": "#/definitions/id"
+        },
+        "when": {
+          "$ref": "#/definitions/guard"
+        },
+        "phase": {
+          "enum": [
+            "declaration",
+            "enrolment",
+            "scheduling",
+            "continuation",
+            "graduation"
+          ]
+        },
+        "strength": {
+          "enum": [
+            "required",
+            "recommended",
+            "advisory"
+          ]
+        },
+        "label": {
+          "$ref": "#/definitions/text"
+        },
+        "question": {
+          "$ref": "#/definitions/text"
+        },
+        "reviewer": {
+          "$ref": "#/definitions/text"
+        },
+        "evidence": {
+          "$ref": "#/definitions/text"
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "question",
+        "reviewer",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "rule": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/group"
+        },
+        {
+          "$ref": "#/definitions/select"
+        },
+        {
+          "$ref": "#/definitions/testBounds"
+        },
+        {
+          "$ref": "#/definitions/testFact"
+        },
+        {
+          "$ref": "#/definitions/review"
+        }
+      ]
+    },
+    "ownerType": {
+      "enum": [
+        "major",
+        "minor",
+        "option",
+        "specialization",
+        "diploma",
+        "certificate"
+      ]
+    },
+    "countAsOne": {
+      "type": "object",
+      "properties": {
+        "pair": {
+          "const": [
+            "major",
+            "associatedSpecialization"
+          ]
+        },
+        "when": {
+          "const": "listedInBoth"
+        },
+        "pairing": {
+          "const": "disjoint"
+        }
+      },
+      "required": [
+        "pair",
+        "when",
+        "pairing"
+      ],
+      "additionalProperties": false
+    },
+    "policy": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "disjoint"
+            },
+            "id": {
+              "$ref": "#/definitions/id"
+            },
+            "source": {
+              "$ref": "#/definitions/id"
+            },
+            "sets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ruleRef"
+              },
+              "minItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "sets"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "maxPlanUses"
+            },
+            "id": {
+              "$ref": "#/definitions/id"
+            },
+            "source": {
+              "$ref": "#/definitions/id"
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "ownerTypes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ownerType"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "countAsOne": {
+              "$ref": "#/definitions/countAsOne"
+            }
+          },
+          "required": [
+            "kind",
+            "max",
+            "ownerTypes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "uniqueUnits"
+            },
+            "id": {
+              "$ref": "#/definitions/id"
+            },
+            "source": {
+              "$ref": "#/definitions/id"
+            },
+            "owner": {
+              "$ref": "#/definitions/id"
+            },
+            "against": {
+              "const": "otherChargedPlanOwners"
+            },
+            "min": {
+              "$ref": "#/definitions/decimal"
+            }
+          },
+          "required": [
+            "kind",
+            "owner",
+            "against",
+            "min"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "allowOverlap"
+            },
+            "id": {
+              "$ref": "#/definitions/id"
+            },
+            "source": {
+              "$ref": "#/definitions/id"
+            },
+            "sets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ruleRef"
+              },
+              "minItems": 2,
+              "uniqueItems": true,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "kind",
+            "sets"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "scheduleStage": {
+      "type": "object",
+      "properties": {
+        "courseRules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ruleRef"
+          },
+          "uniqueItems": true
+        },
+        "approvedElectives": {
+          "$ref": "#/definitions/count"
+        }
+      },
+      "required": [
+        "courseRules",
+        "approvedElectives"
+      ],
+      "additionalProperties": false
+    },
+    "schedule": {
+      "type": "object",
+      "properties": {
+        "stages": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/definitions/stage"
+          },
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/definitions/scheduleStage"
+          }
+        },
+        "streams": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/stage"
+                },
+                {
+                  "const": "WT"
+                }
+              ]
+            },
+            "minItems": 1
+          }
+        },
+        "primaryStream": {
+          "type": "string",
+          "minLength": 1
+        },
+        "firstSeason": {
+          "enum": [
+            "fall",
+            "winter",
+            "spring",
+            "summer"
+          ]
+        },
+        "seasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "fall",
+              "winter",
+              "spring",
+              "summer"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "reducedLoadMovable": {
+          "$ref": "#/definitions/setRef"
+        }
+      },
+      "required": [
+        "stages",
+        "streams",
+        "primaryStream",
+        "firstSeason",
+        "seasons"
+      ],
+      "additionalProperties": false
+    },
+    "valueBound": {
+      "type": "object",
+      "properties": {
+        "measure": {
+          "enum": [
+            "value"
+          ]
+        },
+        "min": {
+          "$ref": "#/definitions/numberOrDecimal"
+        },
+        "max": {
+          "$ref": "#/definitions/numberOrDecimal"
+        }
+      },
+      "required": [
+        "measure"
+      ],
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "min"
+          ]
+        },
+        {
+          "required": [
+            "max"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,16 +1,245 @@
-# RFC · A degree rule language for UW Flow Plus
+# UW Flow Plus degree audit rule specification
 
-**Proposed for discussion · 5 December 2026**
+**Public draft for comment · Version 1 · 5 December 2026**
 
-Adopt a small, versioned JSON language for requirements. A plan author names the eligible evidence, describes what must be selected, and states where a selection may count again. The evaluator returns one **joint allocation** that a student or advisor can inspect. An advisor decision is a separate, scoped record. An agent can draft rules from the calendar and explain results. The same published rules, record and decisions must produce the same audit without an agent in the loop.
+## Abstract
 
-Software Engineering gives the shortest reason to do this. Take **PHYS 115, BIOL 110 and EARTH 270**. In both the 2024–25 and 2026–27 calendars, mechanics is covered, two of three additional science choices are covered, and EARTH 270 also covers sustainability. The student needs **one more eligible science choice**. In the older calendar PHYS 115 appears on both lists and its use for mechanics spends its science choice. In the newer calendar it is a required 2A alternative and has no eligibility for the science elective. A report that just says “physics already counted” loses that distinction. [2024–25 BSE](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog/archive/2024-2025#/programs/H1zle10Cs3) · [2026–27 BSE, edition-fixed record](https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3)
+This specification defines how to publish a Waterloo degree as JSON and how to decide whether a student record satisfies it. A rule author describes eligible evidence, the amount required, and permitted reuse. An evaluator supplies a *witness* — the assignment of actual credits and decisions that makes those requirements true together. A student can inspect that assignment or request an alternative. The final appendix contains the 2026–27 Bachelor of Software Engineering (BSE) and its four optional specializations in machine-readable form.
 
-**Decision requested.** Standardize eligibility, distinct credit and permitted sharing first. Pilot the language on the two BSE cohorts and the History BA with two minors below. Both a student-facing rule explanation and a validity check on its allocation should be prerequisites for reporting a requirement met. Academic approval of a particular student’s record remains with Waterloo.
+**Reading guide.** Start with §1 for a one-course example, §3 to write a package, and §§4–6 to implement an evaluator. §7 gives conformance cases. The appendices document the calendar source, the design evidence, and the complete BSE encoding.
 
-[Catalog survey](#what-was-indexed) · [Rule language](#the-proposed-language) · [Composition](#how-plans-compose) · [Worked models](#worked-models) · [Individual decisions](#personal-decisions-and-manual-rules) · [Validation](#what-the-examples-establish)
+[Package form](#3-package-form-normative) · [Rule semantics](#4-rule-semantics-normative) · [Composition](#5-combining-rules-and-programs-normative) · [Kuali source](#appendix-a-waterloo-and-kuali-source-provenance-informative) · [Complete BSE](#appendix-c-complete-software-engineering-package-informative)
 
-## What was indexed
+## 1. Reading a degree audit (informative)
+
+Suppose the record contains **PHYS 115, BIOL 110 and EARTH 270**, all passed. In 2026–27 the BSE counts PHYS 115 toward its required 2A mechanics choice. BIOL 110 and EARTH 270 fill two of three natural-science elective slots. EARTH 270 also satisfies sustainability. **One science choice is still due.** Adding BIOL 130 alone earns course credit. Adding its required lab as well fills that last science slot. The same lecture without its lab can qualify for a free half-unit elective if that slot is open. [2026–27 BSE calendar record](https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3)
+
+| Question | Answer for EARTH 270 | Where it belongs |
+| --- | --- | --- |
+| Is the course eligible? | It appears on the science and sustainability lists. | Published course sets |
+| Where was it applied? | One science choice and a sustainability qualification. | The allocation witness |
+| What did it earn? | One 0.50-unit award. | Student credit ledger |
+| What if an advisor reduces the requirement? | A decision can change this student's science minimum. The trace still identifies two science courses. | Personal decision record |
+
+In 2024–25, the mechanics courses were on the science lists and the degree required three *additional* choices after mechanics. The record above has the same deficit under both editions. Its explanation changes from “already used for mechanics” in the older edition to “outside this elective list” in the newer one. [2024–25 BSE calendar record](https://uwaterloocm.kuali.co/api/v1/catalog/program/657084224811c0001ce0fd94/H1zle10Cs3)
+
+## 2. Scope, terminology and conformance (normative)
+
+The format applies to degree, faculty, major, joint major, minor, option and specialization requirements. The evaluator answers questions about supplied records and proposed plans. An advising system may transport student evidence and decisions in its existing record format. This specification standardizes the package JSON and the meaning of the evidence and results supplied to the evaluator. The university determines a student's official standing and award. Sections 2–7 define conformance. The word **SHALL** denotes a requirement, **SHOULD** a recommendation, and **MAY** permission. These conventions follow the publication style of NIST SP 800-63-4. This document is a UW Flow Plus proposal. [NIST requirements notation](https://pages.nist.gov/800-63-4/sp800-63/introduction/)
+
+| Term | Meaning |
+| --- | --- |
+| **Package** | An edition-specific rule tree with an identity, course sets, counting policies and sources. A package revision is immutable after release. |
+| **Attempt** | One course occurrence on a student's record, including a failure, withdrawal, repeat or transfer. Term, topic, result, grade basis and origin belong to the occurrence. |
+| **Award** | A distinct earned credit or recorded completion with an identity. A zero-unit seminar can supply completion evidence. Cross-listed display codes can identify the same award. A repeatable topics course can produce distinct awards. |
+| **Owner and claim** | An owner is a counted plan. A claim associates an award with an owner and rule. An allocation can include several claims on one award while recording its earned units once. |
+| **Witness** | Active rule branches, their selected awards and designations, bound values, evidence for facts, and any decisions used. The same witness SHALL satisfy all jointly active constraints used to assert a pass. |
+| **Fact** | A typed observation with a source, subject and effective date or term. Examples include declared specialization, recorded work-term credit and an official term average. Absence of data is unknown unless the input is explicitly complete for that fact. |
+
+A conforming **publisher** SHALL issue structurally valid packages with pinned source references. A conforming **evaluator** SHALL validate references and apply the semantics below. A consuming **planner** SHALL identify whether its result uses completed work, enrolled work, or a hypothetical plan. A search timeout or unverified manual clause SHALL remain visible when it affects the result.
+
+## 3. Package form (normative)
+
+The exchange format is UTF-8 JSON with case-sensitive names. Object member order has no meaning. A publisher SHALL use unique object keys and rule IDs. The default phase is graduation and the default strength is required. A child inherits phase, strength and owner from its nearest ancestor unless it declares its own. Recommended or advisory nodes appear as guidance and cannot by themselves block an award. The companion JSON Schema gives the permitted keys, value types, enumerations and recursive forms. Cross-references, catalog identity and academic semantics require the additional checks in §§4–7. [Package schema](degree-rule-language.schema.json)
+
+| Part | Author's question | Representation |
+| --- | --- | --- |
+| Identity | Which rule set is this? | `schema` identifies the language, `id` the package, `version` its revision, `edition` the calendar, `scope` the applicability, and `owner` the default counting plan. |
+| Provenance | Which published clause supports this? | `sources` maps local keys to source records. A `source` at package or rule level binds the clause. A rule inherits its nearest source. |
+| Eligibility | Which choices could supply evidence? | `sets` maps local names to values or finite set expressions. `$name` refers to a set within the package. An award can be eligible for several sets. |
+| Obligations | What must be true together? | `root` is one rule. Its nested `children` carry the degree structure. A rule ID identifies the obligation through edits to titles or wording. |
+| Composition | Where may an award be used again? | `policies` contains allocation restrictions. A distinct `owner` and a factual activation condition attach an optional plan. |
+| Coverage and supporting data | Which phases and exceptions can the package assess? | `coverage` states its scope. Supporting schedule, fact and source metadata have the shapes specified in the schema. A mandatory unresolved clause requires an explicit `review` or fact-dependent rule. |
+
+A minimal course-choice package is shown below. It is a teaching example using three real course codes and one actual calendar clause. Each field in the rule body has the same meaning in the complete program.
+
+```json
+{
+  "schema": 1, "id": "example/mechanics", "version": 1, "edition": "2026-27",
+  "scope": "BSE mechanics choice", "owner": "bse", "coverage": "slice",
+  "sources": {"plan": {"url": "https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3", "revision": "68d2d6343ff99cd867d0d60a", "fields": ["requiredCoursesTermByTerm"]}},
+  "source": "plan", "sets": {"mechanics": ["ECE 105", "PHYS 115", "PHYS 121"]},
+  "root": {"id": "mechanics", "op": "select", "from": "$mechanics", "bounds": [{"measure": "items", "min": 1, "max": 1}]},
+  "policies": []
+}
+```
+
+**Identifiers and references.** `$` refers to eligibility data. `@` refers to evidence already selected in the joint witness. An unprefixed course code in a literal set names a catalog designation. Names are package-local. When composing separately authored packages, the loader SHALL qualify local IDs and references with the package identity and pinned revision. The same package reached twice SHALL resolve once. Portfolio metadata SHALL bind each qualified owner to its plan type and, for a specialization, its associated major. A declaration is three-valued: a complete list can establish absence, while an incomplete list may leave applicability unknown. Unknown references, cycles in set expressions or rule observations, duplicate qualified IDs, and inconsistent bounds SHALL be rejected before the affected package is used. An evaluator SHALL preserve a distinction between an invalid package and incomplete student evidence. Numeric endpoints SHALL satisfy `min ≤ max`. A bundle’s explicit contributing members SHALL be drawn from its consumed or supporting members. Every fact, guard, source and schedule reference SHALL resolve. An integer `need` cannot exceed the number of declared children.
+
+### Field reference
+
+Names and course codes are case-sensitive. The package, rule, selector and policy objects have a closed set of fields. Maps accept author-defined identifiers for facts, sources, sets and streams. Annotations carry explanatory strings or dictionaries of strings and have no evaluation effect.
+
+| Object | Required fields | Optional fields and interpretation |
+| --- | --- | --- |
+| Package | `schema` (integer `1`), `id`, `version` (positive integer), `edition`, `scope`, `owner`, `coverage`, `sources`, `sets`, `root`, `policies` | `source` supplies an inherited source key. `facts` maps evidence keys to their definitions. `schedule` describes the stage template used by scheduling checks. `annotations` supplies human-readable context. `coverage` is `slice` or `program`. |
+| Source | `url`, `revision`, `fields` | `headings` narrows a field to particular headings. `sha256` records a lowercase, 64-digit digest of captured source bytes. Every bound `source` must resolve to an entry. |
+| Any rule | `id`, `op` and its operation’s fields | `owner`, `source`, `phase`, `strength`, `when`, `label`. `phase` is declaration, enrolment, scheduling, continuation or graduation. `strength` is required, recommended or advisory. A guard is `{"fact":"key","equals":true}` or another explicit scalar comparison. Missing evidence yields an unknown guard. |
+| Set expression | A nonempty array of course designations or bundles, a `$set` reference, or one operator | `union` and `intersection` take ≥2 expressions. `difference` takes two in order. `subjectIn` tests catalog subjects. `catalogUnits` takes one inclusive `min`, `max` or `eq` exact decimal string. |
+| Bundle | `consume`, `unitsFrom` | `consume` is a nonempty list of course designations. Optional `requires` lists supporting courses that must be present. `unitsFrom` is `consume` or an explicit nonempty subset of the bundle members. One occurrence yields one item. |
+| Filter (`where`) | One or more tests or a Boolean operator | `in` / `notIn` take `$set`. `facultyIn`, `subjectIn`, `institutionIn` take strings, and `levelIn` takes integer level bands (e.g. `[200,300,400]`). `gradeMin`, `stageAtLeast`, `stageBefore` refer to the same evidence. Tests on one object are conjunctive. `and`, `or` take ≥2 filters and `not` takes one. |
+| Bound | `measure`, at least one of `min` and `max` | Each endpoint is inclusive. `items`, `distinctSubjects` and `distinctFaculties` take nonnegative integers. `units` takes an exact nonnegative decimal string. A bound may filter its selection with `where`. One consistent designation applies in every bound on that selection. |
+| `test` on `facts` | `from:"facts"`, `fact` | A Boolean test compares the recorded value with `equals` (default `true`). A numeric test uses `bounds` with scalar `measure:"value"` in the fact’s documented units. `equals` and numeric `bounds` are mutually exclusive. An absent declaration is evidence of false only when the supplied portfolio is known complete. |
+| Policy | `kind` and kind-specific fields | `disjoint.sets` names ≥2 distinct `@rules`. `allowOverlap.sets` names exactly two. `maxPlanUses` has `max`, `ownerTypes` and an optional `countAsOne` pairing. `uniqueUnits` has `owner`, `against:"otherChargedPlanOwners"` and a decimal `min`. Optional `id` and `source` apply to all four. An overlap permission relaxes within-owner exclusivity for the named pair only. |
+| Schedule | `stages`, `streams`, `primaryStream`, `firstSeason`, `seasons` | Each stage specifies `courseRules` and an `approvedElectives` count. Each stream lists successive stages or `WT` work-term opportunities. `reducedLoadMovable` optionally names a `$set`. The BSE binds this data through its schedule fact/review. A work opportunity does not prove credited work. |
+
+
+## 4. Rule semantics (normative)
+
+| Form | Fields specific to the form | Semantics and example |
+| --- | --- | --- |
+| `group` | `need`, `children` | `"all"` requires every applicable child. An integer *k* requires at least *k* distinct child branches in one witness. `need: 1` expresses alternatives. Choosing two science subject families means completing the selected families' child requirements. Two courses in one family still constitute one branch. |
+| `select` | `from`, `bounds`, optional `where` | Choose whole eligible awards or bundles, apply all bounds to that selection, and record the selected identities. The source for `select` is a set reference. One named course is a single-element set. Four electives from a list are one selection with a four-item bound. |
+| `test` | `from`, and a bound or named fact | Evaluate a condition on the indicated population. A numeric test over the transcript observes that population. A course witnessing a qualification such as sustainability SHALL identify the supporting award and its owner. Observation adds no units. |
+| `review` | `question`, `reviewer`, `evidence` | Expose a source-backed question that requires a decision. The result is unresolved until the stated evidence resolves the question for this student. A review can be one branch of a choice, as with an approved project alternative. |
+
+**Selection.** Each bound supplies a `measure` and at least one inclusive endpoint, `min` or `max`. Equality uses the same value at both endpoints. A `where` on a bound filters the *same* selected items. Thus a four-course AI selection may require a Mathematics course and an Engineering course among those four. `items` counts choices, `units` sums distinct contributing award units, and a distinct-value measure counts the designated attribute on the selected evidence. A minimum permits surplus work. An upper limit on *applied* lab credit does not invalidate a transcript containing an extra lab. `distinctSubjects` and `distinctFaculties` count different designations on the same witness. Fixed-precision decimal quantities SHALL use exact arithmetic at the source precision. Preserve a weight such as 0.13 at its recorded precision.
+
+**Sets and bundles.** Literal sets, union, intersection and difference operate over the edition's eligible course identities. Course designations, issuing institution, subject, faculty, level and unit weight are distinct attributes. For cross-listed courses, resolve identity before enforcing exclusivity. Retain the designation used for a faculty or discipline test. One selection SHALL use a single consistent designation for a given award unless the published clause specifies a different classification. A bundle's `consume` members reserve their awarded identities together and constitute one choice. Supporting `requires` members establish an eligibility condition. `unitsFrom` specifies which members contribute units locally. Earned units on the transcript stay intact. For example, a BSE lecture and compulsory lab fill one choice. In Knowledge Integration a lab may be needed to qualify a lecture while only the lecture contributes breadth units.
+
+**Populations.** An earned `select` ranges over award occurrences in the record, mapped to their eligible catalog choices. A matching course in the catalog without an earned occurrence contributes zero. `allAwarded` is the set of distinct awarded identities, including recorded zero-unit completions. `degreeApplied` is the set credited to the degree under its exclusions. It can contain recognized additional academic credit beyond the named course slots. Its identity and units derive from the degree ledger. `attemptHistory` retains grade-bearing attempts, including repeats and failures where the applicable averaging policy calls for them. `facts` denotes institutional or scenario observations. `@rule` denotes the selected evidence of an active rule. A group exposes the union of its active selected descendants. A bundle stays one item in this union. Repeated identical choices count once. For a distinct-item bound that spans overlapping choices, the tally SHALL admit only choices with disjoint consuming award IDs in the same proof. Applied units are deduplicated by award ID. Observing an ancestor that depends on the rule creates an invalid cycle. A test over a cumulative average SHALL use the published averaging policy or an official recorded average. An elective subset cannot stand in for that population.
+
+**Applicability.** `when` gates a rule on a known fact. False makes the rule inapplicable and releases its claims. Unknown produces conditional outcomes wherever assuming true or false changes a result. In an all-group, a false optional specialization contributes no obligations. A positive *k*-of group needs *k* eligible branches. A review attached only to an unused alternative does not block a proven ordinary choice. The evaluator SHALL distinguish graduation requirements, declaration, enrolment, continuation and scheduling. An already-earned course may satisfy an award rule even when a new registration for that course would require permission.
+
+### 4.1. Following one rule from source to result
+
+The BSE requires one of CS 480 and CS 485 for the Artificial Intelligence Specialization. It also permits both course codes in a separate four-course selection. A publisher expresses this as two `select` children under `group(all)`. The one-course selection can take CS 480 while the four-course selection takes CS 485. The default consumption rule prevents either award filling both selections. The four-course node places both faculty minima on its own `bounds` array. Mathematics coursework used elsewhere in the specialization cannot supply that minimum. [SE Artificial Intelligence Specialization](https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/SkzggyARjh)
+
+The following fragments illustrate the rule forms. The complete definitions of their source lists and facts are in the final appendix.
+
+```json
+{"id":"example/four","op":"select","from":"$spec-ai-advanced","bounds":[
+  {"measure":"items","min":4,"max":4},
+  {"measure":"items","min":1,"where":{"facultyIn":["Mathematics"]}},
+  {"measure":"items","min":1,"where":{"facultyIn":["Engineering"]}}
+]}
+```
+
+```json
+{"id":"example/sustainability","op":"test","from":"allAwarded","where":{"in":"$sustainability"},"bounds":[{"measure":"items","min":1}],"witness":"oneQualification"}
+```
+
+```json
+{"id":"example/topic","op":"review","question":"Does this particular CS 497 topic qualify in place of CS 492?","reviewer":"Software Engineering academic advisor","evidence":"Course topic and documented determination for this attempt."}
+```
+
+The second fragment explains how EARTH 270 can qualify for sustainability even after its science selection. `oneQualification` chooses one eligible award as evidence. A plain test of units or facts observes its entire population and creates no new course claim. The third fragment belongs inside a possible CS 497 branch. If the student qualifies with CS 492, that branch needs no decision.
+
+## 5. Combining rules and programs (normative)
+
+**COMP-1 · Composition.** Determine the home degree, declared or proposed plans, edition for each plan, and applicable institutional/faculty policies. Evaluate host eligibility and prohibited combinations first. Combine their active roots in one all-group. A plan with two minors has three distinct owners. Solve their claims together. Unknown eligibility for the combination SHALL qualify any result that assumes it is permitted.
+
+**COMP-2 · Consumption.** By default, direct consuming selections under one owner require distinct awards, including consumed bundle members. A `disjoint` policy can identify the selections explicitly. Nested observations of a selected pool create no new consuming slots. An `allowOverlap` policy permits reuse between its two named selections. Each selection must independently accept the award. An explicit disjoint restriction remains binding. Across owners, permitted reuse remains subject to plan-use caps and unique-unit floors. The degree-unit total always deduplicates earned award IDs. A parent that needs a summary of the children's work SHALL observe those allocations.
+
+**COMP-3 · Counting owners.** A `maxPlanUses` policy limits the number of counted academic plans using an award. Several roles in one plan charge its owner once. Apply `countAsOne` only to qualifying evidenced uses in the specified plans. Each claim can participate in at most one reduction unless the source explicitly permits a larger grouping. A major and its associated specialization sharing a listed requirement can therefore leave room for one further plan under Waterloo's two-plan policy. Two broadly available elective slots do not establish that exception. The edition determines which credential types count and what faculty exceptions apply. [Waterloo counting policy, 2026–27](https://uwaterloocm.kuali.co/api/v1/catalog/policy/67e557ed6ed2fe2bd3a38956/BkBW5tFVT) · [Math-specific examples](https://uwaterloo.ca/math/graduating-multiple-credentials)
+
+**COMP-4 · Unique work.** `uniqueUnits` sums a plan’s applied units whose award IDs have no qualifying use by any other owner named by the policy. Evaluate uniqueness on the underlying claims before applying any compression for a plan-use cap. In the worked Sociology/Legal Studies example, each minor needs eight half-unit courses, four of which must be unique. Twelve distinct awards can succeed with four shared. Eleven can fill the two individual course distributions yet violate both unique-unit floors. [Department guidance](https://uwaterloo.ca/sociology-and-legal-studies/undergraduate/faq)
+
+**COMP-5 · Specialization and replacement.** An additive specialization introduces a gated subtree and a new owner. A published specialization that explicitly waives a host requirement SHALL gate the host clause in the published package for that combination. A stricter total on the same degree is a test of the same applied credits. A 21.0-unit degree with a 2.5-unit specialization does not imply 23.5 units. A publisher SHALL resolve conflicting replacements or expose the outstanding jurisdiction question for review. Personal exceptions use §6. [CS Bioinformatics specialization](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/MATH-Computer-Sci-Bioinformatics-Spec.html) · [Health Research specialization](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/HEA-Health-Research-Specialization1.html)
+
+The following policy array illustrates the 2023–24 two-minor case. `otherChargedPlanOwners` is evaluated across the student’s whole active portfolio. The source is the university counting rule and the two published minor clauses. [University rule](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/Acad-Regs-Counting-of-Courses.html) · [Sociology Minor](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/ARTS-Sociology-Minor.html) · [Legal Studies Minor](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/ARTS-Legal-Studies-Minor.html)
+
+```json
+[
+  {"kind": "maxPlanUses", "id": "uw/counting@2023-24", "max": 2,
+   "ownerTypes": ["major", "minor", "option", "specialization", "diploma"],
+   "countAsOne": {"pair": ["major", "associatedSpecialization"], "when": "listedInBoth", "pairing": "disjoint"}},
+  {"kind": "uniqueUnits", "owner": "arts/sociology-minor", "against": "otherChargedPlanOwners", "min": "2.00"},
+  {"kind": "uniqueUnits", "owner": "arts/legal-studies-minor", "against": "otherChargedPlanOwners", "min": "2.00"}
+]
+```
+
+## 6. Personal decisions and evaluator outputs (normative)
+
+A decision record SHALL identify the student, exact package revision, target rule or policy, action and payload, authority, evidence reference, effective date or term, status and provenance. A confirmed evaluation may apply an approved, applicable decision whose authority has been verified. A personal assumption belongs in an explicitly labeled what-if result. A baseline evaluation SHALL be available with no personal decisions. Store supersession and revocation history. Material changes to the target or conflicting active decisions require review.
+
+| Action | Required payload and effect |
+| --- | --- |
+| `allowEvidence` | Identifies a particular award or attempt and eligible target. Adds one candidate for that target. The ordinary grade, total-unit and reuse constraints continue to apply. |
+| `adjustBound` | Identifies the bound, endpoint, published value and approved value. A reduction from three science choices to two can satisfy the science obligation while leaving the 12-elective floor in force. |
+| `waive` | Identifies the excused obligation. Keep it visible as satisfied by exception. No fictitious credit enters the ledger. |
+| `allowShare` | Identifies an award, named claims and the specific sharing restriction relaxed. All claims still require eligibility. |
+| `attest` | Identifies the fact or review outcome, its effective scope and the evidence accepted by the named authority. |
+
+This synthetic decision changes a lower bound in the appendix package. A real confirmed decision also needs a verifiable issuer identity and evidence.
+
+```json
+{
+  "decisionId": "example-ruling-17", "student": "example-student",
+  "package": "bse@2026-27.r1", "target": "elective/science",
+  "action": "adjustBound", "bound": "items.min", "from": 3, "to": 2,
+  "status": "approved", "issuer": "example-authorized-director", "authorityRole": "Software Engineering Director",
+  "evidenceRef": "example-decision-record", "recordedOn": "2026-11-12",
+  "effectiveFrom": "2026-11-12", "reason": "Individual reduction of one science choice"
+}
+```
+
+**EVAL-1 · Select the view.** Bind the catalog, package revisions, evidence snapshot, active plans and decisions. Evaluate earned work separately from enrolled and hypothetical evidence. A planned grade or work term may support a conditional forecast. Only the earned view may report earned completion.
+
+**EVAL-2 · Solve.** Generate candidate assignments and solve one joint feasibility problem, respecting selectors, bundles and reuse. An evaluator MAY use matching, exhaustive search or integer constraints. A successful result SHALL provide a checkable witness. A solver reporting that it did not find a completion before its limit SHALL mark its result inconclusive. For partial progress, preserve all hard accounting restrictions and report the lower bounds left short in a single feasible allocation. Reordering transcript rows SHALL preserve feasibility. Use stable identities to break display ties.
+
+**EVAL-3 · Explain.** Report rule ID and phase, status, actual/required measure, evidence IDs, child branches, decisions, source, and a reason for a failed or conditional claim. Distinguish `met`, `short`, `needsEvidence`, `needsReview`, `inapplicable` and `inconclusive`. Flag decisions and projected evidence separately. A parent can expose both a known shortfall and an unresolved review. A complete witness proves `met`. On complete inputs, joint infeasibility proves `short`. Unknown data or an unresolved review that could change the answer SHALL prevent a definitive adverse finding for that missing evidence. Trace sharing in both directions, from the rule to the award and from the award to every rule using it.
+
+## 7. Conformance cases (normative)
+
+An implementation claiming these features SHALL produce the stated outcome. Tests of a slice assume unrelated requirements are satisfied. A full-award result remains conditional on any material unverified institutional fact.
+
+| ID | Input or mutation | Required outcome |
+| --- | --- | --- |
+| C01 | BSE 2026–27, PHYS 115 + BIOL 110 + EARTH 270 | Mechanics 1/1. Additional science 2/3. Sustainability met. 1.50 units earned. |
+| C02 | Add BIOL 130 to C01, then add BIOL 130L | First record remains at 2/3 science. Second reaches 3/3. The complete pair is one selection and 0.75 earned units. |
+| C03 | Add standalone BIOL 130 to a record whose specific elective categories are full and which has one 0.50 free slot | The lecture may fill the free slot without the lab. It supplies no science choice on its own. |
+| C04 | Apply a verified decision reducing the C01 science minimum to two | Baseline 2/3, confirmed 2/2 by exception. Degree units remain 1.50. |
+| C05 | A credited course appears under two cross-listed codes | Resolve both to one award. It cannot fill two disjoint selections. A separately earned topic repeat uses its own award ID. |
+| C06 | A course requiring 60% has a missing mark, then a recorded 59 | Initially `needsEvidence`, then short if the record is complete and no alternative qualifies. An approved exception has a visible decision trace. |
+| C07 | Two eight-course minors share five half-unit courses and each has three unique half-unit courses | Check the exclusive floors across both minors. Individual passes are insufficient. |
+| C08 | No specialization declared, then AI declared with CS 480 selected in its one-of pair | With none declared, its subtree is inapplicable. With AI active, CS 480 cannot fill a second slot in the four-course AI selection. |
+| C09 | An applicable project review is unresolved, or the solver times out | Emit `needsReview` or `inconclusive`, respectively, for the affected result. Neither condition is proof of completion. |
+
+## Appendix A. Waterloo and Kuali source provenance (informative)
+
+**Kuali is the publishing system behind Waterloo’s Undergraduate Studies Academic Calendar.** Waterloo uses Kuali Curriculum Management to route curriculum proposals through its approval workflows. Kuali Catalog publishes the resulting programs, courses and regulations. The Office of the Registrar identifies the calendar as the official public statement of requirements and publishes an annual edition effective September 1. The default website can switch to the upcoming edition in April, months before its rules take effect. Use the edition applicable to each student's plan. [University of Waterloo, calendar publication and archives](https://uwaterloo.ca/academic-calendar-curriculum-management-resources/curriculum-management/undergraduate-studies-academic-calendar) · [Waterloo’s description of Kuali CM](https://uwaterloo.ca/academic-calendar-curriculum-management-resources/kuali-cm)
+
+### Finding the published BSE record
+
+The prototype already named a calendar ID and linked to the Software Engineering program. We verified both independently from Waterloo’s published pages. In the calendar, opening the program produces a link ending in `#/programs/H1zle10Cs3`. Viewing the source of the Waterloo host page reveals the Kuali tenant in `window.subdomain` and the selected catalog in `window.catalogId`. The page loads its calendar application from that tenant. Kuali’s support documentation explains how to combine the item type, catalog ID and PID to identify the version displayed. [Prototype source note](https://github.com/Flow-Plus/prototype/blob/c06a910cace1dfd35bc382903a7c2ef4f1fff43f/prototype/webflow-style/README.md) · [Waterloo’s link conventions](https://uwaterloo.ca/academic-calendar-curriculum-management-resources/blog/tip-month-formatting-and-links-calendar) · [Kuali’s record verification procedure](https://kuali-ccm.zendesk.com/hc/en-us/articles/37486826047003-How-can-I-verify-which-version-of-an-item-program-course-specialization-policy-experience-is-currently-displayed-in-the-catalog)
+
+A reader can repeat the following checks with `curl`, `rg`, `jq` and `shasum`. The first two commands show the published configuration. The third independently finds the BSE in the selected catalog’s program index. The last commands fetch and fingerprint the exact body under review. If the default page now identifies a later catalog, select 2026–27 in Waterloo’s archives to repeat the historical check.
+
+```sh
+calendar=https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog
+curl -fsSL "$calendar" | rg -o "window\.(subdomain|catalogId) = '[^']+'"
+curl -fsSL "$calendar/archive/2024-2025" | rg -o "window\.(subdomain|catalogId) = '[^']+'"
+source_api=https://uwaterloocm.kuali.co/api/v1/catalog
+edition_id=67e557ed6ed2fe2bd3a38956
+curl -fsSL "$source_api/programs/$edition_id" | jq '.[] | select(.code == "H-Software Engineering") | {title,pid,id}'
+curl -fsSL "$source_api/program/$edition_id/H1zle10Cs3" -o bse-2026-27.json
+jq '{pid,id,dateStart,catalogActivationDate}' bse-2026-27.json
+shasum -a 256 bse-2026-27.json
+```
+
+| Published edition | Catalog ID | BSE PID | Displayed record `id` | `catalogActivationDate` | `dateStart` |
+| --- | --- | --- | --- | --- | --- |
+| [2024–25](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog/archive/2024-2025#/programs/H1zle10Cs3) | `657084224811c0001ce0fd94` | `H1zle10Cs3` | `6613f3f753b28f5b2b24c6af` | 2024-04-02 | 2024-09-01 |
+| [2026–27](https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3) | `67e557ed6ed2fe2bd3a38956` | `H1zle10Cs3` | `68d2d6343ff99cd867d0d60a` | 2026-04-02 | 2026-09-02 |
+
+The PID identifies the catalog item across these editions. The returned `id` identifies the particular record displayed. Activation controls publication in Kuali. `dateStart` identifies the effective start recorded for the curriculum item. The two BSE responses demonstrate why the program URL, the edition, the record version and the student’s effective plan term each deserve their own field. On 5 December 2026 the SHA-256 of the 2026–27 BSE response bytes was `c257f7f89d13c9f0ca48e8884656e2cf20c5d25773618178541b9dcb9c18868b`. This digest lets another reader check byte identity. An HTML-formatting change can produce a different digest with the same academic meaning. [2024–25 source record](https://uwaterloocm.kuali.co/api/v1/catalog/program/657084224811c0001ce0fd94/H1zle10Cs3) · [Kuali’s explanation of activation and effective dates](https://kuali.zendesk.com/hc/en-us/articles/42701469475611-Addenda)
+
+### What users of the data can rely on
+
+| Question | Evidence and boundary |
+| --- | --- |
+| Who owns the academic rule? | Waterloo’s published calendar provides the rule for the applicable edition. The record’s `courseListsNew`, `requiredCoursesTermByTerm` and `additionalConstraints` fields contain rendered HTML with headings, anchors, nested choices and prose. In BSE, the course list names BIOL 130 and 130L. The separate constraints field supplies the condition that makes the pair one science choice. The conversion into executable JSON is Flow’s interpretation and can be checked against those particular fields. [BSE source](https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3) · [Waterloo’s requirements authoring guide](https://uwaterloo.ca/academic-calendar-curriculum-management-resources/kuali-cm/building-rules/how-build-plan-requirement-lists) |
+| Is the HTTP interface supported? | Kuali classifies the catalog API as a UI implementation interface. Its support article explicitly excludes the interface from the Production SLA and gives no backward-compatibility guarantee. The read operations above succeeded without credentials on the observation date. Paths, field names, rendering and availability can change. A failed fetch or unexpected response makes an update incomplete. The last reviewed package can retain its original as-of date. [Kuali support statement](https://kuali-ccm.zendesk.com/hc/en-us/articles/37486826047003-How-can-I-verify-which-version-of-an-item-program-course-specialization-policy-experience-is-currently-displayed-in-the-catalog) |
+| Can an edition change after publication? | Yes. Waterloo publishes addenda. In the 2026–27 catalog, an April 8 amendment to the Diploma in Future Cities paused new entrants and directed students already pursuing it to seek guidance before winter 2027. The program’s addenda identify `specialNotice` as the changed field. On the observation date the BSE program’s own addenda returned an empty array. Its linked policy and course records have separate histories. Pin and compare every source that affects the package. [Waterloo’s addenda guide](https://uwaterloo.ca/the-centre/academics/academics-undergraduate-students/how-navigate-academic-calendar) · [Future Cities amendment](https://uwaterloocm.kuali.co/api/v1/catalog/addenda/programs/67e557ed6ed2fe2bd3a38956/BJokJCAih) · [BSE amendment history](https://uwaterloocm.kuali.co/api/v1/catalog/addenda/programs/67e557ed6ed2fe2bd3a38956/H1zle10Cs3) |
+| What establishes a student's progress? | The calendar supplies eligibility and policy. A transcript supplies student-specific attempts, awarded units, grades and recorded standing. A term schedule supplies evidence of offerings. An individual approval needs its own decision record. A course’s presence in an edition alone establishes none of those facts for a student. [Waterloo on transcripts](https://uwaterloo.ca/the-centre/quest/quest-help/how-do-i-view-my-unofficial-transcript) · [Waterloo course enrolment](https://uwaterloo.ca/the-centre/academics/academics-undergraduate-students/registering-courses/dropadd-period) |
+| What usage rights were found? | Waterloo’s site notice describes the University’s ownership, conditions for noncommercial references and where to request other uses. Its separately operated Open Data API has its own registration and dataset documentation. No calendar-specific open redistribution licence was identified in the cited catalog materials. HTTP access and an Open Data API key establish different things from permission to republish calendar text. [Waterloo copyright notice](https://uwaterloo.ca/copyright) · [Waterloo Open Data API](https://uwaterloo.ca/api/) |
+
+A reviewable extraction keeps the edition, source URL, PID, displayed record ID, retrieval date, digest and field or heading for each source. Comparing a later capture clause by clause distinguishes a changed academic rule from changed markup. A changed, missing or unrecognized clause stays unresolved until a reviewer can connect it to an encoded rule or a manual requirement.
+
+## Appendix B. Design evidence and worked programs (informative)
+
+### B.1. Catalog survey
 
 I compared the public **2024–25 and 2026–27 undergraduate course indexes** and inspected overlapping rules across all six faculties. The indexes contain **4,777 distinct catalog codes** across the two editions. The branch’s 2026 course snapshot has precisely the same code set as the published 2026–27 index. The older examples below deliberately use the dated 2023–24 archive where the plan, faculty and university clauses can be cited together. Each model carries its own edition. A course inventory measures the range of inputs. Accuracy on degree audits requires reviewed clauses and student cases.
 
@@ -23,128 +252,20 @@ I compared the public **2024–25 and 2026–27 undergraduate course indexes** a
 | Credit identities in the 2026 prototype snapshot | 4,344 codes map to 3,908 distinct stored credit IDs. 830 codes belong to 394 multi-code IDs. BIOL 462, EARTH 444 and GEOG 402 share one. | Permit matching through an alias. Preserve the designation used to meet a subject or faculty condition. |
 | Weights in that snapshot | 91 zero-unit rows, 206 at 0.25, 3,887 at 0.50. Examples include BME 400 at 0.13, NE 102 at 0.15, AE 100 at 0.75 and ARCH 192 at 1.50. | Keep units exact, count courses separately, and allow zero-unit completion evidence. A quarter-unit integer scale would lose data. |
 
-To reproduce the inventory, count unique `__catalogCourseId` and `subjectCode.name` in each public course index. For the plan inventory group by `undergraduateCredentialType.name`. For the credit comparison group the prototype JSON’s entries by column 3 (credit ID) and column 2 (unit weight). A student’s record establishes credit earned, and the applicable plan establishes eligibility. [2024–25 course index](https://uwaterloocm.kuali.co/api/v1/catalog/courses/657084224811c0001ce0fd94) · [2026–27 course index](https://uwaterloocm.kuali.co/api/v1/catalog/courses/67e557ed6ed2fe2bd3a38956) · [2026–27 plan index](https://uwaterloocm.kuali.co/api/v1/catalog/programs/67e557ed6ed2fe2bd3a38956) · [Prototype credit snapshot](https://github.com/trinity-y/uwflow-course-planner-prototype/blob/c06a910cace1dfd35bc382903a7c2ef4f1fff43f/prototype/webflow-style/calendar-courses-2026.json)
+To reproduce the inventory, count unique `__catalogCourseId` and `subjectCode.name` in each public course index. For the plan inventory group by `undergraduateCredentialType.name`. For the credit comparison group the prototype JSON’s entries by column 3 (credit ID) and column 2 (unit weight). A student’s record establishes credit earned, and the applicable plan establishes eligibility. [2024–25 course index](https://uwaterloocm.kuali.co/api/v1/catalog/courses/657084224811c0001ce0fd94) · [2026–27 course index](https://uwaterloocm.kuali.co/api/v1/catalog/courses/67e557ed6ed2fe2bd3a38956) · [2026–27 plan index](https://uwaterloocm.kuali.co/api/v1/catalog/programs/67e557ed6ed2fe2bd3a38956) · [Prototype credit snapshot](https://github.com/Flow-Plus/prototype/blob/c06a910cace1dfd35bc382903a7c2ef4f1fff43f/prototype/webflow-style/calendar-courses-2026.json)
 
-## What to keep from existing systems
+### B.2. Alternatives considered
 
 | Approach | Where it works | What happens on the difficult cases |
 | --- | --- | --- |
-| Keep the prototype’s JSON lists and program-specific functions | The elective matcher can move a course between slots. The option search enforces list quotas together. The planner already distinguishes repeat attempts and can show a matched lecture/lab pair. | The Psychology minor, Science unit caps and Engineering option each need their own evaluation path. Appending rule arrays cannot express a shared-credit limit across independent minors. A disabled rule disappears from the completion denominator. [Degree evaluator](https://github.com/trinity-y/uwflow-course-planner-prototype/blob/c06a910cace1dfd35bc382903a7c2ef4f1fff43f/prototype/webflow-style/degree.mjs) · [Unit evaluator](https://github.com/trinity-y/uwflow-course-planner-prototype/blob/c06a910cace1dfd35bc382903a7c2ef4f1fff43f/prototype/webflow-style/unit-audit.mjs) · [Plan composition](https://github.com/trinity-y/uwflow-course-planner-prototype/blob/c06a910cace1dfd35bc382903a7c2ef4f1fff43f/prototype/webflow-style/curricula.mjs) |
+| Keep the prototype’s JSON lists and program-specific functions | The elective matcher can move a course between slots. The option search enforces list quotas together. The planner already distinguishes repeat attempts and can show a matched lecture/lab pair. | The Psychology minor, Science unit caps and Engineering option each need their own evaluation path. Appending rule arrays cannot express a shared-credit limit across independent minors. A disabled rule disappears from the completion denominator. [Degree evaluator](https://github.com/Flow-Plus/prototype/blob/c06a910cace1dfd35bc382903a7c2ef4f1fff43f/prototype/webflow-style/degree.mjs) · [Unit evaluator](https://github.com/Flow-Plus/prototype/blob/c06a910cace1dfd35bc382903a7c2ef4f1fff43f/prototype/webflow-style/unit-audit.mjs) · [Plan composition](https://github.com/Flow-Plus/prototype/blob/c06a910cace1dfd35bc382903a7c2ef4f1fff43f/prototype/webflow-style/curricula.mjs) |
 | Adopt an existing plan language | Waterloo CS already documents nested “N of,” courses from a set, units from a set, milestones, averages and scoped reuse. Its report shows both the matched requirement and the transcript entry. St. Olaf’s DegreePath also separates a machine-readable plan from a student record. | Evaluate importing reviewed definitions where available. An adapter still needs to establish calendar identity, award units, joint feasibility, individual decisions and program coverage. Waterloo’s public documentation demonstrates the semantics and interface, not coverage for all faculties. [Waterloo CS language](https://cs.uwaterloo.ca/~cs-oat/degreeAudit/advisors/plandefs/reqs/index.html) · [Course reuse](https://cs.uwaterloo.ca/~cs-oat/degreeAudit/advisors/plandefs/reuse/index.html) · [CS audit output](https://cs.uwaterloo.ca/~cs-oat/degreeAudit/advisors/understanding/index.html) · [DegreePath](https://github.com/degreepath/auditor) |
 | Interpret published calendar trees or prose directly | Waterloo already publishes structured choices, lists and term-by-term requirements through Kuali. Reusing those headings, IDs and links reduces transcription. | Meaning also lives in additional constraints, faculty rules and prose. A flat BSE list contains both BIOL 130 and its lab. Giving an agent that list and asking for a count throws away the pair. Use generated drafts with clause-level review. [Waterloo’s Kuali authoring guide](https://uwaterloo.ca/academic-calendar-curriculum-management-resources/kuali-cm/building-rules/how-build-plan-requirement-lists) |
 | Publish a typed rule tree and compile the allocation | The author writes a list or a condition once. Matching, exact search and future solver backends can share an output contract. A reviewer can test a plan without writing code. | Requires a curated credit catalog, a policy on sharing, and small solved examples. A general-purpose expression or arbitrary JavaScript hook would move the maintenance burden back onto plan authors. Use an explicit review item when the meaning cannot be made precise. |
 
 PeopleSoft Academic Advisement provides a useful design comparison. It distinguishes verifying course information from recording a use, and supports restrictions on sharing between requirement groups. The proposed JSON keeps the publication format independent of the evaluation backend. [Oracle Academic Advisement](https://docs.oracle.com/en/applications/peoplesoft/campus-solutions/9.2.038/academic-advisement/setting-academic-requirements.html)
 
-## The proposed language
-
-The audit consumes four independently versioned inputs. **Catalog** records describe courses, aliases, levels, owners, units and known bundle relationships. **Policy packages** describe university, faculty, degree and plan requirements. **A student record** contains attempts, awarded credit, grades, term/standing, transfers, milestones and declared or hypothetical plans. **Decisions** describe exceptions that apply to this student. Keep evidence dates as well as effective dates. A 2026 declaration can use a different calendar from the student's original degree, and a course taken earlier keeps the units the transcript actually awarded. [Waterloo CS calendar selection examples](https://cs.uwaterloo.ca/checklists)
-
-Every published package carries `id`, `version`, `schema`, `edition`, `scope`, `sources`, `root` and an explicit coverage status. IDs such as `history/regions` stay stable across editorial wording changes. A source binding names the edition, URL, field/heading and clause, plus the retrieved revision or content digest. Rules can inherit a source binding and narrow it at a child. A `phase` distinguishes declaration, continuation, enrolment and graduation. A `strength` distinguishes a required condition, a sequence recommendation and an advisory expectation. Preserve those distinctions in the output. Bundles, lists, policy references and inherited packages resolve to immutable versions before evaluation. A declared plan, a proposed plan and an approved substitution are three separate facts.
-
-### Four rule forms
-
-| JSON `op` | Contract | Why it earns a place |
-| --- | --- | --- |
-| `group` | `need` is `"all"` or the minimum number of distinct child branches. A witness names the active children. `need: 1` gives alternatives. | Honours Science wants two of four *subject sets*. Four chemistry courses do not satisfy two branches. |
-| `select` | Choose whole eligible items from `from`. A selection is named by its `id`, belongs to a counting `owner` and carries `bounds`. Each bound has a measure and `min` and/or `max`. Whole real credits enter the award ledger only once. | Express a single required code, three options, 0.5–1.0 units, distinct fields, or “at least two from this same selection.” A cap limits what can be applied. Extra completed courses can remain surplus. |
-| `test` | Verify a bound or a fact on a specified population without reserving another course. Populations include an earlier selection, the union of selections, credited degree work, or the applicable attempt history. A named-course test that supplies plan evidence still records which plan used it. | A selected science course may prove sustainability, an upper-level credit contributes to the degree total, and a failing attempt may affect an average. Each has a different population. |
-| `review` | Carry the source clause, question, authorized reviewer, required evidence and affected scope. An unresolved mandatory leaf yields `needs review`. A decision can resolve one instance. | Faculty-approved topics, unspecified equivalents and discretionary exceptions still appear in the audit, including what the student can do about them. |
-
-A rule inherits `owner` from its package. Direct selections within an owner are disjoint by default. A child check on its parent’s selected courses observes the parent assignment. Any other within-plan reuse needs an explicit policy between the named roles. Across plans the applicable counting policies govern reuse. Reject overlapping owners or unresolved counting policies at publication when the semantics are ambiguous.
-
-Use a closed vocabulary of **selectors** for named course/alias sets, subject, catalog level, component, approved topic, teaching institution, grade basis, stage and term. Combine them by intersection, union and difference. A package can import a published list as a named set. Give **measures** explicit units: `items` counts distinct selected choices, `units` sums exact decimal credited units, `distinct(field)` measures diversity, and `average(policy)` names the population, weighting, exclusions and rounding policy. Numeric grades with missing inputs yield unknown. Count a cross-listed item under one chosen subject in a diversity test unless the policy explicitly permits multiple designations. Calendar-facing aliases and substitutions have different scopes.
-
-`bounds` may filter the same selected set to express a subminimum or cap. A range, finite choice of subjects, course milestone or unique-unit floor needs no extra rule form. Declarative relationship policies constrain the allocation: `disjoint` for sibling selections, `maxPlanUses` for a single credit, `uniqueUnits` for a plan, and a scoped `countAsOne` for a permitted pair of uses. A `requires`/`excludes` manifest governs combinations of plans. `when` guards select active variants using known facts such as co-op status or declaration edition. If the guard is unknown and the branches differ, show the conditional outcomes. Finite enumerations and named, reviewed facts cover the examples here. A new predicate needs a real clause, a defined input and a distinguishing test case before inclusion.
-
-Use `attemptHistory` for records including failures, `allAwarded` for all distinct recognized credits, and `degreeApplied` for the witness applied to a particular award. A cumulative average on attempts and a count on applied credits can therefore disagree legitimately. An existential qualification test records only its chosen supporting awards as plan uses. A transcript statistic, degree total or expressly exempt breadth observation consumes no additional credential use. Classify each evidence role in the package.
-
-A **bundle** is one selectable item with required members. Its `consume` list reserves the indicated awarded credits in a disjoint group. Its `requires` list checks qualifying evidence without reserving it. Its unit measure declares the contributing members. A supporting member can be an observed prerequisite or a credential claim as specified by its role. Reservation within a selection and charging a credential use are independent. Thus a BSE lecture plus lab fills one *item* and both courses earn their actual degree units. A KI breadth choice can require a passed lab while only the lecture supplies breadth units. Never merge their transcript entries or derive every lab pairing from the suffix `L`.
-
-### One encoded slice
-
-Here is a self-contained rule package slice for the 2024–25 science example. `@` names a selection, `$` a reviewed set. In this fixture the item sets contain just the shown courses. Release data would bind the entire published lists. `oneQualification` records one eligible award as the proof, charging the owner once even if that owner already selected it for science. In the full plan sustainability ranges over all eligible elective allocations or another eligible sustainability course, including courses outside science.
-
-```json
-{
-  "schema": 1, "id": "bse/science-example", "version": 1, "edition": "2024-25",
-  "scope": "BSE graduation", "coverage": "slice", "owner": "bse",
-  "sources": {"science": {"url": "https://uwaterloocm.kuali.co/api/v1/catalog/program/657084224811c0001ce0fd94/H1zle10Cs3", "revision": "6613f3f753b28f5b2b24c6af", "fields": ["courseListsNew", "additionalConstraints"], "headings": ["Natural Science List", "Additional Requirements"]}},
-  "source": "science",
-  "sets": {
-    "mechanics": ["ECE 105", "PHYS 115", "PHYS 121"],
-    "additions": {"union": ["$mechanics", ["BIOL 110", "EARTH 270", {"consume": ["BIOL 130", "BIOL 130L"], "unitsFrom": "consume"}]]},
-    "sustainable": ["EARTH 270"]
-  },
-  "root": {"op": "group", "need": "all", "children": [
-    {"id": "mechanics", "op": "select", "from": "$mechanics", "bounds": [{"measure": "items", "min": 1, "max": 1}]},
-    {"id": "other", "op": "select", "from": "$additions", "bounds": [{"measure": "items", "min": 3, "max": 3}]},
-    {"id": "sustainability", "op": "test", "from": "allAwarded", "where": {"in": "$sustainable"}, "bounds": [{"measure": "items", "min": 1}], "witness": "oneQualification"}
-  ]},
-  "policies": [{"kind": "disjoint", "sets": ["@mechanics", "@other"]}]
-}
-```
-
-For the 2026–27 package, move the mechanics obligation to the 2A core choice, bind `other` to the new three-lecture list, and remove mechanics from that list. Keep the 12-elective audit independent of the 21.50-unit total. The newer calendar counts four technical electives, the older three. Both require five credited work terms. PD requirements change from five courses to four. The 60% communication course must precede enrolment in 3A. A suggested term, a deadline and a signed exception have different effects. [2024–25 BSE record](https://uwaterloocm.kuali.co/api/v1/catalog/program/657084224811c0001ce0fd94/H1zle10Cs3) · [2026–27 BSE record](https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3)
-
-## How the evaluator decides
-
-1. **Resolve jurisdiction and edition.** Start from the student's home faculty, degree, plan declarations, stream and applicable dates. Import the university and faculty packages once. Check plan eligibility and prohibited combinations. Apply an expressly published plan variant, such as a specialization waiving a base requirement. Two variants that replace the same rule incompatibly require review. A more recent calendar or a more specific label alone never silently takes precedence.
-2. **Normalize evidence.** Keep an attempt ID, term, course ID and displayed code, topic, institution, status, awarded units, grade and grade basis. Link aliases to a credit identity in the relevant edition. An ordinary retake can generate several grade records and one credit. A repeatable topics course can generate multiple independently awarded credits. An unspecified transfer can support degree units while its departmental equivalency is unknown. Normalize recognized facts before producing candidate assignments.
-3. **Build candidates.** Evaluate the selectors and bundle prerequisites for each active rule. Keep both the candidate and the reason for acceptance, exclusion or uncertainty. A broad selector on a free elective can accept a course even when a narrower science selector needs a lab. Project named planned courses into a separate run. Transcript incompleteness and planned grades are explicit inputs.
-4. **Solve one allocation.** For each eligible `(credit or bundle, rule)` there is a yes/no assignment. If a bundle is selected, all its required members must be present. For each disjoint family and credit, the sum of its consuming assignments is at most one. A plan use is the union of qualifying roles within that plan. A credit is exclusive to a minor when the minor uses it and no other counted plan uses it. Evaluate the exclusive-unit floors and limits on distinct plan uses on this **same** allocation. Apply a whole-course unit sum once per credited award ID. The resulting witness names the courses assigned to every leaf, the permitted reuse and the surviving deficits.
-5. **Report the strength of the result.** A feasible complete witness proves coverage on that evidence. An exhaustive failure on complete known inputs proves a shortfall. For partial records, evaluate with known evidence and separately with admissible unknowns. If unknown information could change the answer, identify that information. For an `all` group, show a proven deficit and a pending review side by side. For a one-of group, a proven qualifying branch suffices. A timeout with no witness is inconclusive. Keep earned, enrolled and planned views separately queryable. A planned pass never supplies an earned grade.
-
-A minimum in units is a threshold. Indivisible courses totaling 7.75 can clear a 7.5-unit minimum. Report the actual total, target and surplus. Reserve upper bounds for explicit caps and exact selections. Never split a credit to rescue an allocation unless the relevant policy authorizes a partial amount.
-
-Seek a fully feasible allocation before optimizing a partial one. Among partial witnesses, preserve hard accounting and compatibility policies, show unsatisfied bounds with their native units, and use a documented deterministic priority for display, for example named mandatory courses before broad elective slots, then stable IDs. To explain a near miss, allow deficits against lower bounds, then report them as unsatisfied. Keep bundle integrity, caps and sharing prohibitions hard. A near miss is a *single attainable allocation*. Independently maximizing each leaf can produce a screen of green checks for an impossible degree. If equally good allocations offer different next courses, show the alternative, or answer a pinned “use this course here” what-if. Distinguish proven impossibility of the complete plan from the particular leaf a display tie-break leaves open.
-
-**Implementation trade-off.** Direct sums and tests need no search. Use bipartite matching for equal-sized, independent elective slots as the prototype does. For connected groups involving shared bundles, exclusive units across minors or alternative tracks, solve the whole connected component by bounded exact search or an integer constraint solver. A verified witness is sufficient for a pass regardless of backend. A fast greedy answer can seed the search. Separate components only after checking alias, bundle, parent-selection and cross-plan edges. Cache catalog expansion by edition and rule version, and recompute affected components on a changed grade or decision. Benchmark the two-minor case and worst-case option combinations before choosing a solver dependency. CP-SAT, for example, requires integer coefficients and distinguishes feasible, optimal, infeasible and unknown results. Scale decimal units without rounding away catalog precision. [OR-Tools CP-SAT](https://developers.google.com/optimization/cp/cp_solver)
-
-### What gets stored for one award
-
-For example, the student record might contain the following entry and the audit might return these uses. The award ID is a student-specific occurrence. `catalogCode` can resolve to several printed aliases, while the recorded code and term remain available to an advisor. A cross-listed duplicate display row can point to the same award ID.
-
-```json
-{
-  "attempt": {"id": "t17", "catalogCode": "EARTH 270", "term": "2026-fall", "status": "passed", "grade": 78, "awardId": "a17", "awardedUnits": "0.50", "institution": "Waterloo"},
-  "allocation": {"awardId": "a17", "claims": [
-    {"owner": "bse", "rule": "other", "role": "selected"},
-    {"owner": "bse", "rule": "sustainability", "role": "qualification"}
-  ], "countedPlanUses": 1, "degreeUnits": "0.50"}
-}
-```
-
-## How plans compose
-
-Adding a minor adds its requirements to a common audit. It also changes the allocation problem. Run these four tests in order.
-
-| Question | Rule and Waterloo example |
-| --- | --- |
-| **Can these plans be held together?** | Apply host guards, cardinalities and named exclusions. The 2023–24 Bioinformatics Option is open to Honours BSc students in Science and conflicts with the Computing Minor. Two completed checklists cannot make that pair awardable. In the same edition, an eligible Math student adding an Arts major follows Arts *plan* rules without inheriting the BA degree rules. The reverse direction of a joint major can have different eligibility. Where the calendar directs a decision, show “combination needs confirmation.” [Invalid credential combinations](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/Acad-Regs-Invalid-Credential-Combinations.html) · [Arts joint plans](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/ARTS-Available-Arts-Academic-Plans.html) |
-| **Does the overlay change a base requirement?** | Most overlays contribute children to `group(all)`. The CS Bioinformatics Specialization explicitly waives elective breadth and depth. Its published manifest replaces those specific base obligations for the eligible BCS/BMath(CS) variant. Health Research instead retains the host degree and raises the degree floor from 20.0 to 21.0. Counting its 2.5-unit selection as 2.5 extra degree units would overstate the total. [CS specialization](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/MATH-Computer-Sci-Bioinformatics-Spec.html) · [Health Research](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/HEA-Health-Research-Specialization1.html) |
-| **Which uses count as distinct credentials?** | The 2023–24 university rule ordinarily caps a course at two counted credentials and treats a requirement listed in both the major and its associated specialization as one use. The 2026–27 rule explicitly includes certificates. Implement the list of plan types and qualifications in the edition’s policy. Credential accounting applies to the actual uses. Counting an earned course in a degree total does not automatically consume a credential use. Math faculty guidance exempts List A in its stated context, e.g. MATH 137, and singles out MATH 237/247 and 239/249 for different treatment. Require evidence of the applicable faculty exception. [2023–24 counting rule](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/Acad-Regs-Counting-of-Courses.html) · [2026–27 counting rule](https://uwaterloocm.kuali.co/api/v1/catalog/policy/67e557ed6ed2fe2bd3a38956/BkBW5tFVT) · [Math faculty guidance](https://uwaterloo.ca/math/graduating-multiple-credentials) |
-| **Is there enough unique work in each plan?** | In 2023–24 Sociology and Legal Studies each require 2.0 minor units unique to that minor. Check against *all* counted plans. Four half-unit courses can be shared in the eight-course example. A fifth breaks the floor despite each course being used at most twice. BA breadth may use SOC 101 while both minors also use it under the department’s explicit guidance. [Sociology minor](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/ARTS-Sociology-Minor.html) · [Legal Studies minor](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/ARTS-Legal-Studies-Minor.html) · [Department’s worked counting guidance](https://uwaterloo.ca/sociology-and-legal-studies/undergraduate/faq) |
-
-A scope error can also make degree progress *too strict*. In Knowledge Integration’s advising example, the BKI and its Collaborative Design Specialization use INTEG 120 as one count. Its STS specialization uses the same course as the second. INTEG 220/PHIL 290 can serve BKI plus STS as one count and the Philosophy Minor as the second. Apply `countAsOne` to the **specific evidenced roles on that credit**. Within one credit, each claim can participate in at most one such pair unless a source authorizes a larger group. Use the uncollapsed roles to check a minor’s uniqueness against the plans named by its policy. Globally merging the major and every specialization would erase the second use of INTEG 120. [Knowledge Integration advising example](https://uwaterloo.ca/knowledge-integration/current-undergraduates/resources-services/frequently-asked-questions-current-ki-students)
-
-For example, these are the policy records the 2023–24 two-minor composition would load. The source bindings are the counting rule and minor clauses linked in the table. `otherChargedPlanOwners` means every other owner with an actual qualifying claim on that award, excluding observations such as BA breadth under this policy. `listedInBoth` requires source-backed membership in the qualifying requirement of each plan.
-
-```json
-[
-  {"kind": "maxPlanUses", "id": "uw/counting@2023-24", "max": 2,
-   "ownerTypes": ["major", "minor", "option", "specialization", "diploma"],
-   "countAsOne": {"pair": ["major", "associatedSpecialization"], "when": "listedInBoth", "pairing": "disjoint"}},
-  {"kind": "uniqueUnits", "owner": "arts/sociology-minor", "against": "otherChargedPlanOwners", "min": "2.00"},
-  {"kind": "uniqueUnits", "owner": "arts/legal-studies-minor", "against": "otherChargedPlanOwners", "min": "2.00"}
-]
-```
-
-## Worked models
-
-Two degree models below follow the award from inherited rules to individual course evidence. The remaining cases are targeted encodings of the clauses that change the design. Named lists in these models refer to the cited **edition and clause**, including exclusions. A production package would freeze their contents and retain unreviewed clauses in its coverage manifest.
-
-### Arts · Honours History BA and two minors, 2023–24
+### B.3. Arts · Honours History BA and two minors, 2023–24
 
 Model a declared regular, first-degree Honours History student. The root conjoins the university common rules, the BA rules for the student's Arts entry edition, the History plan rules, and the two declared minor packages. Late major declarations may select a different edition from the BA. For this test, all components use 2023–24. [BA degree requirements](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/ARTS-BA-Degree-Requirements.html) · [Honours History](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/ARTS-Honours-History.html)
 
@@ -167,7 +288,7 @@ Model a declared regular, first-degree Honours History student. The root conjoin
 
 **Change two courses and keep the degree total.** Replace SOC 369J and LS 386 with the single cross-listed SOC 305/LS 305 and PHIL 240. The record still has 40 awards, 20.0 units and 14.5 senior units. Each minor has an eight-course witness alone. To satisfy their distributions together, five courses would have to be shared. Only 1.5 units would be unique to each minor. This record has eleven minor-eligible awards. The two minors jointly require at least twelve (`8 + 8 − 4`). Enumerating the allowed designations yielded one valid joint allocation in the original and zero after the change. This is a student-facing explanation of exactly what another eligible elective could fix. [Sociology catalog](https://ucalendar.uwaterloo.ca/2324/COURSE/course-SOC.html) · [Legal Studies catalog](https://ucalendar.uwaterloo.ca/2324/COURSE/course-LS.html) · [Departmental double-minor examples](https://uwaterloo.ca/sociology-and-legal-studies/undergraduate/faq)
 
-### Science · Regular Honours Science BSc, 2023–24
+### B.4. Science · Regular Honours Science BSc, 2023–24
 
 Build one award selection reaching 21.0 units. The following figures are required amounts, with upper limits where stated. Require ≥19.0 lecture units and allow ≤2.0 lab units toward the degree. Partition the selected credits into **12.0 Science + 0.5 communication + 1.0 Mathematics + 7.5 elective**. Communication is COMMST 193/ENGL 193. The Math set is ACTSC, AMATH, CO, CS, MATH, PMATH and STAT with CS 100 and MATH 103 excluded. The Science pool is BIOL, CHEM, EARTH, MNS, PHYS and SCI, excluding SCI 237, with ≤3.0 SCI units. Attach each exclusion to its own pool. [Honours Science, requirements and notes](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/SCI-Honours-Science5.html)
 
@@ -179,7 +300,7 @@ Build one award selection reaching 21.0 units. The following figures are require
 
 A passing allocation can use CHEM 120/123 and EARTH 121/122 with their four 0.25 labs, two more half-unit Science lectures, eight other 200+ lectures, six further non-SCI 300+ lectures and two further non-SCI 400-level lectures. ENGL 193, MATH 127/128 and 15 elective lectures finish the degree. That is 21.0 units, including 20.0 lectures. Assume all courses were taken at UW with grades of 75, the communication milestone is recorded, and the student has satisfactory standing. The remaining courses include no alternate first-year lecture track. Replace the two Earth labs with PHYS 111L/112L with all other courses fixed. The unit totals stay the same and the Earth lab requirement is open. The ordinary 60% cumulative overall and Science average thresholds govern **continuation**. Graduation requires an eligible standing, which rules out Conditional standing. Excess labs still enter the applicable averages. Inherit the university residency and numeric-grade checks, the Science communication milestone, and the faculty standing and transfer policies. A WHMIS lab-entry requirement belongs in enrolment checking. [Science standing](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/SCI-Academic-Standings.html) · [Science communication](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/SCI-Undergraduate-Communication-Requirement.html) · [Transfer by letter of permission](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/SCI-Degree-Requirements-Letter-of-Permission.html) · [WHMIS](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/SCI-Degree-Requirements-WHMIS.html)
 
-### Four more degree models
+### B.5. Other degree models
 
 | Plan and edition | What the rule tree would contain | A result that distinguishes correct behavior |
 | --- | --- | --- |
@@ -188,27 +309,9 @@ A passing allocation can use CHEM 120/123 and EARTH 121/122 with their four 0.25
 | **Computational Mathematics BMath, 2023–24** | Import degree Tables 1 and 2. Require ≥26 math courses. Select MATH 237/247, MATH 239/249, AMATH 242/CS 371, CS 230 and CS 234. Add two foundational selections with different subjects, two from the core list and four *additional* from the published extended/core list. Within the same four, require ≥2 subjects and ≥2 at the 400 level. Add a 1.5-unit concentration of three non-math courses in exactly one approved subject with ≥1 at levels 200–400. | BIOL 382 counts as AMATH for the four-course subject test. AMATH 382/BIOL 382 cannot generate two subjects or two credits. A former CS student can use the published CS 241-for-230 or 240-for-234 substitutions. Prior program membership is a dated eligibility fact. [Computational Mathematics clauses and notes](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/MATH-Computational-Mathematics-Degree-Requirements.html) |
 | **Software Engineering BSE, 2024–25 and 2026–27** | Import the cohort’s term-by-term core, selectable core alternatives, Engineering complementary studies A and C, technical lists, communication, natural science, sustainability, two 0.50 free choices, academic unit floor, co-op and promotion rules. Retain zero-unit seminars as obligations where prescribed. Separate phase checks from eventual completion. | PHYS 115 + BIOL 110 + EARTH 270 + BIOL 130 fills 1/1 mechanics, 2/3 additional science and sustainability. BIOL 130L completes the additional science block. The five transcript lines earn 2.25 units. The cross-list/overlap policy cannot create another 0.50. [2024–25 record](https://uwaterloocm.kuali.co/api/v1/catalog/program/657084224811c0001ce0fd94/H1zle10Cs3) · [2026–27 record](https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3) |
 
-### Options, specializations and a minor with a different grade policy
+### B.6. Additional plans
 
-This example encodes the **2023–24 Science Bioinformatics Option** course and average requirements in full. The compact notation expands `oneOf` to `select` with `items=1`, and `each` to one required selection per code. `sumSelected` is a `test` on the union of these selected awards. `requires` and `compatibility` are package metadata. This illustrates how an author can enter a small plan without seeing solver variables. [Bioinformatics Option](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/SCI-Bioinformatics-Option1.html) · [Invalid combinations](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/Acad-Regs-Invalid-Credential-Combinations.html)
-
-```json
-{
-  "id": "science/bioinformatics-option", "edition": "2023-24",
-  "requires": {"faculty": "Science", "degree": "BSc", "standingType": "Honours"},
-  "compatibility": "uw/invalid-combinations@2023-24",
-  "each": ["BIOL 266", "BIOL 365", "BIOL 465", "BIOL 469"],
-  "oneOf": [
-    ["CS 115", "CS 135"], ["CS 116", "CS 136"],
-    ["STAT 202", "STAT 221", "STAT 231"],
-    ["MATH 114", "MATH 127", "MATH 137", "PHYS 111"]
-  ],
-  "sumSelected": {"units": "4.00"},
-  "test": {"average": "cumulativeOverall", "min": 60}
-}
-```
-
-With an eligible host, the four BIOL courses, CS 115/116, STAT 202 and PHYS 111 give eight half-unit awards. A cumulative overall average of 59 fails the grade condition even if those eight grades average 75. Adding the Computing Minor triggers a combination failure before overlap is considered. Common university requirements still apply to the option.
+The 2023–24 Science Bioinformatics Option requires two CS choices (115/135 and 116/136), BIOL 266/365/465/469, one of STAT 202/221/231 and one of MATH 114/127/137 or PHYS 111. The eight selections supply 4.0 units. The 60% test observes the cumulative overall average. The option requires an Honours BSc host in Science and is incompatible with a Computing Minor. [Bioinformatics Option](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/SCI-Bioinformatics-Option1.html) · [Credential combinations](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/Acad-Regs-Invalid-Credential-Combinations.html)
 
 | Add-on, 2023–24 | Composition and evaluator contract |
 | --- | --- |
@@ -219,51 +322,43 @@ With an eligible host, the four BIOL courses, CS 115/116, STAT 202 and PHYS 111 
 | Arts **Digital and Public History Specialization** | Requires a History major, maximum one History specialization. Four of HIST 202, 203, 302, 303, 305. The 40-course History fixture has all five. It can supply a four-course witness when this specialization is selected, subject to the joint counting check. Unlisted exchange/special-topic work can be approved. [History specializations](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/ARTS-Specializations-in-History.html) |
 | Mathematics **Computer Science Minor** | For eligible Honours students require MATH 239 or 249 plus ≥4.25 CS units, including CS 136L and the published group minima. The 60% check uses all CS courses including repeated attempts. Selecting only the best passing courses overstates progress. Exclude students enrolled in Software Engineering, Computing and Financial Management, or another CS plan as specified by the minor. Enforcing the grade population and enforcing course identity are distinct operations. [Computer Science Minor](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/MATH-Computer-Science-Minor-2.html) |
 
-## Personal decisions and manual rules
-
-A student should be able to test “my advisor will accept this” immediately. Give the student a personal what-if view and retain the published result beside it. A student-entered note can link to a decision. Only an identified, verified authority changes the **confirmed** view. In a standalone planner without a verifiable approval channel, label an uploaded decision as student-reported. This keeps the tool useful without implying Waterloo has approved a proposed substitution.
-
-| Decision | Effect on this student's audit |
-| --- | --- |
-| `allowEvidence` | Adds one specific attempt or recognized credit as a candidate for one named rule. The ordinary capacity, award units, grade and all unrelated rules remain in force. A course-entry permission has a different target from a degree substitution. |
-| `adjustBound` or `waive` | Changes one dimension of one obligation, or records that the obligation is excused. An approved reduction from three science choices to two leaves a visible decision on that obligation. It supplies zero transcript units and cannot reduce a separate 12-elective or 21.50-unit requirement without an explicit decision on that requirement too. |
-| `allowShare` | Permits a specifically authorized extra use of one credit across named roles within the stated jurisdiction. Ordinary eligibility must still hold on both sides, or a separate eligibility decision must cover it. |
-| `attest` | Resolves a named `review` item or fact, such as approval of a specified capstone theme. It records who attested to what. A rejected or expired decision supplies no positive evidence. |
-
-A synthetic scoped decision could be stored as follows. References stand for authorized evidence held outside the rule data. Stable IDs, revision and validity checks prevent a decision from silently following a renamed or materially changed requirement.
-
-```json
-{
-  "decisionId": "example-ruling-17", "student": "example-student",
-  "package": "bse@2026-27.r1", "target": "science/additional",
-  "action": "adjustBound", "bound": "items.min", "from": 3, "to": 2,
-  "status": "approved", "authorityRole": "Software Engineering Director",
-  "evidenceRef": "example-decision-record", "recordedOn": "2026-11-12",
-  "effectiveFrom": "2026-11-12", "reason": "Individual reduction of one science choice"
-}
-```
-
-Apply only decisions in scope for the student, requirement, revision and effective term. Preserve who issued/verified the ruling and its date, reason, conditions, revocation and supersession chain. A pre-approval condition uses the actual approval date. Conflicting decisions with no explicit precedence yield review. Fresh calendar editions or materially changed targets require revalidation. For the opening record, the synthetic ruling yields **2/2 additional science, satisfied by exception** in the 2026–27 confirmed view. The baseline stays **2/3**. It would be misleading to show PHYS 115 as a third science elective. An ordinary request or personal pin leaves the confirmed result at 2/3.
-
-If the calendar requests a discretionary assessment, publish `review` with an outcome question, e.g. “Did the coordinator approve this project’s mechatronics theme?” If a clause has yet to be encoded, record its actual text reference and affected obligations with `reason: uncoveredClause`. Both survive in the report. The first is a student evidence gap. The second is a model coverage gap. A criterion on an unused alternative can stay unresolved without blocking a completed alternative. An unresolved mandatory clause prevents a whole-degree “met” conclusion.
-
-## What the examples establish
+### B.7. Prototype comparison
 
 | Check performed | Result and implication |
 | --- | --- |
-| **Published BSE rules vs the prototype.** Enumerate every subset of `[PHYS 115, BIOL 110, EARTH 270, BIOL 130, BIOL 130L]`. Evaluate all 32 records using `curriculumFor` and `evaluateDegree` for each cohort on the prototype revision linked above. Compare with an independent exhaustive assignment to one mechanics and three additional slots, requiring the lecture/lab pair and checking sustainability separately. Prefer a mechanics witness on equal partial counts. | **64 of 64** matched on mechanics, additional science and sustainability. Separately expanding the JSON slice in this RFC and enumerating its legal assignments reproduced all 32 expected 2024–25 results. Per cohort only one subset completes both science groups. The mechanics + two lecture example leaves the expected one-choice deficit. The original personal result remains undiagnosed without its transcript, calendar and overrides. |
-| **A concrete defect in both BSE cohorts.** Use PHYS 115, BIOL 110, EARTH 270, BIOL 150, CS 492, PSYCH 330, ENGL 109, CS 360, CS 365, ECE 313 and FR 255. For 2026–27 add CS 370 for the additional technical elective. Add standalone BIOL 130 as a free elective. Then replace it with CO 250. | With all specific categories filled, the prototype reports **11/12** approved electives with BIOL 130 and **12/12** with CO 250. Both are 0.50 courses. The BSE calendar permits either in the free slot. The science-local lab condition leaks into the elective-total fallback, which excludes components of listed pairs. Correct result in both cases is 12/12. A missing BIOL 130L still blocks a *science* claim by BIOL 130. [BSE additional constraints and graduation requirements](https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3) · [BIOL 130 lecture record](https://uwaterloocm.kuali.co/api/v1/catalog/course/67e557ed6ed2fe2bd3a38956/HyVTUKV7F3) |
+| **Published BSE rules vs the prototype.** Enumerate every subset of `[PHYS 115, BIOL 110, EARTH 270, BIOL 130, BIOL 130L]`. Evaluate all 32 records using `curriculumFor` and `evaluateDegree` for each cohort on the prototype revision linked above. Compare with an independent exhaustive assignment to one mechanics and three additional slots, requiring the lecture/lab pair and checking sustainability separately. Prefer a mechanics witness on equal partial counts. | **64 of 64** matched on mechanics, additional science and sustainability. Separately expanding the 2024–25 JSON fixture used in the initial RFC and enumerating its legal assignments reproduced all 32 expected 2024–25 results. Per cohort only one subset completes both science groups. The mechanics + two lecture example leaves the expected one-choice deficit. The original personal result remains undiagnosed without its transcript, calendar and overrides. |
+| **A concrete defect in both BSE cohorts.** For this allocation-only regression, use PHYS 115, BIOL 110, EARTH 270, BIOL 150, CS 492, PSYCH 330, ENGL 109, CS 360, CS 365, ECE 313 and FR 255. For 2026–27 add CS 370 for the additional technical elective. Add standalone BIOL 130 as a free elective. Then replace it with CO 250. | The fixture exercises award counting only. CS 360 and CS 365 are antirequisites. With all specific categories filled, the prototype reports **11/12** approved electives with BIOL 130 and **12/12** with CO 250. Both are 0.50 courses. The BSE calendar permits either in the free slot. The science-local lab condition leaks into the elective-total fallback, which excludes components of listed pairs. Correct result in both cases is 12/12. A missing BIOL 130L still blocks a *science* claim by BIOL 130. [BSE additional constraints and graduation requirements](https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3) · [BIOL 130 lecture record](https://uwaterloocm.kuali.co/api/v1/catalog/course/67e557ed6ed2fe2bd3a38956/HyVTUKV7F3) |
 | **History + two minors.** Enumerate each minor’s eight-course allocations on the two 40-course records, match all subject aliases by course ID, and check actual units exclusive to each minor across the joint assignment. | One joint allocation on the first, zero on the second. The positive and negative cases check both false failures and false passes. A per-minor-only test would accept both. |
 | **Health Sciences list overlap.** Test the two distinct slots with HLTH records `[458]`, `[458,303]`, `[303,458]`, `[303,344]`, `[461]`, `[458,461]` in 2023–24. | Outcomes in order are fail, pass, pass, fail, fail, pass. The two orderings of the same transcript must give the same result. Reassignment is necessary when the first match takes a versatile course. |
 
-A student-facing trace for the incomplete BSE example could read “Mechanics met by PHYS 115. Additional science 2/3, from BIOL 110 and EARTH 270. EARTH 270 also satisfies sustainability. BIOL 130 can fill the last science choice when BIOL 130L is passed.” Selecting PHYS 115 should explain its actual reason by edition: **already used in this group** (2024–25) or **outside this list** (2026–27). Clicking the trace should show the source clause, relevant attempts, the allocation, and any active decision. A generic “redundant” label is insufficient here.
 
-## Authoring, migration and decisions still open
+## Appendix C. Complete Software Engineering package (informative)
 
-- **Publish a coverage manifest.** Inventory graduation requirements, term requirements, notes, attached lists, promotions and inherited rules for the exact edition. Mark every relevant clause as encoded, evidence-dependent, discretionary, superseded by an identified variant, or awaiting encoding. A complete set of named course lists alone cannot establish coverage. Track reviewed clauses per package as the denominator. The catalog census and six-faculty examples do not justify a campus-wide automation percentage.
-- **Give the agent an authoring job.** Start from the structured calendar records, propose named sets and typed rules, attach clause-level provenance, and flag ambiguities. A maintainer compares the draft with notes, faculty regulations and addenda. Validate references, units, scope, policy conflicts, constraint cycles, empty selections and missing manual items. Reconcile new editions by rule ID. Review a corrected historic edition separately from a new cohort and from one student's ruling. [Calendar editions and addenda](https://uwaterloo.ca/the-centre/academics/academics-undergraduate-students/how-navigate-academic-calendar)
-- **Migrate in observable increments.** Adapt the existing BSE data to selectors and bundles, then implement consuming selections, observing tests and earned/projected outputs behind the existing audit interface. Dual-run the cohorts and explain every changed result, including the free-elective defect. Next add the two-minor allocation and plan compatibility. Introduce grade-history and conditional record facts with the Health and Science cases. Keep the scheduler as a client of the audit. Scheduling feasibility, course preference and graduation progress can then be tested independently.
-- **Make the result independently checkable.** Store the package revisions, evidence IDs, decisions, chosen branches, earned units, role assignments and bindings for every limit. Verify a returned witness against the rules again. Test aliases, whole bundles, repeats with different topics, CR/NCR, missing grades, cross-cohort definitions, reordered transcripts, pre-approval, revoked rulings and solver timeouts. A rule package should include a near miss as well as a passing record. Adding another course can lower a cumulative average, so a universal “more courses can only help” test is incorrect.
-- **Decide what needs an advisor pilot.** Ask an SE advisor to check the two calendar explanations and scoped waiver, an Arts advisor to review the combined History/minors record, and plan owners to identify the authoritative source for topic and project approvals. The six-faculty survey establishes representability for these cases. It does not establish agreement on every discretionary case. Capture disagreements as a source correction, a coverage gap or an individual decision. If a new institution-wide operator is needed, document the example that the existing four forms cannot express.
+**Edition and boundary.** This package represents the 2026–27 Honours BSE co-operative program and all four specializations listed by the program. Its course sets are embedded in the file. Subject-based lists reference catalog attributes so they can recognize eligible courses under their published definitions. The package also identifies the evidence needed from a student or an institution. Official standing, a work-term credit and the approval of an individual departure cannot be recovered from a list of course codes. A reader can see every such dependency under `facts` and every discretionary question under `review`. The previous edition in §1 is a comparison case. [Waterloo BSE program](https://uwaterloo.ca/academic-calendar/undergraduate-studies/catalog#/programs/H1zle10Cs3) · [Edition-specific source](https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3)
 
-The first release should answer three questions for each requirement. Which actual course meets it? What else may it count toward? What would the student still need if the allocation changed? The answer should remain inspectable at the level of a single credit, even when the student is combining several plans.
+| Source obligation | Where to find it in the encoding |
+| --- | --- |
+| Eight academic terms and two work/study streams | `core` contains 39 required course or choice selections, including seven zero-unit seminars. `schedule.stages` gives term placements and approved-elective counts of 0, 1, 0, 1, 1, 1, 4, 4 from 1A through 4B. `schedule.streams` contains both 8X and 8Y. Conditional review covers a stream switch and an adjusted load. |
+| Twelve approved electives | `electives` selects one each from Engineering complementary studies A and C, three science choices, four technical choices, one communication course and two free 0.50-unit courses. The technical selectors require stage 3A or later. Communication requires a mark of at least 60 before 3A. `degree/elective-count` checks the union of the choices. |
+| Course lists and exceptions | The three technical lists contain 26, 24 and 28 course codes. `$technical-any` admits the further two choices from their union. List C combines named courses and subject rules and removes List D, other exclusions and the BSE communication set. `$science-source-list` retains 67 published labels. `$science` expresses the 61 lecture choices and their associated labs. Six pairings are printed together in the program list. Five additional 0.25-unit companion labs are inferred from the labs’ course records and are identified separately. An unresolved relationship on a chosen lecture triggers review. |
+| Degree units, required PD, credited work and standing | `degree/units` tests 21.50 academic units. `sustainability` records an eligible witness. `work` contains the four required PD courses, five credited work terms and inherited co-op minima. `standing` and `inherited` carry the academic averages, Engineering standing, full-time study, residency, numeric-grade share, schedule and portfolio rules. The applicable academic authority supplies exceptional standing, transfer or scheduling determinations. |
+| Optional specializations | `spec/ai/root`, `spec/business/root`, `spec/art/root` and `spec/hci/root` have distinct owners and declaration guards. Their local course requirements, unit floors, choice groups and caps are encoded. The HCI technical list, for example, limits the use of several clusters even when their courses have distinct credit IDs. Each specialization is available only on the BSE host. The active portfolio also undergoes the university compatibility check. |
+
+The publisher compared the term rows, elective counts and course sets against the displayed calendar records, checked each source binding against its field names and revision, and validated the resulting package against the linked JSON Schema. The four specialization bodies were also checked on ten positive and negative course allocations. These are checks of the proposed encoding. Institutional approval of an individual audit is a separate event.
+
+### Worked base-degree allocation
+
+Choose the fixed courses in the eight term rows. For the four alternative selections choose PHYS 121 in 2A, CS 349 in 3B, SE 490 in 4A and SE 491 in 4B. Use these twelve electives:
+
+| Term | Additional selections |
+| --- | --- |
+| 1B | ENGL 109 (communication, assumed grade 75) |
+| 2B | BIOL 110 (science) |
+| 3A | BIOL 150 (science) |
+| 3B | SE 390 (free) |
+| 4A | EARTH 270 (science and sustainability), STV 100 (A), ECE 313 (technical list 2), CS 370 (technical list 1) |
+| 4B | CS 454 and CS 480 (additional technical), ECON 101 (C), FR 151 (free) |
+
+The 39 core or choice awards supply **15.50 units**. The twelve electives supply **6.00 more**, for **21.50**. Replace BIOL 150 with CO 250. The record still has 21.50 units and can fill only two of the three science slots. For the positive case, assume successful seminars and PD courses, qualifying numerical grades and residency, eligible standing, an approved schedule, five credited work terms including three standard, three accepted reports, and no declared specialization or individual exception. Without evidence for those institutional facts, the appropriate whole-program result identifies the outstanding evidence. This example checks degree allocation on completed work and makes no prediction of seat availability.
+
+**Complete machine-readable files.** [Software Engineering BSE, 2026–27, including all four specializations (JSON)](software-engineering-2026-27.rules.json) · [Degree rule package schema (JSON Schema draft-07)](degree-rule-language.schema.json)

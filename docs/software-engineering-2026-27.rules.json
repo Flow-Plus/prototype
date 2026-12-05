@@ -1,0 +1,3089 @@
+{
+  "schema": 1,
+  "id": "bse",
+  "version": 1,
+  "edition": "2026-27",
+  "scope": "Honours Bachelor of Software Engineering, co-operative",
+  "owner": "bse",
+  "coverage": "program",
+  "sources": {
+    "award": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3",
+      "revision": "68d2d6343ff99cd867d0d60a",
+      "fields": [
+        "graduationRequirements"
+      ],
+      "sha256": "c257f7f89d13c9f0ca48e8884656e2cf20c5d25773618178541b9dcb9c18868b"
+    },
+    "terms": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3",
+      "revision": "68d2d6343ff99cd867d0d60a",
+      "fields": [
+        "requiredCoursesTermByTerm"
+      ],
+      "sha256": "c257f7f89d13c9f0ca48e8884656e2cf20c5d25773618178541b9dcb9c18868b"
+    },
+    "lists": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3",
+      "revision": "68d2d6343ff99cd867d0d60a",
+      "fields": [
+        "courseListsNew"
+      ],
+      "sha256": "c257f7f89d13c9f0ca48e8884656e2cf20c5d25773618178541b9dcb9c18868b"
+    },
+    "constraints": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3",
+      "revision": "68d2d6343ff99cd867d0d60a",
+      "fields": [
+        "additionalConstraints"
+      ],
+      "sha256": "c257f7f89d13c9f0ca48e8884656e2cf20c5d25773618178541b9dcb9c18868b"
+    },
+    "study": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3",
+      "revision": "68d2d6343ff99cd867d0d60a",
+      "fields": [
+        "coOperativeRequirementsUndergraduate"
+      ],
+      "sha256": "c257f7f89d13c9f0ca48e8884656e2cf20c5d25773618178541b9dcb9c18868b"
+    },
+    "averages": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3",
+      "revision": "68d2d6343ff99cd867d0d60a",
+      "fields": [
+        "minimumAverageSRequired"
+      ],
+      "sha256": "c257f7f89d13c9f0ca48e8884656e2cf20c5d25773618178541b9dcb9c18868b"
+    },
+    "enhancements": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/H1zle10Cs3",
+      "revision": "68d2d6343ff99cd867d0d60a",
+      "fields": [
+        "detailsAndNotes"
+      ],
+      "sha256": "c257f7f89d13c9f0ca48e8884656e2cf20c5d25773618178541b9dcb9c18868b"
+    },
+    "cse": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/B1ligZqRn",
+      "revision": "689e42c75e3de158ebaa4da8",
+      "fields": [
+        "degreeRequirements",
+        "courseListsNew"
+      ],
+      "sha256": "8634365e718c442c3efa7fcaffc8ef2ba8f5fb1672cf7a3bbb9ab19e0e9e121b"
+    },
+    "coop": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/policy/67e557ed6ed2fe2bd3a38956/BykmdNB4p",
+      "revision": "69c6c75acc5a0741e438ea0b",
+      "fields": [
+        "body"
+      ],
+      "sha256": "d34331cd865d20d14d689c0dee287858fde1328a4cb814efb7f0de6a29b592a3"
+    },
+    "count": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/policy/67e557ed6ed2fe2bd3a38956/BkBW5tFVT",
+      "revision": "68f8e1396426a09043cee1d8",
+      "fields": [
+        "body"
+      ],
+      "sha256": "423187425a1d7387d4d0a6076427739b6574e530e8cb163f8d70ec1214c65981"
+    },
+    "res": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/policy/67e557ed6ed2fe2bd3a38956/S151BttEa",
+      "revision": "68f8df2c6426a09043cedd8f",
+      "fields": [
+        "body"
+      ],
+      "sha256": "2abfb218e470eb0c8ffb981d865167b655a53c175ceab5a216cb30864718037a"
+    },
+    "numeric": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/policy/67e557ed6ed2fe2bd3a38956/rJoPVKYNp",
+      "revision": "69cd29c9fac29d769b0f3ad6",
+      "fields": [
+        "body"
+      ],
+      "sha256": "897485f8b0244602a7a7294365fad4c8963e7f14075c5b1df2c9bfe0fb83d433"
+    },
+    "standing": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/policy/67e557ed6ed2fe2bd3a38956/HyLCpCs4a",
+      "revision": "69c6ca7acc5a0741e438f028",
+      "fields": [
+        "body"
+      ],
+      "sha256": "c814fc188d9a9f04ec16a28c2c49dffaff24b6263a7c716bc1cf879accb74ca0"
+    },
+    "combo": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/policy/67e557ed6ed2fe2bd3a38956/S17gweg46",
+      "revision": "69c2e1e0ab1860586dfe87aa",
+      "fields": [
+        "body"
+      ],
+      "sha256": "7181c09cb06daf717899b4c8136a0e930d9aab0d809e47c55c30030e5dabf59d"
+    },
+    "chem266l": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/course/67e557ed6ed2fe2bd3a38956/B1zsad4Xt2",
+      "revision": "65b1c10698f0444b3f100d53",
+      "fields": [
+        "description",
+        "corequisites",
+        "credits"
+      ],
+      "sha256": "33b388a107c6e157229d53f6f94a62613dbb9a089478b5b77bed7d5c979faa83"
+    },
+    "earth121l": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/course/67e557ed6ed2fe2bd3a38956/Syxz0O4mtn",
+      "revision": "65b7dc0e5a8cf788c98a57d0",
+      "fields": [
+        "description",
+        "corequisites",
+        "credits"
+      ],
+      "sha256": "1f249aa374fa63178e9d797e26f244e1d62371e3c419ce8bd31ceb8fc763dcd0"
+    },
+    "earth122l": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/course/67e557ed6ed2fe2bd3a38956/BkMC_NQK2",
+      "revision": "65b7dc3698f04445dc102d6a",
+      "fields": [
+        "description",
+        "corequisites",
+        "credits"
+      ],
+      "sha256": "d99628b952280f461cf68975044993d875958df1b18f748594659b93a2d51f84"
+    },
+    "phys122l": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/course/67e557ed6ed2fe2bd3a38956/B1gxeYN7Y2",
+      "revision": "698e22d6d0f48c3824fbe0bf",
+      "fields": [
+        "description",
+        "corequisites",
+        "credits"
+      ],
+      "sha256": "a8d89fe3c3a178dfc8602f298025c496a56d3508206804875d78c1507ca0f705"
+    },
+    "phys175l": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/course/67e557ed6ed2fe2bd3a38956/r1vcY4Xt2",
+      "revision": "666073798dfcdc0ed752c6f6",
+      "fields": [
+        "description",
+        "corequisites",
+        "credits"
+      ],
+      "sha256": "79de3b555bd28e95a18bd568b4ec386387f86f3c1b0feb4ffa307b3b699d1e2c"
+    },
+    "spec-ai": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/SkzggyARjh",
+      "revision": "67a21e551d8a39b379beac1e",
+      "fields": [
+        "courseRequirementsNoUnits",
+        "graduationRequirements",
+        "additionalConstraints",
+        "declarationRequirements",
+        "specializationIsAvailableForStudentsInTheFollowingMajorsRules"
+      ],
+      "sha256": "6777c6935d2f81b24b11add0b5805654cf01cb4e88eff3a9c5d6a3fc6d4e332f"
+    },
+    "spec-business": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/B1zex10Ri3",
+      "revision": "66e869e8fbd7ee664e8e145c",
+      "fields": [
+        "courseRequirementsNoUnits",
+        "courseListsNew",
+        "graduationRequirements",
+        "additionalConstraints",
+        "declarationRequirements",
+        "specializationIsAvailableForStudentsInTheFollowingMajorsRules"
+      ],
+      "sha256": "d14e56dc284b1e820c1d695b85b2f2df1fbf9fafc95944176b67e909ed5d1bb8"
+    },
+    "spec-art": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/HyxlJRCsn",
+      "revision": "6781738b452276fb6c2df9d5",
+      "fields": [
+        "courseRequirementsNoUnits",
+        "graduationRequirements",
+        "declarationRequirements",
+        "specializationIsAvailableForStudentsInTheFollowingMajorsRules"
+      ],
+      "sha256": "ffa4340e80cafde30d47a0f9959a32ccb62c35101505c3ea160307ad5199453d"
+    },
+    "spec-hci": {
+      "url": "https://uwaterloocm.kuali.co/api/v1/catalog/program/67e557ed6ed2fe2bd3a38956/Hk4leJARo3",
+      "revision": "67817485452276fb6c2dfe0a",
+      "fields": [
+        "courseRequirementsNoUnits",
+        "graduationRequirements",
+        "additionalConstraints",
+        "specializationIsAvailableForStudentsInTheFollowingMajorsRules"
+      ],
+      "sha256": "acb4c0b0fa6fe3261436f6436fd62f76a39bb625b3398d9bde7bda515470a01b"
+    }
+  },
+  "source": "award",
+  "sets": {
+    "cs-137": [
+      "CS 137"
+    ],
+    "che-102": [
+      "CHE 102"
+    ],
+    "math-115": [
+      "MATH 115"
+    ],
+    "math-117": [
+      "MATH 117"
+    ],
+    "math-135": [
+      "MATH 135"
+    ],
+    "se-101": [
+      "SE 101"
+    ],
+    "cs-138": [
+      "CS 138"
+    ],
+    "ece-124": [
+      "ECE 124"
+    ],
+    "ece-140": [
+      "ECE 140"
+    ],
+    "ece-192": [
+      "ECE 192"
+    ],
+    "math-119": [
+      "MATH 119"
+    ],
+    "se-102": [
+      "SE 102"
+    ],
+    "cs-241": [
+      "CS 241"
+    ],
+    "ece-222": [
+      "ECE 222"
+    ],
+    "se-201": [
+      "SE 201"
+    ],
+    "se-212": [
+      "SE 212"
+    ],
+    "stat-206": [
+      "STAT 206"
+    ],
+    "core-choice-2a": [
+      "ECE 105",
+      "PHYS 115",
+      "PHYS 121"
+    ],
+    "cs-240": [
+      "CS 240"
+    ],
+    "cs-247": [
+      "CS 247"
+    ],
+    "cs-348": [
+      "CS 348"
+    ],
+    "math-239": [
+      "MATH 239"
+    ],
+    "se-202": [
+      "SE 202"
+    ],
+    "cs-341": [
+      "CS 341"
+    ],
+    "math-213": [
+      "MATH 213"
+    ],
+    "se-301": [
+      "SE 301"
+    ],
+    "se-350": [
+      "SE 350"
+    ],
+    "se-464": [
+      "SE 464"
+    ],
+    "se-465": [
+      "SE 465"
+    ],
+    "cs-343": [
+      "CS 343"
+    ],
+    "ece-358": [
+      "ECE 358"
+    ],
+    "se-302": [
+      "SE 302"
+    ],
+    "se-380": [
+      "SE 380"
+    ],
+    "se-463": [
+      "SE 463"
+    ],
+    "core-choice-3b": [
+      "CS 349",
+      "CS 449",
+      "MSE 343"
+    ],
+    "se-401": [
+      "SE 401"
+    ],
+    "core-choice-4a": [
+      "GENE 403",
+      "SE 490"
+    ],
+    "se-402": [
+      "SE 402"
+    ],
+    "core-choice-4b": [
+      "GENE 404",
+      "SE 491"
+    ],
+    "communication": [
+      "COMMST 100",
+      "COMMST 223",
+      "EMLS 101",
+      "EMLS 102",
+      "EMLS 129",
+      "ENGL 109",
+      "ENGL 119",
+      "ENGL 129",
+      "ENGL 209",
+      "ENGL 210E"
+    ],
+    "technical-1": [
+      "AMATH 242",
+      "AMATH 449",
+      "CS 360",
+      "CS 365",
+      "CS 370",
+      "CS 371",
+      "CS 442",
+      "CS 444",
+      "CS 448",
+      "CS 450",
+      "CS 451",
+      "CS 452",
+      "CS 453",
+      "CS 454",
+      "CS 457",
+      "CS 459",
+      "CS 462",
+      "CS 466",
+      "CS 479",
+      "CS 480",
+      "CS 484",
+      "CS 485",
+      "CS 486",
+      "CS 487",
+      "CS 488",
+      "CS 489"
+    ],
+    "technical-2": [
+      "ECE 313",
+      "ECE 320",
+      "ECE 327",
+      "ECE 340",
+      "ECE 405A",
+      "ECE 405B",
+      "ECE 405C",
+      "ECE 405D",
+      "ECE 409",
+      "ECE 416",
+      "ECE 417",
+      "ECE 423",
+      "ECE 454",
+      "ECE 455",
+      "ECE 457A",
+      "ECE 457B",
+      "ECE 457C",
+      "ECE 458",
+      "ECE 459",
+      "ECE 481",
+      "ECE 486",
+      "ECE 488",
+      "ECE 493",
+      "ECE 495"
+    ],
+    "technical-3": [
+      "BIOL 487",
+      "CO 331",
+      "CO 342",
+      "CO 351",
+      "CO 353",
+      "CO 367",
+      "CO 456",
+      "CO 481",
+      "CO 485",
+      "CO 487",
+      "CS 467",
+      "MSE 343",
+      "MSE 446",
+      "MSE 543",
+      "MTE 544",
+      "MTE 546",
+      "PHYS 467",
+      "SE 498",
+      "STAT 440",
+      "STAT 441",
+      "STAT 442",
+      "STAT 444",
+      "SYDE 533",
+      "SYDE 543",
+      "SYDE 548",
+      "SYDE 552",
+      "SYDE 556",
+      "SYDE 575"
+    ],
+    "sustainability": [
+      "BIOL 489",
+      "EARTH 270",
+      "EARTH 305",
+      "ENBUS 102",
+      "ENBUS 211",
+      "ENGL 248",
+      "ENVS 105",
+      "ENVS 200",
+      "ENVS 205",
+      "ENVS 220",
+      "ERS 215",
+      "ERS 225",
+      "ERS 253",
+      "ERS 270",
+      "ERS 294",
+      "ERS 310",
+      "ERS 316",
+      "ERS 320",
+      "ERS 328",
+      "ERS 361",
+      "ERS 372",
+      "ERS 404",
+      "GEOG 207",
+      "GEOG 225",
+      "GEOG 326",
+      "GEOG 361",
+      "PACS 310",
+      "PHIL 224",
+      "PLAN 451",
+      "PSCI 432",
+      "RCS 285",
+      "SCI 200",
+      "SCI 205",
+      "THPERF 374"
+    ],
+    "cse-a": [
+      "ANTH 106",
+      "BET 360",
+      "BET 420",
+      "BME 381",
+      "CS 492",
+      "ENVS 105",
+      "ENVS 205",
+      "ERS 215",
+      "ERS 315",
+      "GENE 311A",
+      "GEOG 207",
+      "GEOG 306",
+      "GEOG 326",
+      "GEOG 368",
+      "GSJ 205",
+      "HIST 212",
+      "MSE 422",
+      "MSE 442",
+      "NE 109",
+      "PACS 315",
+      "PHIL 226",
+      "PHIL 228",
+      "PLAN 341",
+      "SCI 205",
+      "SOC 232",
+      "SOC 324",
+      "STV 100",
+      "STV 202",
+      "STV 205",
+      "STV 208",
+      "STV 210",
+      "STV 212",
+      "STV 302",
+      "STV 304",
+      "STV 305",
+      "STV 306",
+      "SYDE 261"
+    ],
+    "cse-c-named": [
+      "AE 101",
+      "AE 491",
+      "AFM 131",
+      "AFM 333",
+      "ARCH 510",
+      "ARCH 520",
+      "ARCH 540",
+      "ARCH 580",
+      "AVIA 100",
+      "BME 530",
+      "CIVE 491",
+      "CS 492",
+      "ENVE 391",
+      "ENVS 105",
+      "ENVS 195",
+      "ENVS 201",
+      "ENVS 205",
+      "ENVS 210",
+      "ENVS 220",
+      "ENVS 310",
+      "ENVS 401",
+      "ERS 215",
+      "ERS 222",
+      "ERS 225",
+      "ERS 253",
+      "ERS 288",
+      "ERS 294",
+      "ERS 315",
+      "ERS 320",
+      "ERS 328",
+      "ERS 361",
+      "ERS 365",
+      "ERS 372",
+      "ERS 404",
+      "ERS 454",
+      "ERS 460",
+      "ERS 462",
+      "GENE 311C",
+      "GENE 315",
+      "GENE 415",
+      "GEOE 391",
+      "GEOG 101",
+      "GEOG 202",
+      "GEOG 207",
+      "GEOG 219",
+      "GEOG 222",
+      "GEOG 225",
+      "GEOG 233",
+      "GEOG 306",
+      "GEOG 307",
+      "GEOG 311",
+      "GEOG 314",
+      "GEOG 323",
+      "GEOG 325",
+      "GEOG 326",
+      "GEOG 349",
+      "GEOG 361",
+      "GEOG 368",
+      "GEOG 411",
+      "GEOG 423",
+      "GEOG 432",
+      "GEOG 460",
+      "GEOG 462",
+      "HEALTH 107",
+      "HLTH 101",
+      "HLTH 102",
+      "HLTH 201",
+      "HLTH 218",
+      "HLTH 220",
+      "HLTH 245",
+      "HLTH 253",
+      "HLTH 260",
+      "HLTH 301",
+      "HLTH 352",
+      "HLTH 380",
+      "HLTH 412",
+      "HLTH 420",
+      "KIN 352",
+      "KIN 354",
+      "MSE 211",
+      "MSE 263",
+      "MSE 311",
+      "MSE 411",
+      "MSE 422",
+      "MSE 442",
+      "MSE 454",
+      "PLAN 100",
+      "PLAN 262",
+      "PLAN 341",
+      "PLAN 349",
+      "PLAN 414",
+      "PLAN 415",
+      "PLAN 431",
+      "PLAN 432",
+      "PLAN 433",
+      "PLAN 471",
+      "SCI 266",
+      "SCI 267"
+    ],
+    "cse-d-named": [
+      "BLKST 308",
+      "BLKST 380",
+      "COMMST 100",
+      "COMMST 102",
+      "COMMST 149",
+      "COMMST 220",
+      "COMMST 223",
+      "COMMST 225",
+      "COMMST 227",
+      "COMMST 308",
+      "COMMST 323",
+      "COMMST 324",
+      "COMMST 325",
+      "COMMST 326",
+      "COMMST 433",
+      "COMMST 440",
+      "DAC 203",
+      "DAC 209",
+      "DUTCH 101",
+      "DUTCH 102",
+      "ENGL 109",
+      "ENGL 119",
+      "ENGL 129",
+      "ENGL 140R",
+      "ENGL 209",
+      "ENGL 210E",
+      "ENGL 210F",
+      "ENGL 210G",
+      "ENGL 210H",
+      "ENGL 210I",
+      "ENGL 210J",
+      "ENGL 304",
+      "ENGL 306A",
+      "ENGL 306B",
+      "ENGL 306G",
+      "ENGL 309E",
+      "ENGL 373",
+      "ENGL 375",
+      "ENGL 408B",
+      "ENGL 408C",
+      "ENVS 131",
+      "ERS 318",
+      "FINE 100",
+      "FINE 130",
+      "FINE 150",
+      "FINE 201",
+      "FINE 202",
+      "FINE 204",
+      "FINE 220",
+      "FINE 221",
+      "FINE 222",
+      "FINE 223",
+      "FINE 224",
+      "FINE 225",
+      "FINE 226",
+      "FINE 227",
+      "FINE 228",
+      "FINE 230",
+      "FINE 231",
+      "FINE 232",
+      "FINE 246",
+      "FINE 247",
+      "FINE 271",
+      "FINE 272",
+      "FINE 383",
+      "FINE 392",
+      "FR 101",
+      "FR 151",
+      "FR 152",
+      "FR 192A",
+      "FR 192B",
+      "FR 203",
+      "FR 250",
+      "FR 251",
+      "FR 252",
+      "FR 255",
+      "FR 303",
+      "FR 351",
+      "FR 353",
+      "FR 355",
+      "FR 400",
+      "FR 403",
+      "FR 452",
+      "GENE 311D",
+      "GEOG 417",
+      "GER 101",
+      "GER 102",
+      "GER 201",
+      "GER 202",
+      "GER 211",
+      "GER 250",
+      "GER 261",
+      "GER 303",
+      "GER 304",
+      "GER 307",
+      "GER 308",
+      "GER 331",
+      "GER 350",
+      "GRK 101",
+      "GRK 102",
+      "GRK 105",
+      "GRK 201",
+      "HEALTH 100",
+      "HEALTH 105",
+      "INDG 101",
+      "INDG 102",
+      "LAT 101",
+      "LAT 102",
+      "LAT 201",
+      "LAT 351",
+      "LAT 451",
+      "LS 291",
+      "MUSIC 111",
+      "MUSIC 222",
+      "MUSIC 226",
+      "MUSIC 227",
+      "MUSIC 233",
+      "MUSIC 270",
+      "MUSIC 271",
+      "MUSIC 275",
+      "MUSIC 322",
+      "MUSIC 370",
+      "MUSIC 371",
+      "MUSIC 376",
+      "RCS 101",
+      "RCS 102",
+      "RCS 223",
+      "RCS 224",
+      "SPAN 101",
+      "SPAN 102",
+      "SPAN 201A",
+      "SPAN 201B",
+      "SPAN 210",
+      "SPAN 290",
+      "SPAN 301A",
+      "SPAN 301B",
+      "SPAN 390",
+      "SPAN 395",
+      "SPAN 490",
+      "THPERF 100",
+      "THPERF 102",
+      "THPERF 149",
+      "THPERF 220",
+      "THPERF 221",
+      "THPERF 222",
+      "THPERF 301",
+      "THPERF 321",
+      "THPERF 322",
+      "THPERF 326",
+      "THPERF 343",
+      "THPERF 361",
+      "THPERF 366",
+      "THPERF 379",
+      "THPERF 380",
+      "THPERF 440"
+    ],
+    "cse-exclusions": [
+      "ARTS 280",
+      "CMW 201",
+      "CMW 202",
+      "ECON 211",
+      "ECON 221",
+      "ECON 311",
+      "ERS 316",
+      "ERS 317",
+      "GERON 310",
+      "GERON 355",
+      "INTEG 340",
+      "LS 280",
+      "MGMT 171",
+      "MUSIC 116",
+      "MUSIC 117",
+      "MUSIC 216",
+      "MUSIC 217",
+      "MUSIC 316",
+      "MUSIC 317",
+      "MUSIC 416",
+      "MUSIC 417",
+      "PHIL 252",
+      "PSCI 314",
+      "PSYCH 207",
+      "PSYCH 261",
+      "PSYCH 292",
+      "PSYCH 306",
+      "PSYCH 307",
+      "PSYCH 335",
+      "PSYCH 391",
+      "PSYCH 486",
+      "PSYCH 493",
+      "REC 371",
+      "SDS 150R",
+      "SDS 250R",
+      "SDS 251R",
+      "SDS 375R",
+      "SOC 280",
+      "SRF 230"
+    ],
+    "cse-c-subjects": {
+      "subjectIn": [
+        "ANTH",
+        "APPLS",
+        "ARTS",
+        "BET",
+        "BLKST",
+        "CDNST",
+        "CI",
+        "CLAS",
+        "CMW",
+        "COGSCI",
+        "COMM",
+        "COMMST",
+        "DAC",
+        "DUTCH",
+        "EASIA",
+        "ECON",
+        "ENBUS",
+        "ENGL",
+        "FINE",
+        "FR",
+        "GER",
+        "GERON",
+        "GRK",
+        "GSJ",
+        "HHUM",
+        "HIST",
+        "HRM",
+        "HRTS",
+        "HUMSC",
+        "INDENT",
+        "INDEV",
+        "INDG",
+        "INNOV",
+        "INTEG",
+        "INTST",
+        "ITALST",
+        "JS",
+        "LAT",
+        "LS",
+        "MEDVL",
+        "MENN",
+        "MGMT",
+        "MUSIC",
+        "PACS",
+        "PHIL",
+        "PSCI",
+        "PSYCH",
+        "RCS",
+        "REC",
+        "REES",
+        "SDS",
+        "SI",
+        "SOC",
+        "SPAN",
+        "SRF",
+        "STV",
+        "THPERF",
+        "VCULT"
+      ]
+    },
+    "cse-d-subjects": {
+      "subjectIn": [
+        "ARABIC",
+        "ASL",
+        "CHINA",
+        "CROAT",
+        "EMLS",
+        "ITAL",
+        "JAPAN",
+        "KOREA",
+        "MOHAWK",
+        "PORT",
+        "RUSS"
+      ]
+    },
+    "cse-minimum-weight": {
+      "catalogUnits": {
+        "min": "0.50"
+      }
+    },
+    "cse-d": {
+      "intersection": [
+        "$cse-minimum-weight",
+        {
+          "union": [
+            "$cse-d-named",
+            "$cse-d-subjects"
+          ]
+        }
+      ]
+    },
+    "cse-c": {
+      "difference": [
+        {
+          "intersection": [
+            "$cse-minimum-weight",
+            {
+              "union": [
+                "$cse-c-named",
+                "$cse-c-subjects"
+              ]
+            }
+          ]
+        },
+        {
+          "union": [
+            "$cse-d",
+            "$cse-exclusions",
+            "$communication"
+          ]
+        }
+      ]
+    },
+    "technical-any": {
+      "union": [
+        "$technical-1",
+        "$technical-2",
+        "$technical-3"
+      ]
+    },
+    "free": {
+      "difference": [
+        {
+          "catalogUnits": {
+            "eq": "0.50"
+          }
+        },
+        "$nonacademic"
+      ]
+    },
+    "nonacademic": {
+      "subjectIn": [
+        "COOP",
+        "PD"
+      ]
+    },
+    "reduced-load-movable": [
+      "CHE 102",
+      "CS 343",
+      "CS 348",
+      "CS 349",
+      "CS 449",
+      "ECE 140",
+      "ECE 192",
+      "ECE 358",
+      "MSE 343",
+      "SE 380"
+    ],
+    "science": [
+      "AMATH 382",
+      "BIOL 110",
+      {
+        "consume": [
+          "BIOL 130",
+          "BIOL 130L"
+        ],
+        "unitsFrom": "consume"
+      },
+      "BIOL 150",
+      "BIOL 165",
+      "BIOL 211",
+      "BIOL 220",
+      "BIOL 239",
+      {
+        "consume": [
+          "BIOL 240",
+          "BIOL 240L"
+        ],
+        "unitsFrom": "consume"
+      },
+      "BIOL 241",
+      "BIOL 273",
+      "BIOL 280",
+      "BIOL 365",
+      {
+        "consume": [
+          "BIOL 373",
+          "BIOL 373L"
+        ],
+        "unitsFrom": "consume"
+      },
+      "BIOL 376",
+      "BIOL 382",
+      "BIOL 469",
+      "BIOL 476",
+      "BIOL 489",
+      "CHE 161",
+      {
+        "consume": [
+          "CHEM 123",
+          "CHEM 123L"
+        ],
+        "unitsFrom": "consume"
+      },
+      "CHEM 209",
+      {
+        "consume": [
+          "CHEM 237",
+          "CHEM 237L"
+        ],
+        "unitsFrom": "consume"
+      },
+      "CHEM 254",
+      {
+        "consume": [
+          "CHEM 262",
+          "CHEM 262L"
+        ],
+        "unitsFrom": "consume"
+      },
+      {
+        "consume": [
+          "CHEM 266",
+          "CHEM 266L"
+        ],
+        "unitsFrom": "consume"
+      },
+      "CHEM 356",
+      "CS 482",
+      {
+        "consume": [
+          "EARTH 121",
+          "EARTH 121L"
+        ],
+        "unitsFrom": "consume"
+      },
+      {
+        "consume": [
+          "EARTH 122",
+          "EARTH 122L"
+        ],
+        "unitsFrom": "consume"
+      },
+      "EARTH 123",
+      "EARTH 221",
+      "EARTH 270",
+      "EARTH 281",
+      "ECE 106",
+      "ECE 231",
+      "ECE 305",
+      "ECE 403",
+      "ECE 404",
+      "ENVE 275",
+      "ENVS 200",
+      "NE 222",
+      {
+        "consume": [
+          "PHYS 122",
+          "PHYS 122L"
+        ],
+        "unitsFrom": "consume"
+      },
+      {
+        "consume": [
+          "PHYS 175",
+          "PHYS 175L"
+        ],
+        "unitsFrom": "consume"
+      },
+      "PHYS 233",
+      "PHYS 234",
+      "PHYS 263",
+      "PHYS 275",
+      "PHYS 280",
+      "PHYS 334",
+      "PHYS 375",
+      "PHYS 380",
+      "PHYS 468",
+      "PSYCH 207",
+      "PSYCH 261",
+      "PSYCH 306",
+      "PSYCH 307",
+      "SCI 200",
+      "EARTH 305",
+      "SCI 238",
+      "SCI 250"
+    ],
+    "science-source-list": [
+      "AMATH 382",
+      "BIOL 110",
+      "BIOL 130",
+      "BIOL 130L",
+      "BIOL 150",
+      "BIOL 165",
+      "BIOL 211",
+      "BIOL 220",
+      "BIOL 239",
+      "BIOL 240",
+      "BIOL 240L",
+      "BIOL 241",
+      "BIOL 273",
+      "BIOL 280",
+      "BIOL 365",
+      "BIOL 373",
+      "BIOL 373L",
+      "BIOL 376",
+      "BIOL 382",
+      "BIOL 469",
+      "BIOL 476",
+      "BIOL 489",
+      "CHE 161",
+      "CHEM 123",
+      "CHEM 123L",
+      "CHEM 209",
+      "CHEM 237",
+      "CHEM 237L",
+      "CHEM 254",
+      "CHEM 262",
+      "CHEM 262L",
+      "CHEM 266",
+      "CHEM 356",
+      "CS 482",
+      "EARTH 121",
+      "EARTH 122",
+      "EARTH 123",
+      "EARTH 221",
+      "EARTH 270",
+      "EARTH 281",
+      "ECE 106",
+      "ECE 231",
+      "ECE 305",
+      "ECE 403",
+      "ECE 404",
+      "ENVE 275",
+      "ENVS 200",
+      "NE 222",
+      "PHYS 122",
+      "PHYS 175",
+      "PHYS 233",
+      "PHYS 234",
+      "PHYS 263",
+      "PHYS 275",
+      "PHYS 280",
+      "PHYS 334",
+      "PHYS 375",
+      "PHYS 380",
+      "PHYS 468",
+      "PSYCH 207",
+      "PSYCH 261",
+      "PSYCH 306",
+      "PSYCH 307",
+      "SCI 200",
+      "EARTH 305",
+      "SCI 238",
+      "SCI 250"
+    ],
+    "pd-10": [
+      "PD 10"
+    ],
+    "pd-11": [
+      "PD 11"
+    ],
+    "pd-19": [
+      "PD 19"
+    ],
+    "pd-20": [
+      "PD 20"
+    ],
+    "spec-ai-intelligence": [
+      "CS 486"
+    ],
+    "spec-ai-topics": [
+      "CS 497"
+    ],
+    "spec-ai-implications-course": [
+      "CS 492"
+    ],
+    "spec-ai-machine-learning": [
+      "CS 480",
+      "CS 485"
+    ],
+    "spec-ai-advanced": [
+      "AMATH 449",
+      "BIOL 487",
+      "CO 367",
+      "CO 456",
+      "CO 463",
+      "CO 466",
+      "CS 452",
+      "CS 479",
+      "CS 480",
+      "CS 484",
+      "CS 485",
+      "ECE 380",
+      "ECE 423",
+      "ECE 457C",
+      "ECE 481",
+      "ECE 486",
+      "ECE 488",
+      "ECE 495",
+      "MTE 544",
+      "SE 380",
+      "STAT 341",
+      "STAT 440",
+      "STAT 441",
+      "STAT 444",
+      "SYDE 552",
+      "SYDE 556",
+      "SYDE 572"
+    ],
+    "spec-business-computing": [
+      "ACTSC 447",
+      "CS 348",
+      "CS 476",
+      "CS 490"
+    ],
+    "spec-business-intro-business": [
+      "AFM 131",
+      "ARBUS 101",
+      "BUS 111W"
+    ],
+    "spec-business-organization": [
+      "MSE 211",
+      "PSYCH 238"
+    ],
+    "spec-business-approved": [
+      "ACTSC 231",
+      "ACTSC 372",
+      "AFM 101",
+      "AFM 102",
+      "BUS 121W",
+      "BUS 362W",
+      "BUS 381W",
+      "BUS 491W",
+      "COMM 101",
+      "COMM 400",
+      "COMM 432",
+      "ECON 101",
+      "ECON 102",
+      "HRM 200",
+      "MGMT 220",
+      "MSE 311",
+      "AFM 131",
+      "ARBUS 101",
+      "BUS 111W",
+      "MSE 211",
+      "PSYCH 238"
+    ],
+    "spec-art-interfaces": [
+      "CS 349"
+    ],
+    "spec-art-graphics": [
+      "CS 488"
+    ],
+    "spec-art-studio": [
+      "CS 383",
+      "FINE 383"
+    ],
+    "spec-art-foundation": [
+      "FINE 100",
+      "FINE 130"
+    ],
+    "spec-art-media": [
+      "FINE 228",
+      "FINE 247"
+    ],
+    "spec-art-visual-studies": [
+      "VCULT 200",
+      "VCULT 257"
+    ],
+    "spec-hci-interfaces": [
+      "CS 349"
+    ],
+    "spec-hci-interaction": [
+      "CS 449"
+    ],
+    "spec-hci-society": [
+      "BET 360",
+      "CS 492",
+      "GSJ 205",
+      "MSE 442",
+      "PACS 315",
+      "SOC 232",
+      "STV 202",
+      "STV 205",
+      "STV 208",
+      "STV 210",
+      "STV 302",
+      "STV 304",
+      "STV 305",
+      "STV 306"
+    ],
+    "spec-hci-complementary": [
+      "ENGL 108D",
+      "ENGL 293",
+      "ENGL 295",
+      "FINE 100",
+      "FINE 150",
+      "INTEG 121",
+      "INTEG 251",
+      "KIN 320",
+      "PSYCH 207",
+      "PSYCH 261",
+      "STAT 332",
+      "STAT 430",
+      "VCULT 257"
+    ],
+    "spec-hci-reqs": [
+      "CS 445",
+      "ECE 451",
+      "SE 463"
+    ],
+    "spec-hci-design": [
+      "CS 446",
+      "ECE 452",
+      "SE 464"
+    ],
+    "spec-hci-testing": [
+      "CS 447",
+      "ECE 453",
+      "SE 465"
+    ],
+    "spec-hci-security": [
+      "CS 453",
+      "CS 459"
+    ],
+    "spec-hci-technical": [
+      "CS 454",
+      "CS 480",
+      "CS 484",
+      "CS 486",
+      "CS 488",
+      "CS 445",
+      "ECE 451",
+      "SE 463",
+      "CS 446",
+      "ECE 452",
+      "SE 464",
+      "CS 447",
+      "ECE 453",
+      "SE 465",
+      "CS 453",
+      "CS 459"
+    ]
+  },
+  "root": {
+    "id": "bse",
+    "op": "group",
+    "need": "all",
+    "children": [
+      {
+        "id": "core",
+        "op": "group",
+        "need": "all",
+        "children": [
+          {
+            "id": "term/1a",
+            "op": "group",
+            "need": "all",
+            "children": [
+              {
+                "id": "core/cs-137",
+                "op": "select",
+                "from": "$cs-137",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/che-102",
+                "op": "select",
+                "from": "$che-102",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/math-115",
+                "op": "select",
+                "from": "$math-115",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/math-117",
+                "op": "select",
+                "from": "$math-117",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/math-135",
+                "op": "select",
+                "from": "$math-135",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/se-101",
+                "op": "select",
+                "from": "$se-101",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "term/1b",
+            "op": "group",
+            "need": "all",
+            "children": [
+              {
+                "id": "core/cs-138",
+                "op": "select",
+                "from": "$cs-138",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/ece-124",
+                "op": "select",
+                "from": "$ece-124",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/ece-140",
+                "op": "select",
+                "from": "$ece-140",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/ece-192",
+                "op": "select",
+                "from": "$ece-192",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/math-119",
+                "op": "select",
+                "from": "$math-119",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/se-102",
+                "op": "select",
+                "from": "$se-102",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "term/2a",
+            "op": "group",
+            "need": "all",
+            "children": [
+              {
+                "id": "core/cs-241",
+                "op": "select",
+                "from": "$cs-241",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/ece-222",
+                "op": "select",
+                "from": "$ece-222",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/se-201",
+                "op": "select",
+                "from": "$se-201",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/se-212",
+                "op": "select",
+                "from": "$se-212",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/stat-206",
+                "op": "select",
+                "from": "$stat-206",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/core-choice-2a",
+                "op": "select",
+                "from": "$core-choice-2a",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "term/2b",
+            "op": "group",
+            "need": "all",
+            "children": [
+              {
+                "id": "core/cs-240",
+                "op": "select",
+                "from": "$cs-240",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/cs-247",
+                "op": "select",
+                "from": "$cs-247",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/cs-348",
+                "op": "select",
+                "from": "$cs-348",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/math-239",
+                "op": "select",
+                "from": "$math-239",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/se-202",
+                "op": "select",
+                "from": "$se-202",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "term/3a",
+            "op": "group",
+            "need": "all",
+            "children": [
+              {
+                "id": "core/cs-341",
+                "op": "select",
+                "from": "$cs-341",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/math-213",
+                "op": "select",
+                "from": "$math-213",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/se-301",
+                "op": "select",
+                "from": "$se-301",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/se-350",
+                "op": "select",
+                "from": "$se-350",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/se-464",
+                "op": "select",
+                "from": "$se-464",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/se-465",
+                "op": "select",
+                "from": "$se-465",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "term/3b",
+            "op": "group",
+            "need": "all",
+            "children": [
+              {
+                "id": "core/cs-343",
+                "op": "select",
+                "from": "$cs-343",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/ece-358",
+                "op": "select",
+                "from": "$ece-358",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/se-302",
+                "op": "select",
+                "from": "$se-302",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/se-380",
+                "op": "select",
+                "from": "$se-380",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/se-463",
+                "op": "select",
+                "from": "$se-463",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/core-choice-3b",
+                "op": "select",
+                "from": "$core-choice-3b",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "term/4a",
+            "op": "group",
+            "need": "all",
+            "children": [
+              {
+                "id": "core/se-401",
+                "op": "select",
+                "from": "$se-401",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/core-choice-4a",
+                "op": "select",
+                "from": "$core-choice-4a",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "term/4b",
+            "op": "group",
+            "need": "all",
+            "children": [
+              {
+                "id": "core/se-402",
+                "op": "select",
+                "from": "$se-402",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "core/core-choice-4b",
+                "op": "select",
+                "from": "$core-choice-4b",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "source": "terms"
+      },
+      {
+        "id": "electives",
+        "op": "group",
+        "need": "all",
+        "children": [
+          {
+            "id": "elective/cse-a",
+            "op": "select",
+            "from": "$cse-a",
+            "bounds": [
+              {
+                "measure": "items",
+                "min": 1,
+                "max": 1
+              }
+            ],
+            "source": "cse"
+          },
+          {
+            "id": "elective/cse-c",
+            "op": "select",
+            "from": "$cse-c",
+            "bounds": [
+              {
+                "measure": "items",
+                "min": 1,
+                "max": 1
+              }
+            ],
+            "source": "cse"
+          },
+          {
+            "id": "elective/science",
+            "op": "select",
+            "from": "$science",
+            "bounds": [
+              {
+                "measure": "items",
+                "min": 3,
+                "max": 3
+              }
+            ],
+            "source": "lists"
+          },
+          {
+            "id": "elective/technical-1",
+            "op": "select",
+            "from": "$technical-1",
+            "bounds": [
+              {
+                "measure": "items",
+                "min": 1,
+                "max": 1
+              }
+            ],
+            "source": "lists",
+            "where": {
+              "stageAtLeast": "3A"
+            }
+          },
+          {
+            "id": "elective/technical-2",
+            "op": "select",
+            "from": "$technical-2",
+            "bounds": [
+              {
+                "measure": "items",
+                "min": 1,
+                "max": 1
+              }
+            ],
+            "source": "lists",
+            "where": {
+              "stageAtLeast": "3A"
+            }
+          },
+          {
+            "id": "elective/technical-more",
+            "op": "select",
+            "from": "$technical-any",
+            "bounds": [
+              {
+                "measure": "items",
+                "min": 2,
+                "max": 2
+              }
+            ],
+            "source": "lists",
+            "where": {
+              "stageAtLeast": "3A"
+            }
+          },
+          {
+            "id": "elective/communication",
+            "op": "select",
+            "from": "$communication",
+            "bounds": [
+              {
+                "measure": "items",
+                "min": 1,
+                "max": 1
+              }
+            ],
+            "source": "award",
+            "where": {
+              "gradeMin": 60,
+              "stageBefore": "3A"
+            }
+          },
+          {
+            "id": "elective/free",
+            "op": "select",
+            "from": "$free",
+            "bounds": [
+              {
+                "measure": "items",
+                "min": 2,
+                "max": 2
+              }
+            ],
+            "source": "award"
+          }
+        ],
+        "source": "award"
+      },
+      {
+        "id": "degree/elective-count",
+        "op": "test",
+        "from": "@electives",
+        "bounds": [
+          {
+            "measure": "items",
+            "min": 12
+          }
+        ],
+        "source": "award"
+      },
+      {
+        "id": "sustainability",
+        "op": "test",
+        "from": "allAwarded",
+        "bounds": [
+          {
+            "measure": "items",
+            "min": 1
+          }
+        ],
+        "source": "lists",
+        "where": {
+          "in": "$sustainability"
+        },
+        "witness": "oneQualification"
+      },
+      {
+        "id": "degree/units",
+        "op": "test",
+        "from": "degreeApplied",
+        "bounds": [
+          {
+            "measure": "units",
+            "min": "21.50"
+          }
+        ],
+        "source": "award",
+        "where": {
+          "notIn": "$nonacademic"
+        }
+      },
+      {
+        "id": "work",
+        "op": "group",
+        "need": "all",
+        "children": [
+          {
+            "id": "work/pd-10",
+            "op": "select",
+            "from": "$pd-10",
+            "bounds": [
+              {
+                "measure": "items",
+                "min": 1,
+                "max": 1
+              }
+            ],
+            "source": "study"
+          },
+          {
+            "id": "work/pd-11",
+            "op": "select",
+            "from": "$pd-11",
+            "bounds": [
+              {
+                "measure": "items",
+                "min": 1,
+                "max": 1
+              }
+            ],
+            "source": "study"
+          },
+          {
+            "id": "work/pd-19",
+            "op": "select",
+            "from": "$pd-19",
+            "bounds": [
+              {
+                "measure": "items",
+                "min": 1,
+                "max": 1
+              }
+            ],
+            "source": "study"
+          },
+          {
+            "id": "work/pd-20",
+            "op": "select",
+            "from": "$pd-20",
+            "bounds": [
+              {
+                "measure": "items",
+                "min": 1,
+                "max": 1
+              }
+            ],
+            "source": "study"
+          },
+          {
+            "id": "work/five-credited",
+            "op": "test",
+            "from": "facts",
+            "fact": "work/credited-count",
+            "source": "study",
+            "bounds": [
+              {
+                "measure": "value",
+                "min": 5
+              }
+            ]
+          },
+          {
+            "id": "work/three-standard",
+            "op": "test",
+            "from": "facts",
+            "fact": "work/standard-count",
+            "source": "coop",
+            "bounds": [
+              {
+                "measure": "value",
+                "min": 3
+              }
+            ]
+          },
+          {
+            "id": "work/three-pd",
+            "op": "test",
+            "from": "facts",
+            "fact": "work/pd-count-excluding-pd1",
+            "source": "coop",
+            "bounds": [
+              {
+                "measure": "value",
+                "min": 3
+              }
+            ]
+          },
+          {
+            "id": "work/three-reports",
+            "op": "test",
+            "from": "facts",
+            "fact": "work/report-count",
+            "source": "coop",
+            "bounds": [
+              {
+                "measure": "value",
+                "min": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "standing",
+        "op": "group",
+        "need": "all",
+        "children": [
+          {
+            "id": "stand/overall",
+            "op": "test",
+            "from": "facts",
+            "fact": "stand/cumulative-average",
+            "source": "averages",
+            "bounds": [
+              {
+                "measure": "value",
+                "min": 60
+              }
+            ]
+          },
+          {
+            "id": "stand/terms",
+            "op": "test",
+            "from": "facts",
+            "fact": "stand/lowest-term-average",
+            "source": "averages",
+            "bounds": [
+              {
+                "measure": "value",
+                "min": 60
+              }
+            ]
+          },
+          {
+            "id": "stand/grade-for-each-level",
+            "op": "test",
+            "from": "facts",
+            "fact": "stand/grade-for-each-level",
+            "source": "standing"
+          },
+          {
+            "id": "stand/eight-full-time",
+            "op": "test",
+            "from": "facts",
+            "fact": "stand/full-time-count",
+            "source": "standing",
+            "bounds": [
+              {
+                "measure": "value",
+                "min": 8
+              }
+            ]
+          },
+          {
+            "id": "stand/graduate-course",
+            "op": "review",
+            "source": "standing",
+            "question": "Was each applied 600-level or higher course approved by the Associate Chair and completed with a grade of at least 50?",
+            "reviewer": "Engineering Associate Chair",
+            "evidence": "Grade record and approval for each graduate course used in the degree.",
+            "when": {
+              "fact": "applies.graduateCourse",
+              "equals": true
+            }
+          },
+          {
+            "id": "stand/promotion",
+            "op": "review",
+            "source": "standing",
+            "question": "What promotion or remediation ruling applies under the Engineering standing rules?",
+            "reviewer": "Engineering Examinations and Promotions Committee",
+            "evidence": "Official decision for the applicable load, failures, outstanding courses or exceptional circumstances, under Engineering rules 1–14.",
+            "when": {
+              "fact": "applies.unresolvedStanding",
+              "equals": true
+            },
+            "phase": "continuation"
+          }
+        ]
+      },
+      {
+        "id": "inherited",
+        "op": "group",
+        "need": "all",
+        "children": [
+          {
+            "id": "degree/residency",
+            "op": "test",
+            "from": "facts",
+            "fact": "degree/uw-share-percent",
+            "source": "res",
+            "bounds": [
+              {
+                "measure": "value",
+                "min": 50
+              }
+            ]
+          },
+          {
+            "id": "degree/graded-share",
+            "op": "test",
+            "from": "facts",
+            "fact": "degree/min-graded-share-percent",
+            "source": "numeric",
+            "bounds": [
+              {
+                "measure": "value",
+                "min": 50
+              }
+            ]
+          },
+          {
+            "id": "degree/portfolio-allowed",
+            "op": "test",
+            "from": "facts",
+            "fact": "degree/portfolio-allowed",
+            "source": "combo"
+          },
+          {
+            "id": "degree/approved-sequence",
+            "op": "test",
+            "from": "facts",
+            "fact": "degree/approved-sequence",
+            "source": "terms"
+          },
+          {
+            "id": "plan/stream-change",
+            "op": "review",
+            "source": "study",
+            "question": "Was a switch to 8Y made after 3B with advisor approval?",
+            "reviewer": "Software Engineering advisor",
+            "evidence": "Stream transfer record and effective academic stage.",
+            "when": {
+              "fact": "applies.switchedTo8Y",
+              "equals": true
+            }
+          },
+          {
+            "id": "plan/reduced-load",
+            "op": "review",
+            "source": "standing",
+            "question": "Was the reduced, split or overloaded academic schedule approved under the applicable load rules?",
+            "reviewer": "Engineering approving office identified by the applicable rule",
+            "evidence": "Approved plan and level assignments. Elective reduced load normally retains at least 2.0 units and dropped courses must be completed.",
+            "when": {
+              "fact": "applies.nonstandardLoad",
+              "equals": true
+            }
+          },
+          {
+            "id": "plan/withdrawals",
+            "op": "review",
+            "source": "constraints",
+            "question": "Were Mathematics WD/WF provisions used only for extra courses above the degree requirements?",
+            "reviewer": "Software Engineering advisor",
+            "evidence": "Record of the withdrawals and the courses counted towards the degree.",
+            "when": {
+              "fact": "applies.mathWithdrawal",
+              "equals": true
+            }
+          },
+          {
+            "id": "plan/substitution",
+            "op": "review",
+            "source": "constraints",
+            "question": "Did the Software Engineering Director grant prior approval of this departure from the published requirements or electives?",
+            "reviewer": "Software Engineering Director",
+            "evidence": "Dated approval identifying affected courses, rule, student and conditions.",
+            "when": {
+              "fact": "applies.bseException",
+              "equals": true
+            }
+          },
+          {
+            "id": "plan/cse-substitution",
+            "op": "review",
+            "source": "cse",
+            "question": "Has the Associate Chair approved this complementary-studies substitution?",
+            "reviewer": "Engineering Associate Chair",
+            "evidence": "Decision and identification of the CSE course and list being substituted.",
+            "when": {
+              "fact": "applies.cseSubstitution",
+              "equals": true
+            }
+          },
+          {
+            "id": "plan/lab-relation",
+            "op": "review",
+            "source": "constraints",
+            "question": "Does an unresolved accompanying 0.25-unit lab apply to a lecture selected for natural science, and has it been passed?",
+            "reviewer": "Software Engineering advisor",
+            "evidence": "Course and program records or a ruling resolving every disputed companion and its completion.",
+            "when": {
+              "fact": "applies.uncertainScienceLab",
+              "equals": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "spec/ai/root",
+        "owner": "se-ai",
+        "source": "spec-ai",
+        "when": {
+          "fact": "declared.se-ai",
+          "equals": true
+        },
+        "op": "group",
+        "need": "all",
+        "children": [
+          {
+            "id": "spec/ai/courses",
+            "op": "group",
+            "need": "all",
+            "children": [
+              {
+                "id": "spec/ai/intelligence",
+                "op": "select",
+                "from": "$spec-ai-intelligence",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "spec/ai/implications",
+                "op": "group",
+                "need": 1,
+                "children": [
+                  {
+                    "id": "spec/ai/implications-course",
+                    "op": "select",
+                    "from": "$spec-ai-implications-course",
+                    "bounds": [
+                      {
+                        "measure": "items",
+                        "min": 1,
+                        "max": 1
+                      }
+                    ]
+                  },
+                  {
+                    "id": "spec/ai/topic-alternative",
+                    "op": "group",
+                    "need": "all",
+                    "children": [
+                      {
+                        "id": "spec/ai/topics",
+                        "op": "select",
+                        "from": "$spec-ai-topics",
+                        "bounds": [
+                          {
+                            "measure": "items",
+                            "min": 1,
+                            "max": 1
+                          }
+                        ]
+                      },
+                      {
+                        "id": "spec/ai/topic-equivalence",
+                        "op": "review",
+                        "question": "Does the recorded CS 497 topic qualify for this specialization in place of CS 492?",
+                        "reviewer": "Software Engineering academic advisor",
+                        "evidence": "Topic of the selected CS 497 attempt and a documented equivalency decision."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "spec/ai/machine-learning",
+                "op": "select",
+                "from": "$spec-ai-machine-learning",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "spec/ai/advanced",
+                "op": "select",
+                "from": "$spec-ai-advanced",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 4,
+                    "max": 4
+                  },
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "where": {
+                      "facultyIn": [
+                        "Mathematics"
+                      ]
+                    }
+                  },
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "where": {
+                      "facultyIn": [
+                        "Engineering"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "spec/ai/units",
+            "op": "test",
+            "from": "@spec/ai/courses",
+            "bounds": [
+              {
+                "measure": "units",
+                "min": "3.50"
+              }
+            ]
+          },
+          {
+            "id": "spec/ai/incompatible-engineering-ai-option",
+            "op": "test",
+            "source": "combo",
+            "phase": "declaration",
+            "from": "facts",
+            "fact": "declared.engineering-ai-option",
+            "equals": false
+          }
+        ]
+      },
+      {
+        "id": "spec/business/root",
+        "owner": "se-business",
+        "source": "spec-business",
+        "when": {
+          "fact": "declared.se-business",
+          "equals": true
+        },
+        "op": "group",
+        "need": "all",
+        "children": [
+          {
+            "id": "spec/business/courses",
+            "op": "group",
+            "need": "all",
+            "children": [
+              {
+                "id": "spec/business/computing",
+                "op": "select",
+                "from": "$spec-business-computing",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 2,
+                    "max": 2
+                  }
+                ]
+              },
+              {
+                "id": "spec/business/approved",
+                "op": "select",
+                "from": "$spec-business-approved",
+                "bounds": [
+                  {
+                    "measure": "units",
+                    "min": "2.50"
+                  },
+                  {
+                    "measure": "items",
+                    "min": 2,
+                    "where": {
+                      "levelIn": [
+                        200,
+                        300,
+                        400
+                      ]
+                    }
+                  },
+                  {
+                    "measure": "items",
+                    "max": 1,
+                    "where": {
+                      "in": "$spec-business-intro-business"
+                    }
+                  },
+                  {
+                    "measure": "items",
+                    "max": 1,
+                    "where": {
+                      "in": "$spec-business-organization"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "spec/business/units",
+            "op": "test",
+            "from": "@spec/business/courses",
+            "bounds": [
+              {
+                "measure": "units",
+                "min": "3.50"
+              }
+            ]
+          },
+          {
+            "id": "spec/business/incompatible-hrm-minor",
+            "op": "test",
+            "source": "combo",
+            "phase": "declaration",
+            "from": "facts",
+            "fact": "declared.hrm-minor",
+            "equals": false
+          },
+          {
+            "id": "spec/business/incompatible-hrm-diploma",
+            "op": "test",
+            "source": "combo",
+            "phase": "declaration",
+            "from": "facts",
+            "fact": "declared.hrm-diploma",
+            "equals": false
+          },
+          {
+            "id": "spec/business/incompatible-management-studies-minor",
+            "op": "test",
+            "source": "combo",
+            "phase": "declaration",
+            "from": "facts",
+            "fact": "declared.management-studies-minor",
+            "equals": false
+          },
+          {
+            "id": "spec/business/incompatible-math-farm-major",
+            "op": "test",
+            "source": "combo",
+            "phase": "declaration",
+            "from": "facts",
+            "fact": "declared.math-farm-major",
+            "equals": false
+          }
+        ]
+      },
+      {
+        "id": "spec/art/root",
+        "owner": "se-art",
+        "source": "spec-art",
+        "when": {
+          "fact": "declared.se-art",
+          "equals": true
+        },
+        "op": "group",
+        "need": "all",
+        "children": [
+          {
+            "id": "spec/art/courses",
+            "op": "group",
+            "need": "all",
+            "children": [
+              {
+                "id": "spec/art/interfaces",
+                "op": "select",
+                "from": "$spec-art-interfaces",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "spec/art/graphics",
+                "op": "select",
+                "from": "$spec-art-graphics",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "spec/art/studio",
+                "op": "select",
+                "from": "$spec-art-studio",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "spec/art/foundation",
+                "op": "select",
+                "from": "$spec-art-foundation",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "spec/art/media",
+                "op": "select",
+                "from": "$spec-art-media",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "spec/art/visual-studies",
+                "op": "select",
+                "from": "$spec-art-visual-studies",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "spec/art/units",
+            "op": "test",
+            "from": "@spec/art/courses",
+            "bounds": [
+              {
+                "measure": "units",
+                "min": "3.00"
+              }
+            ]
+          },
+          {
+            "id": "spec/art/incompatible-fine-arts-major",
+            "op": "test",
+            "source": "combo",
+            "phase": "declaration",
+            "from": "facts",
+            "fact": "declared.fine-arts-major",
+            "equals": false
+          },
+          {
+            "id": "spec/art/incompatible-fine-arts-studio-minor",
+            "op": "test",
+            "source": "combo",
+            "phase": "declaration",
+            "from": "facts",
+            "fact": "declared.fine-arts-studio-minor",
+            "equals": false
+          },
+          {
+            "id": "spec/art/incompatible-visual-culture-global-minor",
+            "op": "test",
+            "source": "combo",
+            "phase": "declaration",
+            "from": "facts",
+            "fact": "declared.visual-culture-global-minor",
+            "equals": false
+          },
+          {
+            "id": "spec/art/incompatible-visual-culture-major",
+            "op": "test",
+            "source": "combo",
+            "phase": "declaration",
+            "from": "facts",
+            "fact": "declared.visual-culture-major",
+            "equals": false
+          }
+        ]
+      },
+      {
+        "id": "spec/hci/root",
+        "owner": "se-hci",
+        "source": "spec-hci",
+        "when": {
+          "fact": "declared.se-hci",
+          "equals": true
+        },
+        "op": "group",
+        "need": "all",
+        "children": [
+          {
+            "id": "spec/hci/courses",
+            "op": "group",
+            "need": "all",
+            "children": [
+              {
+                "id": "spec/hci/interfaces",
+                "op": "select",
+                "from": "$spec-hci-interfaces",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "spec/hci/interaction",
+                "op": "select",
+                "from": "$spec-hci-interaction",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "spec/hci/society",
+                "op": "select",
+                "from": "$spec-hci-society",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 1,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "id": "spec/hci/complementary",
+                "op": "select",
+                "from": "$spec-hci-complementary",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 2,
+                    "max": 2
+                  }
+                ]
+              },
+              {
+                "id": "spec/hci/technical",
+                "op": "select",
+                "from": "$spec-hci-technical",
+                "bounds": [
+                  {
+                    "measure": "items",
+                    "min": 2,
+                    "max": 2
+                  },
+                  {
+                    "measure": "items",
+                    "max": 1,
+                    "where": {
+                      "in": "$spec-hci-reqs"
+                    }
+                  },
+                  {
+                    "measure": "items",
+                    "max": 1,
+                    "where": {
+                      "in": "$spec-hci-design"
+                    }
+                  },
+                  {
+                    "measure": "items",
+                    "max": 1,
+                    "where": {
+                      "in": "$spec-hci-testing"
+                    }
+                  },
+                  {
+                    "measure": "items",
+                    "max": 1,
+                    "where": {
+                      "in": "$spec-hci-security"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "spec/hci/units",
+            "op": "test",
+            "from": "@spec/hci/courses",
+            "bounds": [
+              {
+                "measure": "units",
+                "min": "3.50"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "policies": [
+    {
+      "kind": "maxPlanUses",
+      "id": "uw/counting",
+      "max": 2,
+      "ownerTypes": [
+        "major",
+        "minor",
+        "option",
+        "specialization",
+        "diploma",
+        "certificate"
+      ],
+      "countAsOne": {
+        "pair": [
+          "major",
+          "associatedSpecialization"
+        ],
+        "when": "listedInBoth",
+        "pairing": "disjoint"
+      }
+    }
+  ],
+  "schedule": {
+    "stages": {
+      "1A": {
+        "courseRules": [
+          "@core/cs-137",
+          "@core/che-102",
+          "@core/math-115",
+          "@core/math-117",
+          "@core/math-135",
+          "@core/se-101"
+        ],
+        "approvedElectives": 0
+      },
+      "1B": {
+        "courseRules": [
+          "@core/cs-138",
+          "@core/ece-124",
+          "@core/ece-140",
+          "@core/ece-192",
+          "@core/math-119",
+          "@core/se-102"
+        ],
+        "approvedElectives": 1
+      },
+      "2A": {
+        "courseRules": [
+          "@core/cs-241",
+          "@core/ece-222",
+          "@core/se-201",
+          "@core/se-212",
+          "@core/stat-206",
+          "@core/core-choice-2a"
+        ],
+        "approvedElectives": 0
+      },
+      "2B": {
+        "courseRules": [
+          "@core/cs-240",
+          "@core/cs-247",
+          "@core/cs-348",
+          "@core/math-239",
+          "@core/se-202"
+        ],
+        "approvedElectives": 1
+      },
+      "3A": {
+        "courseRules": [
+          "@core/cs-341",
+          "@core/math-213",
+          "@core/se-301",
+          "@core/se-350",
+          "@core/se-464",
+          "@core/se-465"
+        ],
+        "approvedElectives": 1
+      },
+      "3B": {
+        "courseRules": [
+          "@core/cs-343",
+          "@core/ece-358",
+          "@core/se-302",
+          "@core/se-380",
+          "@core/se-463",
+          "@core/core-choice-3b"
+        ],
+        "approvedElectives": 1
+      },
+      "4A": {
+        "courseRules": [
+          "@core/se-401",
+          "@core/core-choice-4a"
+        ],
+        "approvedElectives": 4
+      },
+      "4B": {
+        "courseRules": [
+          "@core/se-402",
+          "@core/core-choice-4b"
+        ],
+        "approvedElectives": 4
+      }
+    },
+    "streams": {
+      "8X": [
+        "1A",
+        "1B",
+        "WT",
+        "2A",
+        "WT",
+        "2B",
+        "WT",
+        "3A",
+        "WT",
+        "3B",
+        "WT",
+        "WT",
+        "4A",
+        "4B"
+      ],
+      "8Y": [
+        "1A",
+        "1B",
+        "WT",
+        "2A",
+        "WT",
+        "2B",
+        "WT",
+        "3A",
+        "WT",
+        "3B",
+        "4A",
+        "WT",
+        "WT",
+        "4B"
+      ]
+    },
+    "primaryStream": "8X",
+    "firstSeason": "fall",
+    "seasons": [
+      "fall",
+      "winter",
+      "spring"
+    ],
+    "reducedLoadMovable": "$reduced-load-movable"
+  },
+  "facts": {
+    "stand/grade-for-each-level": "Each of academic levels 1A through 4B has Promotion Granted, Satisfactory Standing, Good Standing, or Excellent Standing, per Engineering Rule 9.",
+    "applies.graduateCourse": "A course at level 600 or above is being applied to this undergraduate degree.",
+    "applies.unresolvedStanding": "An applicable Engineering standing or remediation decision is unresolved.",
+    "degree/portfolio-allowed": "The student’s selected credential portfolio satisfies the edition’s Invalid Credential Combinations policy, including same-subject and significant-overlap restrictions.",
+    "degree/approved-sequence": "The academic stages and approved-elective placements follow schedule.stages and schedule.streams, or an individually approved schedule. Assess published timing exceptions and reduced-load permissions against the actual term and role.",
+    "applies.switchedTo8Y": "The student is switching or has switched from 8X to stream 8Y.",
+    "applies.nonstandardLoad": "An elective reduced load, partial load or overload requires an individual decision.",
+    "applies.mathWithdrawal": "The student invoked the Mathematics WD/WF provisions.",
+    "applies.bseException": "A BSE exception is being claimed.",
+    "applies.cseSubstitution": "An individually substituted CSE is being used.",
+    "applies.uncertainScienceLab": "At least one selected science lecture has an unresolved accompanying 0.25-unit lab relationship. An absent relationship record alone is insufficient to establish that no lab accompanies a lecture.",
+    "work/credited-count": "Integer count of distinct work terms with official COOP credit.",
+    "work/standard-count": "Integer count of distinct standard work terms in work/credited-count. Flexible terms do not enter this count.",
+    "work/pd-count-excluding-pd1": "Integer count of distinct completed professional development courses, excluding PD 1.",
+    "work/report-count": "Integer count of distinct accepted PD reflections (excluding PD 1) and/or accepted program-required work-term reports.",
+    "stand/cumulative-average": "Percentage points in the official Engineering cumulative overall average.",
+    "stand/lowest-term-average": "Minimum of recognized Engineering term averages in percentage points across all required levels, after official repeat-term or split-level rulings. Incomplete evidence for the levels gives unknown.",
+    "stand/full-time-count": "Integer count of completed full-time terms at UW or on approved exchange.",
+    "degree/uw-share-percent": "Percentage of the degree’s required academic units completed through UW courses, under the applicable residency definition. A readmitted graduate uses the additional degree denominator. An authorized joint agreement may adjust this bound.",
+    "degree/min-graded-share-percent": "Minimum across selected credentials of 100 times numeric-graded units used in that credential’s average(s), divided by that credential’s required academic units. Evaluate every degree, major and selected add-on separately before taking the minimum. Incomplete evidence gives unknown.",
+    "declared.se-ai": "This BSE specialization is active in the audited portfolio: Artificial Intelligence Specialization.",
+    "declared.engineering-ai-option": "Artificial Intelligence Option (Engineering) is active in the audited portfolio. Absence is established from a complete portfolio.",
+    "declared.se-business": "This BSE specialization is active in the audited portfolio: Business Specialization.",
+    "declared.hrm-minor": "Human Resources Management Minor is active in the audited portfolio. Absence is established from a complete portfolio.",
+    "declared.hrm-diploma": "Diploma in Human Resources Management is active in the audited portfolio. Absence is established from a complete portfolio.",
+    "declared.management-studies-minor": "Management Studies Minor is active in the audited portfolio. Absence is established from a complete portfolio.",
+    "declared.math-farm-major": "Mathematics/Financial Analysis and Risk Management major in any specialization is active in the audited portfolio. Absence is established from a complete portfolio.",
+    "declared.se-art": "This BSE specialization is active in the audited portfolio: Computational Fine Art Specialization.",
+    "declared.fine-arts-major": "Fine Arts major is active in the audited portfolio. Absence is established from a complete portfolio.",
+    "declared.fine-arts-studio-minor": "Fine Arts Studio Minor is active in the audited portfolio. Absence is established from a complete portfolio.",
+    "declared.visual-culture-global-minor": "Visual Culture in a Global Context Minor is active in the audited portfolio. Absence is established from a complete portfolio.",
+    "declared.visual-culture-major": "Visual Culture major is active in the audited portfolio. Absence is established from a complete portfolio.",
+    "declared.se-hci": "This BSE specialization is active in the audited portfolio: Human-Computer Interaction Specialization."
+  },
+  "annotations": {
+    "catalogId": "67e557ed6ed2fe2bd3a38956",
+    "programPid": "H1zle10Cs3",
+    "academicProgram": "BSE co-operative",
+    "specializations": "The four conditional subtrees encode Artificial Intelligence, Business, Computational Fine Art and Human-Computer Interaction. Declarations activate their own counting owners.",
+    "facultyStatus": "SE students have Engineering and Mathematics status for enhancements and awards, and Honours Mathematics status for access to Mathematics courses.",
+    "scopeOfExternalRules": "Selections cover program course requirements. Institutional facts represent official standings, credited work, residency, credential compatibility and approved departures. Enrollment requisites, nomination for awards and offering availability are independent of this degree audit.",
+    "labEvidence": "Six companions occur in the BSE course list. Five further 0.25-unit labs name their lecture in the pinned course record. The natural-science companion clause applies to other confirmed relationships as well. Resolve ambiguous cases via plan/lab-relation.",
+    "labPairsInProgram": {
+      "BIOL 130": "BIOL 130L",
+      "BIOL 240": "BIOL 240L",
+      "BIOL 373": "BIOL 373L",
+      "CHEM 123": "CHEM 123L",
+      "CHEM 237": "CHEM 237L",
+      "CHEM 262": "CHEM 262L"
+    },
+    "labPairsFromCourseRecords": {
+      "CHEM 266": "CHEM 266L",
+      "EARTH 121": "EARTH 121L",
+      "EARTH 122": "EARTH 122L",
+      "PHYS 122": "PHYS 122L",
+      "PHYS 175": "PHYS 175L"
+    },
+    "scheduling": "WT marks an opportunity in the published sequence. Degree credit uses completed credited terms. Core placements and approved elective counts are distinct from academic credit. The listed sequence exceptions permit moving designated courses to accommodate an elective reduced load. Normally a co-op plan ends in study.",
+    "authority": "The BSE Director has prior exception authority. Engineering CSE substitutions may require Associate Chair approval. Institutional standing and credit decisions come from the applicable university authority.",
+    "retrievedOn": "2026-12-05"
+  }
+}
